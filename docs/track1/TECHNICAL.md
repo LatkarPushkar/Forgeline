@@ -15,6 +15,7 @@ must score 0.0 when nothing is done (nop) and 1.0 with the reference solution (o
 - **Task types:** new features, changes to existing behaviour, and bug fixes (see the next section). Every
   task starts from the unmodified release commit. No task is made by deleting existing code and asking the
   solver to rebuild it.
+  
 ## Three kinds of task: feature, change, bug fix
  
 The brief says a task can be a new feature, a change to a feature, or a bug fix. `--kinds feature,change,bugfix`
