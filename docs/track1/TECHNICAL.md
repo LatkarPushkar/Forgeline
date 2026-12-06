@@ -3,13 +3,14 @@
 ## Goal and scope
 
 Track 1 asks for a *factory*, not hand-made tasks. From one public repository at a real commit, it
-must continuously produce realistic feature-development tasks in the Harbor 0.25 format. Each task
+must continuously produce realistic coding tasks (new features, changes to existing behaviour and bug
+fixes) in the Harbor 0.25 format. Each task
 must score 0.0 when nothing is done (nop) and 1.0 with the reference solution (oracle).
 
 - **Repository:** any Python repository with a pytest suite. The pipeline holds no repository-specific code
   (see "Reusable on any repository" below). pallets/click, the repository the organisers made compulsory, is
   the main example; python-humanize/humanize is a second one, built from written requests.
-- **Base commit:** `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`, release tag 8.5.1, the latest release.
+- **Base commit (click):** `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`, release tag 8.5.1, the latest release.
   Its suite passes: 2434 passed and 0 failed in the task's Linux image (2356 passed and 0 failed on the
   Windows host).
 - **Task types:** new features only. Every task starts from the unmodified release commit. No bug
@@ -75,7 +76,7 @@ The pipeline is generic; one JSON **profile** per repository carries everything 
 The agent prompts, the Dockerfile and `test.sh` templates, the scope check and the task ids are all filled
 from the profile.
 
-**Two ways to get tasks.** By default the proposer finds new features itself. With `--requests file.txt`,
+**Two ways to get tasks.** By default the proposer finds tasks of the requested kinds itself. With `--requests file.txt`,
 you write the tasks in plain English, one per paragraph. The proposer turns each request into a full
 specification and keeps your intent; the same story-writer, developer, reviewer, gate, repair round,
 Harbor checks and mutation testing then apply.
@@ -106,7 +107,8 @@ command that writes JUnit XML. The profile already has `language` and `test_runn
    factory: 21 agents with narrow roles and restricted tools. The pipeline reuses three of their
    definitions unchanged (`.claude/agents/*.md`), passed as system-prompt files to the Claude Code CLI:
    - **story-writer** (requirements only, read-only tools);
-   - **developer** (code and tests, scoped to `src/click/` and one new test file);
+   - **developer** (code and tests, scoped to the profile's source folder, `src/click/` for click, and
+     one new test file);
    - **reviewer** (`MODE: TEST AUDIT`, review-to-refute, read-only).
 
    A fourth role, the proposer, has no agent file. It is a product-analyst prompt.
@@ -122,7 +124,9 @@ command that writes JUnit XML. The profile already has `language` and `test_runn
 
    It derives `fail_to_pass` and `pass_to_pass` from the results. A task is kept only when the new
    tests fail before and pass after, every regression test passes in both states, the results are
-   identical across runs, the patch touches `src/` only, and the instruction contains no solution line.
+   identical across runs, the patch touches only the profile's source paths and adds no unsafe code
+   (process, network, `eval`/`exec`, pickle loading, file deletion), and the instruction contains no
+   solution line.
 5. **Validate where Harbor runs.** The first version validated on the Windows host. In the Linux image,
    24 click pager tests that pass on Windows fail. So the regression set is computed inside the same
    Docker image Harbor builds, and the image installs `less` so click's own suite is fully green there.
@@ -131,7 +135,8 @@ command that writes JUnit XML. The profile already has `language` and `test_runn
    session on such an import error, which would leave the regression set unrun. Both the gate and
    `test.sh` use `--continue-on-collection-errors`. A missing feature test counts as not passing, and
    the regression tests still run.
-7. **One automatic repair round.** When the gate finds that a solution breaks an existing test, the
+7. **One automatic repair round.** When the gate finds that a solution breaks an existing test or
+   leaves a hidden test failing, the
    developer gets the gate's exact failures once and must fix the implementation without editing any
    existing test. The repaired task is validated again from scratch.
 8. **Reward exactly as specified.** `grade.py`: any `pass_to_pass` failure gives 0.0; otherwise the
@@ -166,12 +171,14 @@ every task records the upstream commit it was checked against (`upstream_main_ch
 
 Selection is greedy and deterministic. At each step it picks the candidate that adds:
 
+- a new task **kind**: feature, change or bug fix (weight 8);
 - a new behaviour **area** (weight 4);
 - a new **module** (weight 2);
 - a new kind of **interaction** (weight 1): decorator keyword, new parameter type, new function or
   method, testing API, exception keyword.
 
-The 7 selected tasks differ in behaviour, rules and interactions (modules are the files each reference solution changes):
+The 7 feature tasks (generated before task kinds were added, so all are features) differ in behaviour,
+rules and interactions (modules are the files each reference solution changes):
 
 | Task | Area | Interaction | Module |
 |---|---|---|---|
@@ -199,6 +206,25 @@ All 7 tasks match the Harbor matrix. 89 of 105 mutants were killed (85%). At mos
 sampled per task; `exception-hint` changes few lines that the operators apply to, so it has only 3.
 The surviving mutants are listed per task in `out/runs/<feature>/mutation.json`. The builds cost
 about $14 in total.
+
+**Bug fixes and a change on click** (`out/click-kinds/`, `--kinds bugfix,change`):
+
+| Task | Kind | F2P | P2P | Superseded | nop | oracle | Mutants killed | Reviewer | Cost |
+|---|---|---|---|---|---|---|---|---|---|
+| `bool-type-non-string-default-crash` | bugfix | 17 | 2444 | 0 | 0.0 | 1.0 | 10/12 | approved | $0.88 |
+| `confirmation-prompt-with-default` | bugfix | 6 | 2444 | 0 | 0.0 | 1.0 | 6/9 | approved | $0.64 |
+| `non-bool-flag-envvar-strict` | change | 10 | 2443 | 11 (1 function) | 0.0 | 1.0 | 2/4 | changes requested | $1.66 |
+
+**A second repository, from written requests** (`out/humanize/`):
+
+| Task | Kind | F2P | P2P | nop | oracle | Mutants killed | Reviewer | Cost |
+|---|---|---|---|---|---|---|---|---|
+| `percentage-formatter` | feature | 36 | 763 | 0.0 | 1.0 | 15/15 | changes requested | $1.10 |
+| `parse-naturalsize` | feature | rejected by the gate (see "Reusable on any repository") | | | | | | $1.82 |
+
+**In total:** 11 valid tasks across 2 repositories and all 3 kinds (8 features, 2 bug fixes, 1 change).
+Every one scores nop = 0.0 and oracle = 1.0, and 122 of 145 mutants were killed (84%). One built task was
+rejected and not shipped.
 
 ## Models and tools (declared)
 
@@ -250,6 +276,12 @@ affected tasks were regenerated or re-validated automatically.
   the instruction could be sharper. None of them makes a test check unstated behaviour. The tasks pass
   every mechanical check, so they were kept, and the findings are recorded in
   `out/runs/<feature>/build.json`. More fix rounds would cost more model calls per task.
+- **The change task is the weakest.** `non-bool-flag-envvar-strict` kept a CHANGES_REQUESTED verdict after
+  its fix round, and its tests killed only 2 of 4 mutants. It also passed only after the superseded limit
+  was changed to count test functions (see "Three kinds of task"). Only one change task has been produced
+  so far, so the change rule is the least tested part of the pipeline.
+- **Few bug fixes and changes so far.** The kinds were added late: 2 bug fixes and 1 change, all on click.
+  The 7 feature tasks were generated before kinds existed.
 - Mutation testing runs on the Windows host for speed, not in the task image. The feature tests do not
   touch the pager, which is the only part where the host and the image differ.
 
