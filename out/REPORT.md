@@ -1,6 +1,6 @@
 # Forgeline Task Factory - Evidence Report
 
-Repository **pallets/click** at release `8.5.1`, commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1` (base suite: 2356 passed, 0 failed, 103 skipped). Upstream main checked at `08b803cf32ceb2ae6a772c62d5da42757a897d44`.
+Repository **pallets/click** at release `8.5.1`, commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1` (base suite: 2434 passed in the task image (2356 passed, 103 skipped on the Windows host)). Upstream main checked at `08b803cf32ceb2ae6a772c62d5da42757a897d44`.
 
 Generated 2026-12-06 21:13. Valid tasks: **7** of 7 built, from 12 proposed candidates.
 
