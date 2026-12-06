@@ -35,6 +35,7 @@ Run 1 of the offline gate shown (all runs must agree). Base = release commit + h
 > This report covers the 7 feature tasks, which were generated before task kinds existed. The click bug-fix and
 > change tasks (2 bug fixes, 1 change) are in [`out/click-kinds/REPORT.md`](click-kinds/REPORT.md). Across both
 > click runs there are 10 valid tasks of 3 kinds.
+
 7 valid tasks. Kinds: feature (7). Behaviour areas: 7 distinct. Modules: src/click/core.py (2), src/click/types.py (2), src/click/exceptions.py (1), src/click/termui.py (1), src/click/testing.py (1). Interactions: decorator kwarg (1), exception kwarg (1), function kwarg (1), new method (1), new param type (1), param type kwarg (1), testing API (1).
 
 Candidates are picked greedily so each new task adds a new kind first, then a new area, module and interaction.
