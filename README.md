@@ -117,5 +117,6 @@ and runs the whole suite with pytest. `grade.py` then computes the reward:
 | `out/runs/<feature>/` | Per-feature evidence: agent transcripts, validation runs (JUnit XML), mutation results |
 | `out/harbor/` | Harbor job outputs for nop and oracle |
 | `out/REPORT.md`, `out/results.json`, `out/state.json` | The evidence report and pipeline state |
-| `.claude/agents/` | Forgeline's agent definitions (story-writer, developer, reviewer and others) |
-| `console/`, `brownfield/`, `taskmode/`, `docs/` | The rest of the Forgeline software factory, which this pipeline reuses |
+| `.claude/agents/` | The three Forgeline agent definitions the pipeline uses: story-writer, developer, reviewer |
+| `docs/track1/` | Technical explanation, video script, slide deck and the demo video |
+| `docs/brand/` | The Forgeline logo |
