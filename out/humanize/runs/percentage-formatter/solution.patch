@@ -1,0 +1,108 @@
+diff --git a/src/humanize/__init__.py b/src/humanize/__init__.py
+index 4f54bc4..d496e76 100644
+--- a/src/humanize/__init__.py
++++ b/src/humanize/__init__.py
+@@ -22,6 +22,7 @@ from humanize.number import (
+     intword,
+     metric,
+     ordinal,
++    percentage,
+     scientific,
+ )
+ from humanize.time import (
+@@ -52,6 +53,7 @@ __all__ = [
+     "naturalsize",
+     "naturaltime",
+     "ordinal",
++    "percentage",
+     "precisedelta",
+     "scientific",
+     "thousands_separator",
+diff --git a/src/humanize/number.py b/src/humanize/number.py
+index e5a2612..76c9864 100644
+--- a/src/humanize/number.py
++++ b/src/humanize/number.py
+@@ -536,6 +536,83 @@ def clamp(
+     raise ValueError(msg)
+ 
+ 
++def percentage(
++    value: NumberOrString | None,
++    precision: int = 1,
++    floor_token: str = "<",
++) -> str | None:
++    """Format a ratio as a percentage, never showing a small non-zero value as zero.
++
++    Examples:
++        ```pycon
++        >>> percentage(0.256)
++        '25.6%'
++        >>> percentage(0.5, precision=0)
++        '50%'
++        >>> percentage(0.0004)
++        '<0.1%'
++        >>> percentage(-0.001, precision=0)
++        '>-1%'
++        >>> percentage(0.001, precision=0, floor_token="under ")
++        'under 1%'
++        >>> percentage("abc")
++        'abc'
++        >>> percentage(None) is None
++        True
++
++        ```
++
++    Args:
++        value (int, float, str, None): A ratio, where 1.0 means 100%. `None` returns
++            `None`.
++        precision (int): Number of decimal places, a non-negative integer.
++        floor_token (str): Prefix used when a non-zero value is too small to show at
++            this precision. For negative values the default `"<"` becomes `">"`.
++
++    Returns:
++        str | None: The formatted percentage, `None` when `value` is `None`, or the
++            original string if it cannot be converted to a number.
++
++    Raises:
++        TypeError: If `precision` is not an `int` (or is a `bool`).
++        ValueError: If `precision` is negative.
++
++    """
++    import math
++    from decimal import ROUND_HALF_UP, Decimal
++
++    if isinstance(precision, bool) or not isinstance(precision, int):
++        msg = "precision must be an integer"
++        raise TypeError(msg)
++    if precision < 0:
++        msg = "precision must be a non-negative integer"
++        raise ValueError(msg)
++
++    if value is None:
++        return None
++    try:
++        number = float(value)
++    except (TypeError, ValueError):
++        return value  # type: ignore[return-value]
++    if not math.isfinite(number):
++        return _format_not_finite(number)
++
++    quantum = Decimal(1).scaleb(-precision)
++    percent = Decimal(repr(number)) * 100
++    if number == 0:
++        text = format(Decimal(0).quantize(quantum), "f")
++    elif abs(percent) < quantum / 2:
++        step = format(quantum, "f")
++        if number > 0:
++            text = floor_token + step
++        else:
++            text = (">" if floor_token == "<" else floor_token) + "-" + step
++    else:
++        text = format(percent.quantize(quantum, rounding=ROUND_HALF_UP), "f")
++
++    return text.replace(".", decimal_separator()) + "%"
++
++
+ def metric(value: float, unit: str = "", precision: int = 3) -> str:
+     """Return a value with a metric SI unit-prefix appended.
+ 

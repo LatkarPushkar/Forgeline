@@ -1,0 +1,120 @@
+{
+    "id": "9beacba7-6e32-4ba1-b8b1-cf5ac0e1e17c",
+    "task_name": "forgeline/humanize-feature-percentage-formatter",
+    "trial_name": "humanize-feature-percentage-form__TXL7QWD",
+    "trial_uri": "file:///C:/Users/PushKar/Desktop/forgeline-click/out/humanize/harbor/humanize-feature-percentage-formatter/nop/2026-12-06__19-56-48/humanize-feature-percentage-form__TXL7QWD",
+    "task_id": {
+        "path": "C:\\Users\\PushKar\\Desktop\\forgeline-click\\out\\humanize\\tasks\\humanize-feature-percentage-formatter"
+    },
+    "source": null,
+    "task_checksum": "8718051dd78b6b1a2551aeca01a9d9088aac341943fffff4ae287e9a54f159e8",
+    "config": {
+        "task": {
+            "path": "C:\\Users\\PushKar\\Desktop\\forgeline-click\\out\\humanize\\tasks\\humanize-feature-percentage-formatter",
+            "git_url": null,
+            "git_commit_id": null,
+            "name": null,
+            "ref": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": null
+        },
+        "trial_name": "humanize-feature-percentage-form__TXL7QWD",
+        "trials_dir": "C:\\Users\\PushKar\\Desktop\\forgeline-click\\out\\humanize\\harbor\\humanize-feature-percentage-formatter\\nop\\2026-12-06__19-56-48",
+        "install_only": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": null,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "nop",
+            "import_path": null,
+            "model_name": null,
+            "base_url": null,
+            "model_api_key_name": null,
+            "model_api_format": null,
+            "skip_model_parsing": false,
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {},
+            "mcp_servers": []
+        },
+        "user_agent": null,
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": false,
+            "stream": false,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": null,
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "extra_instructions": [],
+        "job_id": "69d382f8-f5b7-4cf5-9697-5181041f0948",
+        "source_trial": null
+    },
+    "agent_info": {
+        "name": "nop",
+        "version": "1.0.0",
+        "model_info": null
+    },
+    "agent_result": {
+        "n_input_tokens": null,
+        "n_cache_tokens": null,
+        "n_output_tokens": null,
+        "cost_usd": null,
+        "model_usage": null,
+        "rollout_details": null,
+        "metadata": null
+    },
+    "verifier_result": {
+        "rewards": {
+            "reward": 0.0
+        }
+    },
+    "verifier_environment_mode": "shared",
+    "exception_info": null,
+    "started_at": "2026-12-06T14:26:49.951170Z",
+    "finished_at": "2026-12-06T14:27:20.012028Z",
+    "environment_setup": {
+        "started_at": "2026-12-06T14:26:50.211130Z",
+        "finished_at": "2026-12-06T14:26:56.726680Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-12-06T14:26:56.726680Z",
+        "finished_at": "2026-12-06T14:26:56.726680Z"
+    },
+    "agent_execution": {
+        "started_at": "2026-12-06T14:26:56.726680Z",
+        "finished_at": "2026-12-06T14:26:56.726680Z"
+    },
+    "verifier": {
+        "started_at": "2026-12-06T14:26:58.633904Z",
+        "finished_at": "2026-12-06T14:27:09.078484Z"
+    },
+    "step_results": null
+}

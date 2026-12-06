@@ -1,0 +1,1009 @@
+..............................FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF [  7%]
+FFFFFFFFFFFFFFFFFFFFFsFFF............................................... [ 14%]
+..............................ssssssssssssssssssssssssssssssssssssssssss [ 22%]
+sssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss..... [ 29%]
+.sssssssssssssssssssssssssssssssssssss.................................. [ 36%]
+........................................................................ [ 44%]
+........................................................................ [ 51%]
+........................................................................ [ 59%]
+........................................................................ [ 66%]
+........................................................................ [ 73%]
+........................................................................ [ 81%]
+........................................................................ [ 88%]
+........................................................................ [ 95%]
+........................................                                 [100%]
+=================================== FAILURES ===================================
+_________________________ test_ac1_grammar_whitespace __________________________
+
+    def test_ac1_grammar_whitespace():
+        for s in ["1.5MB", "1.5 MB", "1.5   MB", "1.5\t \tMB", "  1.5 MB  "]:
+>           assert humanize.parse_size(s) == 1500000
+                   ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:15: AttributeError
+____________________________ test_ac2_number_forms _____________________________
+
+    def test_ac2_number_forms():
+>       assert humanize.parse_size("1") == 1
+               ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:19: AttributeError
+______________________ test_ac3_invalid_numbers[1,000 B] _______________________
+
+s = '1,000 B'
+
+    @pytest.mark.parametrize(
+        "s",
+        ["1,000 B", "1_000", "1e3", "1E3 B", "nan", "inf", "infinity", ".",
+         "1..5 MB", "1.2.3", "-", "+ MB", "+", "- 5", "٣ B", "１ MB", "1.５ MB",
+         "1 MB", " 1 MB", "1 MB "],
+    )
+    def test_ac3_invalid_numbers(s):
+        with pytest.raises(ValueError):
+>           humanize.parse_size(s)
+            ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:34: AttributeError
+_______________________ test_ac3_invalid_numbers[1_000] ________________________
+
+s = '1_000'
+
+    @pytest.mark.parametrize(
+        "s",
+        ["1,000 B", "1_000", "1e3", "1E3 B", "nan", "inf", "infinity", ".",
+         "1..5 MB", "1.2.3", "-", "+ MB", "+", "- 5", "٣ B", "１ MB", "1.５ MB",
+         "1 MB", " 1 MB", "1 MB "],
+    )
+    def test_ac3_invalid_numbers(s):
+        with pytest.raises(ValueError):
+>           humanize.parse_size(s)
+            ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:34: AttributeError
+________________________ test_ac3_invalid_numbers[1e3] _________________________
+
+s = '1e3'
+
+    @pytest.mark.parametrize(
+        "s",
+        ["1,000 B", "1_000", "1e3", "1E3 B", "nan", "inf", "infinity", ".",
+         "1..5 MB", "1.2.3", "-", "+ MB", "+", "- 5", "٣ B", "１ MB", "1.５ MB",
+         "1 MB", " 1 MB", "1 MB "],
+    )
+    def test_ac3_invalid_numbers(s):
+        with pytest.raises(ValueError):
+>           humanize.parse_size(s)
+            ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:34: AttributeError
+_______________________ test_ac3_invalid_numbers[1E3 B] ________________________
+
+s = '1E3 B'
+
+    @pytest.mark.parametrize(
+        "s",
+        ["1,000 B", "1_000", "1e3", "1E3 B", "nan", "inf", "infinity", ".",
+         "1..5 MB", "1.2.3", "-", "+ MB", "+", "- 5", "٣ B", "１ MB", "1.５ MB",
+         "1 MB", " 1 MB", "1 MB "],
+    )
+    def test_ac3_invalid_numbers(s):
+        with pytest.raises(ValueError):
+>           humanize.parse_size(s)
+            ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:34: AttributeError
+________________________ test_ac3_invalid_numbers[nan] _________________________
+
+s = 'nan'
+
+    @pytest.mark.parametrize(
+        "s",
+        ["1,000 B", "1_000", "1e3", "1E3 B", "nan", "inf", "infinity", ".",
+         "1..5 MB", "1.2.3", "-", "+ MB", "+", "- 5", "٣ B", "１ MB", "1.５ MB",
+         "1 MB", " 1 MB", "1 MB "],
+    )
+    def test_ac3_invalid_numbers(s):
+        with pytest.raises(ValueError):
+>           humanize.parse_size(s)
+            ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:34: AttributeError
+________________________ test_ac3_invalid_numbers[inf] _________________________
+
+s = 'inf'
+
+    @pytest.mark.parametrize(
+        "s",
+        ["1,000 B", "1_000", "1e3", "1E3 B", "nan", "inf", "infinity", ".",
+         "1..5 MB", "1.2.3", "-", "+ MB", "+", "- 5", "٣ B", "１ MB", "1.５ MB",
+         "1 MB", " 1 MB", "1 MB "],
+    )
+    def test_ac3_invalid_numbers(s):
+        with pytest.raises(ValueError):
+>           humanize.parse_size(s)
+            ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:34: AttributeError
+______________________ test_ac3_invalid_numbers[infinity] ______________________
+
+s = 'infinity'
+
+    @pytest.mark.parametrize(
+        "s",
+        ["1,000 B", "1_000", "1e3", "1E3 B", "nan", "inf", "infinity", ".",
+         "1..5 MB", "1.2.3", "-", "+ MB", "+", "- 5", "٣ B", "１ MB", "1.５ MB",
+         "1 MB", " 1 MB", "1 MB "],
+    )
+    def test_ac3_invalid_numbers(s):
+        with pytest.raises(ValueError):
+>           humanize.parse_size(s)
+            ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:34: AttributeError
+_________________________ test_ac3_invalid_numbers[.] __________________________
+
+s = '.'
+
+    @pytest.mark.parametrize(
+        "s",
+        ["1,000 B", "1_000", "1e3", "1E3 B", "nan", "inf", "infinity", ".",
+         "1..5 MB", "1.2.3", "-", "+ MB", "+", "- 5", "٣ B", "１ MB", "1.５ MB",
+         "1 MB", " 1 MB", "1 MB "],
+    )
+    def test_ac3_invalid_numbers(s):
+        with pytest.raises(ValueError):
+>           humanize.parse_size(s)
+            ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:34: AttributeError
+______________________ test_ac3_invalid_numbers[1..5 MB] _______________________
+
+s = '1..5 MB'
+
+    @pytest.mark.parametrize(
+        "s",
+        ["1,000 B", "1_000", "1e3", "1E3 B", "nan", "inf", "infinity", ".",
+         "1..5 MB", "1.2.3", "-", "+ MB", "+", "- 5", "٣ B", "１ MB", "1.５ MB",
+         "1 MB", " 1 MB", "1 MB "],
+    )
+    def test_ac3_invalid_numbers(s):
+        with pytest.raises(ValueError):
+>           humanize.parse_size(s)
+            ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:34: AttributeError
+_______________________ test_ac3_invalid_numbers[1.2.3] ________________________
+
+s = '1.2.3'
+
+    @pytest.mark.parametrize(
+        "s",
+        ["1,000 B", "1_000", "1e3", "1E3 B", "nan", "inf", "infinity", ".",
+         "1..5 MB", "1.2.3", "-", "+ MB", "+", "- 5", "٣ B", "１ MB", "1.５ MB",
+         "1 MB", " 1 MB", "1 MB "],
+    )
+    def test_ac3_invalid_numbers(s):
+        with pytest.raises(ValueError):
+>           humanize.parse_size(s)
+            ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:34: AttributeError
+_________________________ test_ac3_invalid_numbers[-] __________________________
+
+s = '-'
+
+    @pytest.mark.parametrize(
+        "s",
+        ["1,000 B", "1_000", "1e3", "1E3 B", "nan", "inf", "infinity", ".",
+         "1..5 MB", "1.2.3", "-", "+ MB", "+", "- 5", "٣ B", "１ MB", "1.５ MB",
+         "1 MB", " 1 MB", "1 MB "],
+    )
+    def test_ac3_invalid_numbers(s):
+        with pytest.raises(ValueError):
+>           humanize.parse_size(s)
+            ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:34: AttributeError
+________________________ test_ac3_invalid_numbers[+ MB] ________________________
+
+s = '+ MB'
+
+    @pytest.mark.parametrize(
+        "s",
+        ["1,000 B", "1_000", "1e3", "1E3 B", "nan", "inf", "infinity", ".",
+         "1..5 MB", "1.2.3", "-", "+ MB", "+", "- 5", "٣ B", "１ MB", "1.５ MB",
+         "1 MB", " 1 MB", "1 MB "],
+    )
+    def test_ac3_invalid_numbers(s):
+        with pytest.raises(ValueError):
+>           humanize.parse_size(s)
+            ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:34: AttributeError
+_________________________ test_ac3_invalid_numbers[+] __________________________
+
+s = '+'
+
+    @pytest.mark.parametrize(
+        "s",
+        ["1,000 B", "1_000", "1e3", "1E3 B", "nan", "inf", "infinity", ".",
+         "1..5 MB", "1.2.3", "-", "+ MB", "+", "- 5", "٣ B", "１ MB", "1.５ MB",
+         "1 MB", " 1 MB", "1 MB "],
+    )
+    def test_ac3_invalid_numbers(s):
+        with pytest.raises(ValueError):
+>           humanize.parse_size(s)
+            ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:34: AttributeError
+________________________ test_ac3_invalid_numbers[- 5] _________________________
+
+s = '- 5'
+
+    @pytest.mark.parametrize(
+        "s",
+        ["1,000 B", "1_000", "1e3", "1E3 B", "nan", "inf", "infinity", ".",
+         "1..5 MB", "1.2.3", "-", "+ MB", "+", "- 5", "٣ B", "１ MB", "1.５ MB",
+         "1 MB", " 1 MB", "1 MB "],
+    )
+    def test_ac3_invalid_numbers(s):
+        with pytest.raises(ValueError):
+>           humanize.parse_size(s)
+            ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:34: AttributeError
+______________________ test_ac3_invalid_numbers[\u0663 B] ______________________
+
+s = '٣ B'
+
+    @pytest.mark.parametrize(
+        "s",
+        ["1,000 B", "1_000", "1e3", "1E3 B", "nan", "inf", "infinity", ".",
+         "1..5 MB", "1.2.3", "-", "+ MB", "+", "- 5", "٣ B", "１ MB", "1.５ MB",
+         "1 MB", " 1 MB", "1 MB "],
+    )
+    def test_ac3_invalid_numbers(s):
+        with pytest.raises(ValueError):
+>           humanize.parse_size(s)
+            ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:34: AttributeError
+_____________________ test_ac3_invalid_numbers[\uff11 MB] ______________________
+
+s = '１ MB'
+
+    @pytest.mark.parametrize(
+        "s",
+        ["1,000 B", "1_000", "1e3", "1E3 B", "nan", "inf", "infinity", ".",
+         "1..5 MB", "1.2.3", "-", "+ MB", "+", "- 5", "٣ B", "１ MB", "1.５ MB",
+         "1 MB", " 1 MB", "1 MB "],
+    )
+    def test_ac3_invalid_numbers(s):
+        with pytest.raises(ValueError):
+>           humanize.parse_size(s)
+            ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:34: AttributeError
+____________________ test_ac3_invalid_numbers[1.\uff15 MB] _____________________
+
+s = '1.５ MB'
+
+    @pytest.mark.parametrize(
+        "s",
+        ["1,000 B", "1_000", "1e3", "1E3 B", "nan", "inf", "infinity", ".",
+         "1..5 MB", "1.2.3", "-", "+ MB", "+", "- 5", "٣ B", "１ MB", "1.５ MB",
+         "1 MB", " 1 MB", "1 MB "],
+    )
+    def test_ac3_invalid_numbers(s):
+        with pytest.raises(ValueError):
+>           humanize.parse_size(s)
+            ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:34: AttributeError
+______________________ test_ac3_invalid_numbers[1\xa0MB] _______________________
+
+s = '1\xa0MB'
+
+    @pytest.mark.parametrize(
+        "s",
+        ["1,000 B", "1_000", "1e3", "1E3 B", "nan", "inf", "infinity", ".",
+         "1..5 MB", "1.2.3", "-", "+ MB", "+", "- 5", "٣ B", "１ MB", "1.５ MB",
+         "1 MB", " 1 MB", "1 MB "],
+    )
+    def test_ac3_invalid_numbers(s):
+        with pytest.raises(ValueError):
+>           humanize.parse_size(s)
+            ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:34: AttributeError
+______________________ test_ac3_invalid_numbers[\xa01 MB] ______________________
+
+s = '\xa01 MB'
+
+    @pytest.mark.parametrize(
+        "s",
+        ["1,000 B", "1_000", "1e3", "1E3 B", "nan", "inf", "infinity", ".",
+         "1..5 MB", "1.2.3", "-", "+ MB", "+", "- 5", "٣ B", "１ MB", "1.５ MB",
+         "1 MB", " 1 MB", "1 MB "],
+    )
+    def test_ac3_invalid_numbers(s):
+        with pytest.raises(ValueError):
+>           humanize.parse_size(s)
+            ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:34: AttributeError
+______________________ test_ac3_invalid_numbers[1 MB\xa0] ______________________
+
+s = '1 MB\xa0'
+
+    @pytest.mark.parametrize(
+        "s",
+        ["1,000 B", "1_000", "1e3", "1E3 B", "nan", "inf", "infinity", ".",
+         "1..5 MB", "1.2.3", "-", "+ MB", "+", "- 5", "٣ B", "１ MB", "1.５ MB",
+         "1 MB", " 1 MB", "1 MB "],
+    )
+    def test_ac3_invalid_numbers(s):
+        with pytest.raises(ValueError):
+>           humanize.parse_size(s)
+            ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:34: AttributeError
+__________________________ test_ac4_double_sign[--5] ___________________________
+
+s = '--5'
+
+    @pytest.mark.parametrize("s", ["--5", "+-5", "-+5", "- -5"])
+    def test_ac4_double_sign(s):
+        with pytest.raises(ValueError):
+>           humanize.parse_size(s)
+            ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:40: AttributeError
+__________________________ test_ac4_double_sign[+-5] ___________________________
+
+s = '+-5'
+
+    @pytest.mark.parametrize("s", ["--5", "+-5", "-+5", "- -5"])
+    def test_ac4_double_sign(s):
+        with pytest.raises(ValueError):
+>           humanize.parse_size(s)
+            ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:40: AttributeError
+__________________________ test_ac4_double_sign[-+5] ___________________________
+
+s = '-+5'
+
+    @pytest.mark.parametrize("s", ["--5", "+-5", "-+5", "- -5"])
+    def test_ac4_double_sign(s):
+        with pytest.raises(ValueError):
+>           humanize.parse_size(s)
+            ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:40: AttributeError
+__________________________ test_ac4_double_sign[- -5] __________________________
+
+s = '- -5'
+
+    @pytest.mark.parametrize("s", ["--5", "+-5", "-+5", "- -5"])
+    def test_ac4_double_sign(s):
+        with pytest.raises(ValueError):
+>           humanize.parse_size(s)
+            ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:40: AttributeError
+_____________________ test_ac4_sign_with_surrounding_space _____________________
+
+    def test_ac4_sign_with_surrounding_space():
+>       assert humanize.parse_size("  -5 B ") == -5
+               ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:44: AttributeError
+__________________________ test_ac5_case_insensitive ___________________________
+
+    def test_ac5_case_insensitive():
+        for s in ["1 mb", "1 Mb", "1 MB", "1 mB", "1 Mb  "]:
+>           assert humanize.parse_size(s) == 1000000
+                   ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:50: AttributeError
+_____________________________ test_ac6_byte_units ______________________________
+
+    def test_ac6_byte_units():
+>       assert humanize.parse_size("512") == 512
+               ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:54: AttributeError
+____________________________ test_ac7_decimal_units ____________________________
+
+    def test_ac7_decimal_units():
+        for s in ["kB", "KB", "kb"]:
+>           assert humanize.parse_size("1 " + s) == 10**3
+                   ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:64: AttributeError
+____________________________ test_ac8_binary_units _____________________________
+
+    def test_ac8_binary_units():
+        for i, p in enumerate(P, start=1):
+>           assert humanize.parse_size(f"1 {p}iB") == 1024**i
+                   ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:73: AttributeError
+______________________________ test_ac9_gnu_units ______________________________
+
+    def test_ac9_gnu_units():
+        for i, p in enumerate(P, start=1):
+>           assert humanize.parse_size(f"1{p}") == 1024**i
+                   ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:81: AttributeError
+___________________________ test_ac10_spelling_split ___________________________
+
+    def test_ac10_spelling_split():
+>       assert humanize.parse_size("1 K") == 1024
+               ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:90: AttributeError
+___________________________ test_ac11_exact_rounding ___________________________
+
+    def test_ac11_exact_rounding():
+        cases = {
+            "1.5 MB": 1500000, "1.5 KiB": 1536, "0.5 B": 1, "0.4 B": 0,
+            "1.0 QB": 10**30, "0.1 KB": 100, "2.5 B": 3, "0.0005 KB": 1,
+            "0.0004 KB": 0,
+        }
+        for s, expected in cases.items():
+>           assert humanize.parse_size(s) == expected, s
+                   ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:102: AttributeError
+__________________________ test_ac12_return_type_int ___________________________
+
+    def test_ac12_return_type_int():
+        for s in ["0", "0 MB", "0.0 GiB", "1 QiB", "1.5 MB"]:
+>           r = humanize.parse_size(s)
+                ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:111: AttributeError
+_______________________________ test_ac13_signs ________________________________
+
+    def test_ac13_signs():
+>       assert humanize.parse_size("-4.0 KiB") == -4096
+               ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:119: AttributeError
+_____________________________ test_ac14_round_trip _____________________________
+
+    def test_ac14_round_trip():
+        ns = humanize.naturalsize
+        for n in [1, 300, 3000000, 10**28, 0, 5]:
+>           assert humanize.parse_size(ns(n)) == n
+                   ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:130: AttributeError
+__________________________ test_ac15_type_error[None] __________________________
+
+v = None
+
+    @pytest.mark.parametrize("v", [None, 1024, 1.5, b"1 MB", ["1 MB"]])
+    def test_ac15_type_error(v):
+        with pytest.raises(TypeError) as exc:
+>           humanize.parse_size(v)
+            ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:143: AttributeError
+__________________________ test_ac15_type_error[1024] __________________________
+
+v = 1024
+
+    @pytest.mark.parametrize("v", [None, 1024, 1.5, b"1 MB", ["1 MB"]])
+    def test_ac15_type_error(v):
+        with pytest.raises(TypeError) as exc:
+>           humanize.parse_size(v)
+            ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:143: AttributeError
+__________________________ test_ac15_type_error[1.5] ___________________________
+
+v = 1.5
+
+    @pytest.mark.parametrize("v", [None, 1024, 1.5, b"1 MB", ["1 MB"]])
+    def test_ac15_type_error(v):
+        with pytest.raises(TypeError) as exc:
+>           humanize.parse_size(v)
+            ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:143: AttributeError
+__________________________ test_ac15_type_error[1 MB] __________________________
+
+v = b'1 MB'
+
+    @pytest.mark.parametrize("v", [None, 1024, 1.5, b"1 MB", ["1 MB"]])
+    def test_ac15_type_error(v):
+        with pytest.raises(TypeError) as exc:
+>           humanize.parse_size(v)
+            ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:143: AttributeError
+___________________________ test_ac15_type_error[v4] ___________________________
+
+v = ['1 MB']
+
+    @pytest.mark.parametrize("v", [None, 1024, 1.5, b"1 MB", ["1 MB"]])
+    def test_ac15_type_error(v):
+        with pytest.raises(TypeError) as exc:
+>           humanize.parse_size(v)
+            ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:143: AttributeError
+____________________________ test_ac15_str_subclass ____________________________
+
+    def test_ac15_str_subclass():
+        class S(str):
+            pass
+    
+>       assert humanize.parse_size(S("2 KiB")) == 2048
+               ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:151: AttributeError
+______________________________ test_ac16_empty[] _______________________________
+
+s = ''
+
+    @pytest.mark.parametrize("s", ["", "   ", "\t\n"])
+    def test_ac16_empty(s):
+        with pytest.raises(ValueError) as exc:
+>           humanize.parse_size(s)
+            ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:157: AttributeError
+_____________________________ test_ac16_empty[   ] _____________________________
+
+s = '   '
+
+    @pytest.mark.parametrize("s", ["", "   ", "\t\n"])
+    def test_ac16_empty(s):
+        with pytest.raises(ValueError) as exc:
+>           humanize.parse_size(s)
+            ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:157: AttributeError
+____________________________ test_ac16_empty[\t\n] _____________________________
+
+s = '\t\n'
+
+    @pytest.mark.parametrize("s", ["", "   ", "\t\n"])
+    def test_ac16_empty(s):
+        with pytest.raises(ValueError) as exc:
+>           humanize.parse_size(s)
+            ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:157: AttributeError
+_________________________ test_ac17_invalid_inputs[MB] _________________________
+
+s = 'MB'
+
+    @pytest.mark.parametrize(
+        "s",
+        ["MB", "KiB", "5 parsecs", "5 KIBB", "5 MiBB", "5 iB", "5 Bits", "5 kbit",
+         "5 KiK", "5 Ki", "1 2 MB", "5 MB extra", "5 M B", "5 BB", "5 Mi"],
+    )
+    def test_ac17_invalid_inputs(s):
+        with pytest.raises(ValueError):
+>           humanize.parse_size(s)
+            ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:168: AttributeError
+________________________ test_ac17_invalid_inputs[KiB] _________________________
+
+s = 'KiB'
+
+    @pytest.mark.parametrize(
+        "s",
+        ["MB", "KiB", "5 parsecs", "5 KIBB", "5 MiBB", "5 iB", "5 Bits", "5 kbit",
+         "5 KiK", "5 Ki", "1 2 MB", "5 MB extra", "5 M B", "5 BB", "5 Mi"],
+    )
+    def test_ac17_invalid_inputs(s):
+        with pytest.raises(ValueError):
+>           humanize.parse_size(s)
+            ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:168: AttributeError
+_____________________ test_ac17_invalid_inputs[5 parsecs] ______________________
+
+s = '5 parsecs'
+
+    @pytest.mark.parametrize(
+        "s",
+        ["MB", "KiB", "5 parsecs", "5 KIBB", "5 MiBB", "5 iB", "5 Bits", "5 kbit",
+         "5 KiK", "5 Ki", "1 2 MB", "5 MB extra", "5 M B", "5 BB", "5 Mi"],
+    )
+    def test_ac17_invalid_inputs(s):
+        with pytest.raises(ValueError):
+>           humanize.parse_size(s)
+            ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:168: AttributeError
+_______________________ test_ac17_invalid_inputs[5 KIBB] _______________________
+
+s = '5 KIBB'
+
+    @pytest.mark.parametrize(
+        "s",
+        ["MB", "KiB", "5 parsecs", "5 KIBB", "5 MiBB", "5 iB", "5 Bits", "5 kbit",
+         "5 KiK", "5 Ki", "1 2 MB", "5 MB extra", "5 M B", "5 BB", "5 Mi"],
+    )
+    def test_ac17_invalid_inputs(s):
+        with pytest.raises(ValueError):
+>           humanize.parse_size(s)
+            ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:168: AttributeError
+_______________________ test_ac17_invalid_inputs[5 MiBB] _______________________
+
+s = '5 MiBB'
+
+    @pytest.mark.parametrize(
+        "s",
+        ["MB", "KiB", "5 parsecs", "5 KIBB", "5 MiBB", "5 iB", "5 Bits", "5 kbit",
+         "5 KiK", "5 Ki", "1 2 MB", "5 MB extra", "5 M B", "5 BB", "5 Mi"],
+    )
+    def test_ac17_invalid_inputs(s):
+        with pytest.raises(ValueError):
+>           humanize.parse_size(s)
+            ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:168: AttributeError
+________________________ test_ac17_invalid_inputs[5 iB] ________________________
+
+s = '5 iB'
+
+    @pytest.mark.parametrize(
+        "s",
+        ["MB", "KiB", "5 parsecs", "5 KIBB", "5 MiBB", "5 iB", "5 Bits", "5 kbit",
+         "5 KiK", "5 Ki", "1 2 MB", "5 MB extra", "5 M B", "5 BB", "5 Mi"],
+    )
+    def test_ac17_invalid_inputs(s):
+        with pytest.raises(ValueError):
+>           humanize.parse_size(s)
+            ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:168: AttributeError
+_______________________ test_ac17_invalid_inputs[5 Bits] _______________________
+
+s = '5 Bits'
+
+    @pytest.mark.parametrize(
+        "s",
+        ["MB", "KiB", "5 parsecs", "5 KIBB", "5 MiBB", "5 iB", "5 Bits", "5 kbit",
+         "5 KiK", "5 Ki", "1 2 MB", "5 MB extra", "5 M B", "5 BB", "5 Mi"],
+    )
+    def test_ac17_invalid_inputs(s):
+        with pytest.raises(ValueError):
+>           humanize.parse_size(s)
+            ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:168: AttributeError
+_______________________ test_ac17_invalid_inputs[5 kbit] _______________________
+
+s = '5 kbit'
+
+    @pytest.mark.parametrize(
+        "s",
+        ["MB", "KiB", "5 parsecs", "5 KIBB", "5 MiBB", "5 iB", "5 Bits", "5 kbit",
+         "5 KiK", "5 Ki", "1 2 MB", "5 MB extra", "5 M B", "5 BB", "5 Mi"],
+    )
+    def test_ac17_invalid_inputs(s):
+        with pytest.raises(ValueError):
+>           humanize.parse_size(s)
+            ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:168: AttributeError
+_______________________ test_ac17_invalid_inputs[5 KiK] ________________________
+
+s = '5 KiK'
+
+    @pytest.mark.parametrize(
+        "s",
+        ["MB", "KiB", "5 parsecs", "5 KIBB", "5 MiBB", "5 iB", "5 Bits", "5 kbit",
+         "5 KiK", "5 Ki", "1 2 MB", "5 MB extra", "5 M B", "5 BB", "5 Mi"],
+    )
+    def test_ac17_invalid_inputs(s):
+        with pytest.raises(ValueError):
+>           humanize.parse_size(s)
+            ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:168: AttributeError
+________________________ test_ac17_invalid_inputs[5 Ki] ________________________
+
+s = '5 Ki'
+
+    @pytest.mark.parametrize(
+        "s",
+        ["MB", "KiB", "5 parsecs", "5 KIBB", "5 MiBB", "5 iB", "5 Bits", "5 kbit",
+         "5 KiK", "5 Ki", "1 2 MB", "5 MB extra", "5 M B", "5 BB", "5 Mi"],
+    )
+    def test_ac17_invalid_inputs(s):
+        with pytest.raises(ValueError):
+>           humanize.parse_size(s)
+            ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:168: AttributeError
+_______________________ test_ac17_invalid_inputs[1 2 MB] _______________________
+
+s = '1 2 MB'
+
+    @pytest.mark.parametrize(
+        "s",
+        ["MB", "KiB", "5 parsecs", "5 KIBB", "5 MiBB", "5 iB", "5 Bits", "5 kbit",
+         "5 KiK", "5 Ki", "1 2 MB", "5 MB extra", "5 M B", "5 BB", "5 Mi"],
+    )
+    def test_ac17_invalid_inputs(s):
+        with pytest.raises(ValueError):
+>           humanize.parse_size(s)
+            ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:168: AttributeError
+_____________________ test_ac17_invalid_inputs[5 MB extra] _____________________
+
+s = '5 MB extra'
+
+    @pytest.mark.parametrize(
+        "s",
+        ["MB", "KiB", "5 parsecs", "5 KIBB", "5 MiBB", "5 iB", "5 Bits", "5 kbit",
+         "5 KiK", "5 Ki", "1 2 MB", "5 MB extra", "5 M B", "5 BB", "5 Mi"],
+    )
+    def test_ac17_invalid_inputs(s):
+        with pytest.raises(ValueError):
+>           humanize.parse_size(s)
+            ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:168: AttributeError
+_______________________ test_ac17_invalid_inputs[5 M B] ________________________
+
+s = '5 M B'
+
+    @pytest.mark.parametrize(
+        "s",
+        ["MB", "KiB", "5 parsecs", "5 KIBB", "5 MiBB", "5 iB", "5 Bits", "5 kbit",
+         "5 KiK", "5 Ki", "1 2 MB", "5 MB extra", "5 M B", "5 BB", "5 Mi"],
+    )
+    def test_ac17_invalid_inputs(s):
+        with pytest.raises(ValueError):
+>           humanize.parse_size(s)
+            ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:168: AttributeError
+________________________ test_ac17_invalid_inputs[5 BB] ________________________
+
+s = '5 BB'
+
+    @pytest.mark.parametrize(
+        "s",
+        ["MB", "KiB", "5 parsecs", "5 KIBB", "5 MiBB", "5 iB", "5 Bits", "5 kbit",
+         "5 KiK", "5 Ki", "1 2 MB", "5 MB extra", "5 M B", "5 BB", "5 Mi"],
+    )
+    def test_ac17_invalid_inputs(s):
+        with pytest.raises(ValueError):
+>           humanize.parse_size(s)
+            ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:168: AttributeError
+________________________ test_ac17_invalid_inputs[5 Mi] ________________________
+
+s = '5 Mi'
+
+    @pytest.mark.parametrize(
+        "s",
+        ["MB", "KiB", "5 parsecs", "5 KIBB", "5 MiBB", "5 iB", "5 Bits", "5 kbit",
+         "5 KiK", "5 Ki", "1 2 MB", "5 MB extra", "5 M B", "5 BB", "5 Mi"],
+    )
+    def test_ac17_invalid_inputs(s):
+        with pytest.raises(ValueError):
+>           humanize.parse_size(s)
+            ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:168: AttributeError
+______________________________ test_ac18_message _______________________________
+
+    def test_ac18_message():
+        with pytest.raises(ValueError) as exc:
+>           humanize.parse_size("5 parsecs")
+            ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:173: AttributeError
+__________________________ test_ac19_no_side_effects ___________________________
+
+    def test_ac19_no_side_effects():
+        before = dict(filesize.suffixes)
+        with pytest.raises(ValueError):
+>           humanize.parse_size("bad")
+            ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:183: AttributeError
+________________________ test_ac20_no_translation_calls ________________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a67523a85c0>
+
+    def test_ac20_no_translation_calls(monkeypatch):
+        def boom(*a, **k):
+            raise AssertionError("translation machinery used")
+    
+        monkeypatch.setattr(filesize, "_", boom)
+>       assert humanize.parse_size("1.5 MB") == 1500000
+               ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:208: AttributeError
+___________________ test_ac21_public_interface_and_existing ____________________
+
+    def test_ac21_public_interface_and_existing():
+>       assert humanize.parse_size is filesize.parse_size
+               ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:212: AttributeError
+________________________ test_ac1_ascii_whitespace_only ________________________
+
+    def test_ac1_ascii_whitespace_only():
+>       assert humanize.parse_size("\t\n\r\f\v1\f\vMB \n") == 1000000
+               ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'humanize' has no attribute 'parse_size'
+
+tests/test_feature_parse_naturalsize.py:221: AttributeError
+
+---------------------------------------------------------------------------------------------- benchmark: 15 tests ----------------------------------------------------------------------------------------------
+Name (time in ns)             Min                     Max                   Mean                StdDev                 Median                 IQR            Outliers  OPS (Kops/s)            Rounds  Iterations
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+test_clamp               321.3000 (1.0)       20,126.8500 (1.0)         338.7618 (1.0)        100.5390 (1.0)         332.9000 (1.0)        4.6000 (1.0)     1396;8262    2,951.9265 (1.0)      143083          20
+test_natural_list        357.3000 (1.11)      31,030.0001 (1.54)        380.8209 (1.12)       153.5478 (1.53)        370.5500 (1.11)       6.1500 (1.34)    2006;8433    2,625.9062 (0.89)     132556          20
+test_apnumber            613.7000 (1.91)      40,345.3000 (2.00)        669.0088 (1.97)       370.9200 (3.69)        630.8001 (1.89)       9.8001 (2.13)    1083;4450    1,494.7486 (0.51)      40460          20
+test_ordinal             817.0009 (2.54)      47,262.0013 (2.35)        885.5619 (2.61)       286.0685 (2.85)        869.0004 (2.61)      30.9992 (6.74)     619;3825    1,129.2265 (0.38)     117261           1
+test_scientific          895.9996 (2.79)      49,180.9988 (2.44)        972.9776 (2.87)       555.4576 (5.52)        936.0010 (2.81)      26.0006 (5.65)    1129;4291    1,027.7729 (0.35)      95039           1
+test_metric            1,030.0009 (3.21)     122,094.0012 (6.07)      1,146.3717 (3.38)     1,242.8299 (12.36)     1,091.0007 (3.28)      43.9995 (9.57)      100;477      872.3174 (0.30)      16367           1
+test_intcomma          1,185.9993 (3.69)      44,407.0010 (2.21)      1,258.8575 (3.72)       361.4836 (3.60)      1,239.9996 (3.72)      30.0006 (6.52)     666;3973      794.3711 (0.27)     132767           1
+test_naturaldelta      1,266.0003 (3.94)      59,770.0000 (2.97)      1,403.1681 (4.14)       722.7611 (7.19)      1,348.0003 (4.05)      48.0013 (10.43)     186;883      712.6730 (0.24)      15449           1
+test_naturalday        1,338.9999 (4.17)      84,198.0000 (4.18)      1,487.5631 (4.39)       666.4180 (6.63)      1,442.0002 (4.33)      43.9995 (9.57)    1351;4340      672.2404 (0.23)      99652           1
+test_naturalsize       1,520.9989 (4.73)      76,958.0001 (3.82)      1,639.6934 (4.84)       738.2048 (7.34)      1,593.0000 (4.79)      34.0005 (7.39)     979;3125      609.8701 (0.21)      76817           1
+test_intword           1,684.9990 (5.24)      64,377.9986 (3.20)      1,809.3352 (5.34)       644.1273 (6.41)      1,763.0009 (5.30)      36.0014 (7.83)    1032;2809      552.6892 (0.19)      77280           1
+test_fractional        1,751.0010 (5.45)     235,277.0007 (11.69)     1,906.2900 (5.63)     1,899.8199 (18.90)     1,848.9991 (5.55)      48.9999 (10.65)    250;3059      524.5792 (0.18)      64780           1
+test_naturaldate       3,012.0009 (9.37)      76,816.0007 (3.82)      3,263.9865 (9.64)       878.6839 (8.74)      3,186.0000 (9.57)      71.0006 (15.43)    889;2964      306.3738 (0.10)      54242           1
+test_naturaltime       3,053.9995 (9.51)     180,907.0000 (8.99)      3,318.1188 (9.79)     1,103.1800 (10.97)     3,252.0002 (9.77)      96.0008 (20.87)    519;2223      301.3756 (0.10)      58866           1
+test_precisedelta     10,525.0001 (32.76)     91,833.9992 (4.56)     11,383.3909 (33.60)    1,895.3204 (18.85)    11,115.0002 (33.39)    258.0000 (56.09)    523;1144       87.8473 (0.03)      19529           1
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Legend:
+  Outliers: 1 Standard Deviation from Mean; 1.5 IQR (InterQuartile Range) from 1st Quartile and 3rd Quartile.
+  OPS: Operations Per Second, computed as 1 / Mean
+=========================== short test summary info ============================
+FAILED tests/test_feature_parse_naturalsize.py::test_ac1_grammar_whitespace
+FAILED tests/test_feature_parse_naturalsize.py::test_ac2_number_forms - Attri...
+FAILED tests/test_feature_parse_naturalsize.py::test_ac3_invalid_numbers[1,000 B]
+FAILED tests/test_feature_parse_naturalsize.py::test_ac3_invalid_numbers[1_000]
+FAILED tests/test_feature_parse_naturalsize.py::test_ac3_invalid_numbers[1e3]
+FAILED tests/test_feature_parse_naturalsize.py::test_ac3_invalid_numbers[1E3 B]
+FAILED tests/test_feature_parse_naturalsize.py::test_ac3_invalid_numbers[nan]
+FAILED tests/test_feature_parse_naturalsize.py::test_ac3_invalid_numbers[inf]
+FAILED tests/test_feature_parse_naturalsize.py::test_ac3_invalid_numbers[infinity]
+FAILED tests/test_feature_parse_naturalsize.py::test_ac3_invalid_numbers[.]
+FAILED tests/test_feature_parse_naturalsize.py::test_ac3_invalid_numbers[1..5 MB]
+FAILED tests/test_feature_parse_naturalsize.py::test_ac3_invalid_numbers[1.2.3]
+FAILED tests/test_feature_parse_naturalsize.py::test_ac3_invalid_numbers[-]
+FAILED tests/test_feature_parse_naturalsize.py::test_ac3_invalid_numbers[+ MB]
+FAILED tests/test_feature_parse_naturalsize.py::test_ac3_invalid_numbers[+]
+FAILED tests/test_feature_parse_naturalsize.py::test_ac3_invalid_numbers[- 5]
+FAILED tests/test_feature_parse_naturalsize.py::test_ac3_invalid_numbers[\u0663 B]
+FAILED tests/test_feature_parse_naturalsize.py::test_ac3_invalid_numbers[\uff11 MB]
+FAILED tests/test_feature_parse_naturalsize.py::test_ac3_invalid_numbers[1.\uff15 MB]
+FAILED tests/test_feature_parse_naturalsize.py::test_ac3_invalid_numbers[1\xa0MB]
+FAILED tests/test_feature_parse_naturalsize.py::test_ac3_invalid_numbers[\xa01 MB]
+FAILED tests/test_feature_parse_naturalsize.py::test_ac3_invalid_numbers[1 MB\xa0]
+FAILED tests/test_feature_parse_naturalsize.py::test_ac4_double_sign[--5] - A...
+FAILED tests/test_feature_parse_naturalsize.py::test_ac4_double_sign[+-5] - A...
+FAILED tests/test_feature_parse_naturalsize.py::test_ac4_double_sign[-+5] - A...
+FAILED tests/test_feature_parse_naturalsize.py::test_ac4_double_sign[- -5] - ...
+FAILED tests/test_feature_parse_naturalsize.py::test_ac4_sign_with_surrounding_space
+FAILED tests/test_feature_parse_naturalsize.py::test_ac5_case_insensitive - A...
+FAILED tests/test_feature_parse_naturalsize.py::test_ac6_byte_units - Attribu...
+FAILED tests/test_feature_parse_naturalsize.py::test_ac7_decimal_units - Attr...
+FAILED tests/test_feature_parse_naturalsize.py::test_ac8_binary_units - Attri...
+FAILED tests/test_feature_parse_naturalsize.py::test_ac9_gnu_units - Attribut...
+FAILED tests/test_feature_parse_naturalsize.py::test_ac10_spelling_split - At...
+FAILED tests/test_feature_parse_naturalsize.py::test_ac11_exact_rounding - At...
+FAILED tests/test_feature_parse_naturalsize.py::test_ac12_return_type_int - A...
+FAILED tests/test_feature_parse_naturalsize.py::test_ac13_signs - AttributeEr...
+FAILED tests/test_feature_parse_naturalsize.py::test_ac14_round_trip - Attrib...
+FAILED tests/test_feature_parse_naturalsize.py::test_ac15_type_error[None] - ...
+FAILED tests/test_feature_parse_naturalsize.py::test_ac15_type_error[1024] - ...
+FAILED tests/test_feature_parse_naturalsize.py::test_ac15_type_error[1.5] - A...
+FAILED tests/test_feature_parse_naturalsize.py::test_ac15_type_error[1 MB] - ...
+FAILED tests/test_feature_parse_naturalsize.py::test_ac15_type_error[v4] - At...
+FAILED tests/test_feature_parse_naturalsize.py::test_ac15_str_subclass - Attr...
+FAILED tests/test_feature_parse_naturalsize.py::test_ac16_empty[] - Attribute...
+FAILED tests/test_feature_parse_naturalsize.py::test_ac16_empty[   ] - Attrib...
+FAILED tests/test_feature_parse_naturalsize.py::test_ac16_empty[\t\n] - Attri...
+FAILED tests/test_feature_parse_naturalsize.py::test_ac17_invalid_inputs[MB]
+FAILED tests/test_feature_parse_naturalsize.py::test_ac17_invalid_inputs[KiB]
+FAILED tests/test_feature_parse_naturalsize.py::test_ac17_invalid_inputs[5 parsecs]
+FAILED tests/test_feature_parse_naturalsize.py::test_ac17_invalid_inputs[5 KIBB]
+FAILED tests/test_feature_parse_naturalsize.py::test_ac17_invalid_inputs[5 MiBB]
+FAILED tests/test_feature_parse_naturalsize.py::test_ac17_invalid_inputs[5 iB]
+FAILED tests/test_feature_parse_naturalsize.py::test_ac17_invalid_inputs[5 Bits]
+FAILED tests/test_feature_parse_naturalsize.py::test_ac17_invalid_inputs[5 kbit]
+FAILED tests/test_feature_parse_naturalsize.py::test_ac17_invalid_inputs[5 KiK]
+FAILED tests/test_feature_parse_naturalsize.py::test_ac17_invalid_inputs[5 Ki]
+FAILED tests/test_feature_parse_naturalsize.py::test_ac17_invalid_inputs[1 2 MB]
+FAILED tests/test_feature_parse_naturalsize.py::test_ac17_invalid_inputs[5 MB extra]
+FAILED tests/test_feature_parse_naturalsize.py::test_ac17_invalid_inputs[5 M B]
+FAILED tests/test_feature_parse_naturalsize.py::test_ac17_invalid_inputs[5 BB]
+FAILED tests/test_feature_parse_naturalsize.py::test_ac17_invalid_inputs[5 Mi]
+FAILED tests/test_feature_parse_naturalsize.py::test_ac18_message - Attribute...
+FAILED tests/test_feature_parse_naturalsize.py::test_ac19_no_side_effects - A...
+FAILED tests/test_feature_parse_naturalsize.py::test_ac20_no_translation_calls
+FAILED tests/test_feature_parse_naturalsize.py::test_ac21_public_interface_and_existing
+FAILED tests/test_feature_parse_naturalsize.py::test_ac1_ascii_whitespace_only
+66 failed, 763 passed, 147 skipped in 8.21s

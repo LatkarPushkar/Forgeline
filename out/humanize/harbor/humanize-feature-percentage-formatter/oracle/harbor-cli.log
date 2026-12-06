@@ -1,0 +1,28 @@
+  1/1 Mean: 1.000 ---------------------------------------- 0:00:32 0:00:00
+adhoc • oracle
+┌────────┬────────────┬───────┐
+│ Trials │ Exceptions │  Mean │
+├────────┼────────────┼───────┤
+│      1 │          0 │ 1.000 │
+└────────┴────────────┴───────┘
+
+┌────────┬───────┐
+│ Reward │ Count │
+├────────┼───────┤
+│ 1.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 32s
+Results written to 
+C:\Users\PushKar\Desktop\forgeline-click\out\humanize\harbor\humanize-feature-p
+ercentage-formatter\oracle\2026-12-06__19-57-29\result.json
+Inspect results by running `harbor view 
+C:\Users\PushKar\Desktop\forgeline-click\out\humanize\harbor\humanize-feature-p
+ercentage-formatter\oracle`
+Share results by running `harbor upload 
+C:\Users\PushKar\Desktop\forgeline-click\out\humanize\harbor\humanize-feature-p
+ercentage-formatter\oracle\2026-12-06__19-57-29`
+
+
+--- stderr ---

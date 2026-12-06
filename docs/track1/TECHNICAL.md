@@ -6,12 +6,53 @@ Track 1 asks for a *factory*, not hand-made tasks. From one public repository at
 must continuously produce realistic feature-development tasks in the Harbor 0.25 format. Each task
 must score 0.0 when nothing is done (nop) and 1.0 with the reference solution (oracle).
 
-- **Repository:** pallets/click, the repository the organisers made compulsory.
+- **Repository:** any Python repository with a pytest suite. The pipeline holds no repository-specific code
+  (see "Reusable on any repository" below). pallets/click, the repository the organisers made compulsory, is
+  the main example; python-humanize/humanize is a second one, built from written requests.
 - **Base commit:** `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`, release tag 8.5.1, the latest release.
   Its suite passes: 2434 passed and 0 failed in the task's Linux image (2356 passed and 0 failed on the
   Windows host).
 - **Task types:** new features only. Every task starts from the unmodified release commit. No bug
   fixes, and no tasks made by deleting existing code.
+
+## Reusable on any repository
+
+The pipeline is generic; one JSON **profile** per repository carries everything specific to it:
+- repository URL, base tag and licence;
+- source folder, test folder and import path;
+- install commands for the host and for the task image, and the Docker base image;
+- the upstream branch and changelog;
+- optional hints for the agents: domain, behaviour areas, test helpers, API style.
+
+`forgeline_tf.py init <repo-url>` writes the profile by inspecting the repository:
+- the newest final release tag;
+- the licence (from `pyproject.toml` or the LICENSE file);
+- the layout (`src/<pkg>` or `<pkg>`);
+- the test folder and the changelog;
+- the test dependencies (a `test` extra, a dependency group or a requirements file).
+
+The agent prompts, the Dockerfile and `test.sh` templates, the scope check and the task ids are all filled
+from the profile.
+
+**Two ways to get tasks.** By default the proposer finds new features itself. With `--requests file.txt`,
+you write the tasks in plain English, one per paragraph. The proposer turns each request into a full
+specification and keeps your intent; the same story-writer, developer, reviewer, gate, repair round,
+Harbor checks and mutation testing then apply.
+
+**Proof of reuse:**
+- **click**, with a hand-tuned profile: the 7 shipped tasks. Re-exporting them through the generic code
+  reproduces the packages, apart from one Dockerfile comment line and a new `source` metadata field.
+- **humanize** (MIT, src layout, 762 tests): `init` wrote its profile unchanged. Two written requests then
+  went through the whole pipeline; the results are in `out/humanize/REPORT.md`:
+  - `percentage-formatter` is valid: 36 FAIL_TO_PASS and 763 PASS_TO_PASS tests, identical over 3 offline runs,
+    Harbor nop = 0.0 and oracle = 1.0, and its tests kill 15 of 15 mutants.
+  - `parse-naturalsize` was rejected. A locale test written by the developer passed on Windows but failed in
+    the clean Linux image, the repair round did not fix it, and the instruction repeated solution lines. The
+    gate logged both reasons and nothing was shipped. This is the gate doing its job on a new repository.
+
+**Scope, stated plainly:** the runner is pytest, so "any repository" means any Python repository with a
+pytest suite. Repositories in other languages would need a runner adapter: an install step and a test
+command that writes JUnit XML. The profile already has `language` and `test_runner` fields for this.
 
 ## Design decisions
 

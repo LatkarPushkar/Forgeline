@@ -1,0 +1,9 @@
+# Feature requests for python-humanize/humanize, written the way a user would ask.
+# One request per paragraph. Forgeline turns each one into a validated Harbor task.
+
+Add a way to turn a human-readable file size such as "1.5 MB", "2 GiB" or "512 bytes" back into a
+number of bytes - the reverse of naturalsize. It should accept both decimal (kB, MB) and binary
+(KiB, MiB) units and reject text it cannot understand with a clear error.
+
+Let users format a ratio as a friendly percentage, for example 0.256 becomes "25.6%", with control
+over the number of decimal places, and show very small non-zero values as "<1%" instead of "0%".

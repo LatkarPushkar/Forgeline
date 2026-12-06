@@ -1,0 +1,33 @@
+{
+  "slug": "click",
+  "repo_url": "https://github.com/pallets/click.git",
+  "repo_name": "pallets/click",
+  "base_ref": "8.5.1",
+  "license": "BSD-3-Clause",
+  "language": "python",
+  "test_runner": "pytest",
+  "package": "click",
+  "source_dir": "src/click",
+  "source_paths": ["src/"],
+  "pythonpath": "src",
+  "test_dir": "tests",
+  "upstream_branch": "main",
+  "changelog": "CHANGES.md",
+  "host_install": ["-e", ".", "pytest==8.4.1"],
+  "docker": {
+    "base_image": "python:3.12-slim",
+    "apt": ["git", "ca-certificates", "less"],
+    "install": "pip install --no-cache-dir -e . \"pytest==8.4.1\""
+  },
+  "out_dir": "out",
+  "hints": {
+    "domain": "a Python toolkit for command-line interfaces",
+    "areas": ["options & arguments", "parameter types & validation", "help & formatting", "prompts & confirmation",
+              "output & styling", "testing utilities (CliRunner)", "shell completion", "context & invocation",
+              "environment variables & defaults", "commands & groups", "file & path handling", "exceptions & exit codes"],
+    "test_helpers": "pytest and click.testing.CliRunner",
+    "examples": "small CLI programs and the exact output, using click.testing.CliRunner semantics",
+    "api_style": "keyword arguments on decorators/classes, new public names exported from click/__init__.py",
+    "suite_notes": "Warnings are errors in this suite (filterwarnings=error)."
+  }
+}

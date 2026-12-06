@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "C:\\Users\\PushKar\\Desktop\\forgeline-click\\out\\humanize\\tasks\\humanize-feature-percentage-formatter"
+    },
+    "trial_name": "humanize-feature-percentage-form__xHSynXM",
+    "trials_dir": "C:\\Users\\PushKar\\Desktop\\forgeline-click\\out\\humanize\\harbor\\humanize-feature-percentage-formatter\\oracle\\2026-12-06__19-57-29",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "4502b42b-a1e2-4db7-9bb8-515d7d9398e5"
+}

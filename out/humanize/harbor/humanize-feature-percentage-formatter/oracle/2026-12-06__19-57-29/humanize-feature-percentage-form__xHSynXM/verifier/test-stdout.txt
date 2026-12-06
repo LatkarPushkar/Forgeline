@@ -1,0 +1,15 @@
+pytest exit code: 0
+
+Legend:
+  Outliers: 1 Standard Deviation from Mean; 1.5 IQR (InterQuartile Range) from 1st Quartile and 3rd Quartile.
+  OPS: Operations Per Second, computed as 1 / Mean
+800 passed, 146 skipped in 6.60s
+{
+  "reward": 1.0,
+  "fail_to_pass_passing": 36,
+  "fail_to_pass_total": 36,
+  "pass_to_pass_failing": 0,
+  "pass_to_pass_total": 763,
+  "first_regressions": [],
+  "feature_tests_not_passing": []
+}

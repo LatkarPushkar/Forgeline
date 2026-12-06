@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "C:\\Users\\PushKar\\Desktop\\forgeline-click\\out\\humanize\\tasks\\humanize-feature-percentage-formatter"
+    },
+    "trial_name": "humanize-feature-percentage-form__TXL7QWD",
+    "trials_dir": "C:\\Users\\PushKar\\Desktop\\forgeline-click\\out\\humanize\\harbor\\humanize-feature-percentage-formatter\\nop\\2026-12-06__19-56-48",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "69d382f8-f5b7-4cf5-9697-5181041f0948"
+}

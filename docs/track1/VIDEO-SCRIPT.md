@@ -1,32 +1,23 @@
-# Walkthrough video: script (about 6 minutes after editing)
+# Walkthrough video: script (6 minutes)
 
-Record the screen at 1920×1080 with a terminal (font 16+) and VS Code or a browser for files.
-The live run takes about 10 minutes; speed up or cut the waiting parts when editing.
+The video is built automatically from real artefacts by `video/build_video.py`:
+- terminal scenes replay the real logs of `init`, the humanize run and `verify_tasks.py`, sped up;
+- GitHub scenes scroll the public repository.
 
-## Before recording
-
-1. Docker Desktop is running (`docker version` shows a Server version).
-2. Open a terminal in `C:\Users\PushKar\Desktop\forgeline-click`.
-3. `.venv\Scripts\python pipeline\hb.py --help` works (Harbor 0.25).
-4. Optionally run `claude --version` to show the agent runtime.
-
-## Scenes
+Narration uses the Windows voice "David" (slow, calm), with original ambient music underneath.
 
 | # | Time | Show | Say |
 |---|---|---|---|
-| 1 | 0:00 | `README.md` (logo, the table) | "Forgeline Task Factory turns pallets/click at release 8.5.1 into Harbor feature-development tasks automatically. Nothing is hand-written." |
-| 2 | 0:30 | The pipeline diagram in README | "Nine stages: baseline, propose, build with Forgeline's story-writer, developer and reviewer agents, a deterministic gate in Docker, a repair round, Harbor export, the nop and oracle checks, mutation testing, and a report." |
-| 3 | 1:00 | Terminal: `$env:FORGELINE_OUT="demo-out"; python pipeline\forgeline_tf.py all --count 1 --spare 0` | "A fresh end-to-end run into a separate folder. It checks out the base commit and proves the suite is green..." |
-| 4 | 1:30 | The log: `propose` lists 8 candidates, one starred | "Opus proposed new features, avoiding anything upstream already did after 8.5.1. The pipeline picks the most different ones by area, module and interaction." |
-| 5 | 2:00 | The log: story-writer, developer, reviewer lines; open `demo-out\runs\<id>\agents\` | "Each feature gets its own worktree. The story-writer writes the requirement document, the developer implements it and writes the hidden tests, and the reviewer audits that every test traces to a requirement and can fail." |
-| 6 | 3:00 | The log: `VALID f2p=… p2p=… runs=3` | "The gate runs the whole suite in the task's Docker image, offline, three times: the new tests fail on the base commit, pass with the solution, and all 2434 existing tests pass in both states." |
-| 7 | 3:30 | The log: harbor nop 0.0 and oracle 1.0; mutation line | "Then Harbor's official checks: nop scores 0.0, oracle 1.0. Mutation testing breaks the solution line by line to prove the tests catch it." |
-| 8 | 4:00 | VS Code: `out\tasks\click-feature-duration-param-type\` tree: `instruction.md`, `task.toml` (base_commit), `environment\Dockerfile`, `solution\`, `tests\fail_to_pass.json`, `tests\test.sh` | "This is a Harbor package: the instruction is the only thing the solver sees; task.toml records the repo, the full base commit and the licence." |
-| 9 | 4:45 | Terminal: `python pipeline\verify_tasks.py` (or one task with nop and oracle, if short on time) | "Anyone can re-run the matrix with Docker and Harbor only: every task gives 0.0 and 1.0." |
-| 10 | 5:15 | `out\REPORT.md`: the table, mutation scores, failure cases | "Seven tasks across seven areas, each validated three times, plus the failure cases we met and how the pipeline handles them." |
-| 11 | 5:45 | `docs\track1\TECHNICAL.md` | "Design decisions, models and assumptions are documented here. Thank you." |
+| 1 | 0:00 | README (logo, summary table) | "Forgeline Task Factory is a reusable pipeline. Point it at any Python repository, let its agents propose features or give it your own tasks, and it produces validated Harbor tasks. Nothing is hand-written." |
+| 2 | 0:30 | README: quick start and the profile table | "Everything specific to a repository lives in one small profile. The pipeline code has none. A single init command inspects a repository and writes that profile." |
+| 3 | 1:00 | Terminal: `init https://github.com/python-humanize/humanize` | "Here it meets a new repository, humanize. It finds the latest release, the licence, the source layout, the tests and the test dependencies, all by itself." |
+| 4 | 1:30 | Terminal: the written requests, then `all --requests` and propose | "This time the tasks come from plain-English requests. The proposer turns each request into a full specification, keeping the user's intent." |
+| 5 | 2:00 | Terminal: build (story-writer, developer, reviewer) | "Forgeline's agents build each feature in its own worktree. The story-writer writes the requirements, the developer writes the code and hidden tests, and the reviewer audits the tests." |
+| 6 | 2:50 | Terminal: validate and export | "The gate runs the whole suite in the task's Docker image, offline, three times. New tests must fail before and pass after, and every existing test must keep passing." |
+| 7 | 3:20 | Terminal: Harbor and mutation | "Then Harbor's official checks: nop scores zero, oracle scores one. Mutation testing proves the hidden tests catch broken code." |
+| 8 | 3:50 | GitHub: a humanize task package and its instruction | "The output is a standard Harbor package. The instruction is all the solver sees; task dot toml records the repository, the exact commit and the licence." |
+| 9 | 4:30 | GitHub: the click report | "The same pipeline, unchanged, on the compulsory repository click: seven tasks across seven areas, all valid, all passing Harbor." |
+| 10 | 5:00 | Terminal: `verify_tasks.py` | "Anyone can re-run the Harbor checks on every package with Docker alone, without any model." |
+| 11 | 5:30 | TECHNICAL.md: "Reusable on any repository" | "The design, its limits and the evidence are documented in the repository. Thank you." |
 
-## If the live run fails on camera
-
-Show the shipped evidence instead: `out\logs\` and `out\runs\<feature>\agents\` contain the full agent
-transcripts of the real run, and `out\harbor\` contains the Harbor job outputs.
+The closing "Thank you" ends 4 seconds before the video ends.

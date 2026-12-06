@@ -1,0 +1,656 @@
+..............................FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF...... [  7%]
+.......................................................................s [ 15%]
+ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss [ 22%]
+ssssssssssssssssssssssssssssssssssss......ssssssssssssssssssssssssssssss [ 30%]
+sssssss................................................................. [ 38%]
+........................................................................ [ 45%]
+........................................................................ [ 53%]
+........................................................................ [ 60%]
+........................................................................ [ 68%]
+........................................................................ [ 76%]
+........................................................................ [ 83%]
+........................................................................ [ 91%]
+........................................................................ [ 99%]
+.........                                                                [100%]
+=================================== FAILURES ===================================
+____________ test_ac1_ac2_ac3_basic_formatting[0.256-kwargs0-25.6%] ____________
+
+value = 0.256, kwargs = {}, expected = '25.6%'
+
+    @pytest.mark.parametrize(
+        ("value", "kwargs", "expected"),
+        [
+            (0.256, {}, "25.6%"),
+            (0.25, {}, "25.0%"),
+            (0.25, {"precision": 0}, "25%"),
+            (0.5, {"precision": 0}, "50%"),
+            (0.12345, {"precision": 2}, "12.35%"),
+            (1, {}, "100.0%"),
+            (1.5, {}, "150.0%"),
+            (0, {}, "0.0%"),
+        ],
+    )
+    def test_ac1_ac2_ac3_basic_formatting(value, kwargs, expected) -> None:
+>       assert humanize.percentage(value, **kwargs) == expected
+               ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'humanize' has no attribute 'percentage'
+
+tests/test_feature_percentage_formatter.py:24: AttributeError
+____________ test_ac1_ac2_ac3_basic_formatting[0.25-kwargs1-25.0%] _____________
+
+value = 0.25, kwargs = {}, expected = '25.0%'
+
+    @pytest.mark.parametrize(
+        ("value", "kwargs", "expected"),
+        [
+            (0.256, {}, "25.6%"),
+            (0.25, {}, "25.0%"),
+            (0.25, {"precision": 0}, "25%"),
+            (0.5, {"precision": 0}, "50%"),
+            (0.12345, {"precision": 2}, "12.35%"),
+            (1, {}, "100.0%"),
+            (1.5, {}, "150.0%"),
+            (0, {}, "0.0%"),
+        ],
+    )
+    def test_ac1_ac2_ac3_basic_formatting(value, kwargs, expected) -> None:
+>       assert humanize.percentage(value, **kwargs) == expected
+               ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'humanize' has no attribute 'percentage'
+
+tests/test_feature_percentage_formatter.py:24: AttributeError
+_____________ test_ac1_ac2_ac3_basic_formatting[0.25-kwargs2-25%] ______________
+
+value = 0.25, kwargs = {'precision': 0}, expected = '25%'
+
+    @pytest.mark.parametrize(
+        ("value", "kwargs", "expected"),
+        [
+            (0.256, {}, "25.6%"),
+            (0.25, {}, "25.0%"),
+            (0.25, {"precision": 0}, "25%"),
+            (0.5, {"precision": 0}, "50%"),
+            (0.12345, {"precision": 2}, "12.35%"),
+            (1, {}, "100.0%"),
+            (1.5, {}, "150.0%"),
+            (0, {}, "0.0%"),
+        ],
+    )
+    def test_ac1_ac2_ac3_basic_formatting(value, kwargs, expected) -> None:
+>       assert humanize.percentage(value, **kwargs) == expected
+               ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'humanize' has no attribute 'percentage'
+
+tests/test_feature_percentage_formatter.py:24: AttributeError
+______________ test_ac1_ac2_ac3_basic_formatting[0.5-kwargs3-50%] ______________
+
+value = 0.5, kwargs = {'precision': 0}, expected = '50%'
+
+    @pytest.mark.parametrize(
+        ("value", "kwargs", "expected"),
+        [
+            (0.256, {}, "25.6%"),
+            (0.25, {}, "25.0%"),
+            (0.25, {"precision": 0}, "25%"),
+            (0.5, {"precision": 0}, "50%"),
+            (0.12345, {"precision": 2}, "12.35%"),
+            (1, {}, "100.0%"),
+            (1.5, {}, "150.0%"),
+            (0, {}, "0.0%"),
+        ],
+    )
+    def test_ac1_ac2_ac3_basic_formatting(value, kwargs, expected) -> None:
+>       assert humanize.percentage(value, **kwargs) == expected
+               ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'humanize' has no attribute 'percentage'
+
+tests/test_feature_percentage_formatter.py:24: AttributeError
+__________ test_ac1_ac2_ac3_basic_formatting[0.12345-kwargs4-12.35%] ___________
+
+value = 0.12345, kwargs = {'precision': 2}, expected = '12.35%'
+
+    @pytest.mark.parametrize(
+        ("value", "kwargs", "expected"),
+        [
+            (0.256, {}, "25.6%"),
+            (0.25, {}, "25.0%"),
+            (0.25, {"precision": 0}, "25%"),
+            (0.5, {"precision": 0}, "50%"),
+            (0.12345, {"precision": 2}, "12.35%"),
+            (1, {}, "100.0%"),
+            (1.5, {}, "150.0%"),
+            (0, {}, "0.0%"),
+        ],
+    )
+    def test_ac1_ac2_ac3_basic_formatting(value, kwargs, expected) -> None:
+>       assert humanize.percentage(value, **kwargs) == expected
+               ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'humanize' has no attribute 'percentage'
+
+tests/test_feature_percentage_formatter.py:24: AttributeError
+_____________ test_ac1_ac2_ac3_basic_formatting[1-kwargs5-100.0%] ______________
+
+value = 1, kwargs = {}, expected = '100.0%'
+
+    @pytest.mark.parametrize(
+        ("value", "kwargs", "expected"),
+        [
+            (0.256, {}, "25.6%"),
+            (0.25, {}, "25.0%"),
+            (0.25, {"precision": 0}, "25%"),
+            (0.5, {"precision": 0}, "50%"),
+            (0.12345, {"precision": 2}, "12.35%"),
+            (1, {}, "100.0%"),
+            (1.5, {}, "150.0%"),
+            (0, {}, "0.0%"),
+        ],
+    )
+    def test_ac1_ac2_ac3_basic_formatting(value, kwargs, expected) -> None:
+>       assert humanize.percentage(value, **kwargs) == expected
+               ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'humanize' has no attribute 'percentage'
+
+tests/test_feature_percentage_formatter.py:24: AttributeError
+____________ test_ac1_ac2_ac3_basic_formatting[1.5-kwargs6-150.0%] _____________
+
+value = 1.5, kwargs = {}, expected = '150.0%'
+
+    @pytest.mark.parametrize(
+        ("value", "kwargs", "expected"),
+        [
+            (0.256, {}, "25.6%"),
+            (0.25, {}, "25.0%"),
+            (0.25, {"precision": 0}, "25%"),
+            (0.5, {"precision": 0}, "50%"),
+            (0.12345, {"precision": 2}, "12.35%"),
+            (1, {}, "100.0%"),
+            (1.5, {}, "150.0%"),
+            (0, {}, "0.0%"),
+        ],
+    )
+    def test_ac1_ac2_ac3_basic_formatting(value, kwargs, expected) -> None:
+>       assert humanize.percentage(value, **kwargs) == expected
+               ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'humanize' has no attribute 'percentage'
+
+tests/test_feature_percentage_formatter.py:24: AttributeError
+______________ test_ac1_ac2_ac3_basic_formatting[0-kwargs7-0.0%] _______________
+
+value = 0, kwargs = {}, expected = '0.0%'
+
+    @pytest.mark.parametrize(
+        ("value", "kwargs", "expected"),
+        [
+            (0.256, {}, "25.6%"),
+            (0.25, {}, "25.0%"),
+            (0.25, {"precision": 0}, "25%"),
+            (0.5, {"precision": 0}, "50%"),
+            (0.12345, {"precision": 2}, "12.35%"),
+            (1, {}, "100.0%"),
+            (1.5, {}, "150.0%"),
+            (0, {}, "0.0%"),
+        ],
+    )
+    def test_ac1_ac2_ac3_basic_formatting(value, kwargs, expected) -> None:
+>       assert humanize.percentage(value, **kwargs) == expected
+               ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'humanize' has no attribute 'percentage'
+
+tests/test_feature_percentage_formatter.py:24: AttributeError
+_____________________________ test_ac4_no_grouping _____________________________
+
+    def test_ac4_no_grouping() -> None:
+>       assert humanize.percentage(12.345, precision=0) == "1235%"
+               ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'humanize' has no attribute 'percentage'
+
+tests/test_feature_percentage_formatter.py:28: AttributeError
+___________________ test_ac5_small_value_floor[0.001-0-<1%] ____________________
+
+value = 0.001, precision = 0, expected = '<1%'
+
+    @pytest.mark.parametrize(
+        ("value", "precision", "expected"),
+        [
+            (0.001, 0, "<1%"),
+            (0.004, 0, "<1%"),
+            (0.0004, 1, "<0.1%"),
+            (0.00001, 2, "<0.01%"),
+            (0.000004, 3, "<0.001%"),
+        ],
+    )
+    def test_ac5_small_value_floor(value, precision, expected) -> None:
+>       assert humanize.percentage(value, precision=precision) == expected
+               ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'humanize' has no attribute 'percentage'
+
+tests/test_feature_percentage_formatter.py:43: AttributeError
+___________________ test_ac5_small_value_floor[0.004-0-<1%] ____________________
+
+value = 0.004, precision = 0, expected = '<1%'
+
+    @pytest.mark.parametrize(
+        ("value", "precision", "expected"),
+        [
+            (0.001, 0, "<1%"),
+            (0.004, 0, "<1%"),
+            (0.0004, 1, "<0.1%"),
+            (0.00001, 2, "<0.01%"),
+            (0.000004, 3, "<0.001%"),
+        ],
+    )
+    def test_ac5_small_value_floor(value, precision, expected) -> None:
+>       assert humanize.percentage(value, precision=precision) == expected
+               ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'humanize' has no attribute 'percentage'
+
+tests/test_feature_percentage_formatter.py:43: AttributeError
+__________________ test_ac5_small_value_floor[0.0004-1-<0.1%] __________________
+
+value = 0.0004, precision = 1, expected = '<0.1%'
+
+    @pytest.mark.parametrize(
+        ("value", "precision", "expected"),
+        [
+            (0.001, 0, "<1%"),
+            (0.004, 0, "<1%"),
+            (0.0004, 1, "<0.1%"),
+            (0.00001, 2, "<0.01%"),
+            (0.000004, 3, "<0.001%"),
+        ],
+    )
+    def test_ac5_small_value_floor(value, precision, expected) -> None:
+>       assert humanize.percentage(value, precision=precision) == expected
+               ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'humanize' has no attribute 'percentage'
+
+tests/test_feature_percentage_formatter.py:43: AttributeError
+__________________ test_ac5_small_value_floor[1e-05-2-<0.01%] __________________
+
+value = 1e-05, precision = 2, expected = '<0.01%'
+
+    @pytest.mark.parametrize(
+        ("value", "precision", "expected"),
+        [
+            (0.001, 0, "<1%"),
+            (0.004, 0, "<1%"),
+            (0.0004, 1, "<0.1%"),
+            (0.00001, 2, "<0.01%"),
+            (0.000004, 3, "<0.001%"),
+        ],
+    )
+    def test_ac5_small_value_floor(value, precision, expected) -> None:
+>       assert humanize.percentage(value, precision=precision) == expected
+               ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'humanize' has no attribute 'percentage'
+
+tests/test_feature_percentage_formatter.py:43: AttributeError
+_________________ test_ac5_small_value_floor[4e-06-3-<0.001%] __________________
+
+value = 4e-06, precision = 3, expected = '<0.001%'
+
+    @pytest.mark.parametrize(
+        ("value", "precision", "expected"),
+        [
+            (0.001, 0, "<1%"),
+            (0.004, 0, "<1%"),
+            (0.0004, 1, "<0.1%"),
+            (0.00001, 2, "<0.01%"),
+            (0.000004, 3, "<0.001%"),
+        ],
+    )
+    def test_ac5_small_value_floor(value, precision, expected) -> None:
+>       assert humanize.percentage(value, precision=precision) == expected
+               ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'humanize' has no attribute 'percentage'
+
+tests/test_feature_percentage_formatter.py:43: AttributeError
+____________________ test_ac6_at_or_above_half_step_rounds _____________________
+
+    def test_ac6_at_or_above_half_step_rounds() -> None:
+>       assert humanize.percentage(0.006, precision=0) == "1%"
+               ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'humanize' has no attribute 'percentage'
+
+tests/test_feature_percentage_formatter.py:47: AttributeError
+_____________________ test_ac7_negative_floor_flips_token ______________________
+
+    def test_ac7_negative_floor_flips_token() -> None:
+>       assert humanize.percentage(-0.001, precision=0) == ">-1%"
+               ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'humanize' has no attribute 'percentage'
+
+tests/test_feature_percentage_formatter.py:52: AttributeError
+____________________ test_ac8_custom_floor_token_both_signs ____________________
+
+    def test_ac8_custom_floor_token_both_signs() -> None:
+>       assert humanize.percentage(0.001, precision=0, floor_token="under ") == "under 1%"
+               ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'humanize' has no attribute 'percentage'
+
+tests/test_feature_percentage_formatter.py:57: AttributeError
+___________________________ test_ac9_negative_normal ___________________________
+
+    def test_ac9_negative_normal() -> None:
+>       assert humanize.percentage(-0.256) == "-25.6%"
+               ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'humanize' has no attribute 'percentage'
+
+tests/test_feature_percentage_formatter.py:64: AttributeError
+___________________ test_ac10_zero_never_floored_or_negative ___________________
+
+    def test_ac10_zero_never_floored_or_negative() -> None:
+>       assert humanize.percentage(0) == "0.0%"
+               ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'humanize' has no attribute 'percentage'
+
+tests/test_feature_percentage_formatter.py:68: AttributeError
+________________________________ test_ac11_none ________________________________
+
+    def test_ac11_none() -> None:
+>       assert humanize.percentage(None) is None
+               ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'humanize' has no attribute 'percentage'
+
+tests/test_feature_percentage_formatter.py:75: AttributeError
+______________________________ test_ac12_strings _______________________________
+
+    def test_ac12_strings() -> None:
+>       assert humanize.percentage("0.256") == "25.6%"
+               ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'humanize' has no attribute 'percentage'
+
+tests/test_feature_percentage_formatter.py:79: AttributeError
+________________________ test_ac13_not_finite[nan-NaN0] ________________________
+
+value = nan, expected = 'NaN'
+
+    @pytest.mark.parametrize(
+        ("value", "expected"),
+        [
+            (float("nan"), "NaN"),
+            (float("inf"), "+Inf"),
+            (float("-inf"), "-Inf"),
+            ("nan", "NaN"),
+            ("inf", "+Inf"),
+            ("-inf", "-Inf"),
+        ],
+    )
+    def test_ac13_not_finite(value, expected) -> None:
+>       assert humanize.percentage(value) == expected
+               ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'humanize' has no attribute 'percentage'
+
+tests/test_feature_percentage_formatter.py:96: AttributeError
+_______________________ test_ac13_not_finite[inf-+Inf0] ________________________
+
+value = inf, expected = '+Inf'
+
+    @pytest.mark.parametrize(
+        ("value", "expected"),
+        [
+            (float("nan"), "NaN"),
+            (float("inf"), "+Inf"),
+            (float("-inf"), "-Inf"),
+            ("nan", "NaN"),
+            ("inf", "+Inf"),
+            ("-inf", "-Inf"),
+        ],
+    )
+    def test_ac13_not_finite(value, expected) -> None:
+>       assert humanize.percentage(value) == expected
+               ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'humanize' has no attribute 'percentage'
+
+tests/test_feature_percentage_formatter.py:96: AttributeError
+_______________________ test_ac13_not_finite[-inf--Inf0] _______________________
+
+value = -inf, expected = '-Inf'
+
+    @pytest.mark.parametrize(
+        ("value", "expected"),
+        [
+            (float("nan"), "NaN"),
+            (float("inf"), "+Inf"),
+            (float("-inf"), "-Inf"),
+            ("nan", "NaN"),
+            ("inf", "+Inf"),
+            ("-inf", "-Inf"),
+        ],
+    )
+    def test_ac13_not_finite(value, expected) -> None:
+>       assert humanize.percentage(value) == expected
+               ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'humanize' has no attribute 'percentage'
+
+tests/test_feature_percentage_formatter.py:96: AttributeError
+________________________ test_ac13_not_finite[nan-NaN1] ________________________
+
+value = 'nan', expected = 'NaN'
+
+    @pytest.mark.parametrize(
+        ("value", "expected"),
+        [
+            (float("nan"), "NaN"),
+            (float("inf"), "+Inf"),
+            (float("-inf"), "-Inf"),
+            ("nan", "NaN"),
+            ("inf", "+Inf"),
+            ("-inf", "-Inf"),
+        ],
+    )
+    def test_ac13_not_finite(value, expected) -> None:
+>       assert humanize.percentage(value) == expected
+               ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'humanize' has no attribute 'percentage'
+
+tests/test_feature_percentage_formatter.py:96: AttributeError
+_______________________ test_ac13_not_finite[inf-+Inf1] ________________________
+
+value = 'inf', expected = '+Inf'
+
+    @pytest.mark.parametrize(
+        ("value", "expected"),
+        [
+            (float("nan"), "NaN"),
+            (float("inf"), "+Inf"),
+            (float("-inf"), "-Inf"),
+            ("nan", "NaN"),
+            ("inf", "+Inf"),
+            ("-inf", "-Inf"),
+        ],
+    )
+    def test_ac13_not_finite(value, expected) -> None:
+>       assert humanize.percentage(value) == expected
+               ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'humanize' has no attribute 'percentage'
+
+tests/test_feature_percentage_formatter.py:96: AttributeError
+_______________________ test_ac13_not_finite[-inf--Inf1] _______________________
+
+value = '-inf', expected = '-Inf'
+
+    @pytest.mark.parametrize(
+        ("value", "expected"),
+        [
+            (float("nan"), "NaN"),
+            (float("inf"), "+Inf"),
+            (float("-inf"), "-Inf"),
+            ("nan", "NaN"),
+            ("inf", "+Inf"),
+            ("-inf", "-Inf"),
+        ],
+    )
+    def test_ac13_not_finite(value, expected) -> None:
+>       assert humanize.percentage(value) == expected
+               ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'humanize' has no attribute 'percentage'
+
+tests/test_feature_percentage_formatter.py:96: AttributeError
+______________________ test_ac14_locale_decimal_separator ______________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x78a239f9bb60>
+
+    def test_ac14_locale_decimal_separator(monkeypatch) -> None:
+>       assert humanize.percentage(0.256) == "25.6%"
+               ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'humanize' has no attribute 'percentage'
+
+tests/test_feature_percentage_formatter.py:100: AttributeError
+________________________ test_ac15_precision_validation ________________________
+
+    def test_ac15_precision_validation() -> None:
+        with pytest.raises(ValueError, match="precision"):
+>           humanize.percentage(0.5, precision=-1)
+            ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'humanize' has no attribute 'percentage'
+
+tests/test_feature_percentage_formatter.py:109: AttributeError
+___________________ test_ac16_precision_checked_first[None] ____________________
+
+value = None
+
+    @pytest.mark.parametrize(
+        "value", [None, "abc", float("nan"), float("inf"), 0.5]
+    )
+    def test_ac16_precision_checked_first(value) -> None:
+        with pytest.raises(ValueError, match="precision"):
+>           humanize.percentage(value, precision=-1)
+            ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'humanize' has no attribute 'percentage'
+
+tests/test_feature_percentage_formatter.py:121: AttributeError
+____________________ test_ac16_precision_checked_first[abc] ____________________
+
+value = 'abc'
+
+    @pytest.mark.parametrize(
+        "value", [None, "abc", float("nan"), float("inf"), 0.5]
+    )
+    def test_ac16_precision_checked_first(value) -> None:
+        with pytest.raises(ValueError, match="precision"):
+>           humanize.percentage(value, precision=-1)
+            ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'humanize' has no attribute 'percentage'
+
+tests/test_feature_percentage_formatter.py:121: AttributeError
+____________________ test_ac16_precision_checked_first[nan] ____________________
+
+value = nan
+
+    @pytest.mark.parametrize(
+        "value", [None, "abc", float("nan"), float("inf"), 0.5]
+    )
+    def test_ac16_precision_checked_first(value) -> None:
+        with pytest.raises(ValueError, match="precision"):
+>           humanize.percentage(value, precision=-1)
+            ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'humanize' has no attribute 'percentage'
+
+tests/test_feature_percentage_formatter.py:121: AttributeError
+____________________ test_ac16_precision_checked_first[inf] ____________________
+
+value = inf
+
+    @pytest.mark.parametrize(
+        "value", [None, "abc", float("nan"), float("inf"), 0.5]
+    )
+    def test_ac16_precision_checked_first(value) -> None:
+        with pytest.raises(ValueError, match="precision"):
+>           humanize.percentage(value, precision=-1)
+            ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'humanize' has no attribute 'percentage'
+
+tests/test_feature_percentage_formatter.py:121: AttributeError
+____________________ test_ac16_precision_checked_first[0.5] ____________________
+
+value = 0.5
+
+    @pytest.mark.parametrize(
+        "value", [None, "abc", float("nan"), float("inf"), 0.5]
+    )
+    def test_ac16_precision_checked_first(value) -> None:
+        with pytest.raises(ValueError, match="precision"):
+>           humanize.percentage(value, precision=-1)
+            ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'humanize' has no attribute 'percentage'
+
+tests/test_feature_percentage_formatter.py:121: AttributeError
+______________________________ test_ac17_exported ______________________________
+
+    def test_ac17_exported() -> None:
+>       assert humanize.percentage is humanize.number.percentage
+               ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'humanize' has no attribute 'percentage'
+
+tests/test_feature_percentage_formatter.py:127: AttributeError
+_____________________________ test_ac18_docstring ______________________________
+
+    def test_ac18_docstring() -> None:
+>       doc = humanize.percentage.__doc__ or ""
+              ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'humanize' has no attribute 'percentage'
+
+tests/test_feature_percentage_formatter.py:134: AttributeError
+
+---------------------------------------------------------------------------------------------- benchmark: 15 tests ----------------------------------------------------------------------------------------------
+Name (time in ns)             Min                     Max                   Mean                StdDev                 Median                 IQR            Outliers  OPS (Kops/s)            Rounds  Iterations
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+test_clamp               321.6000 (1.0)       69,391.6500 (4.68)        348.9161 (1.0)        348.6633 (1.98)        333.6500 (1.0)        5.7000 (1.0)      685;7468    2,866.0186 (1.0)       85860          20
+test_natural_list        357.1001 (1.11)      14,837.2000 (1.0)         385.5236 (1.10)       176.3395 (1.0)         370.9501 (1.11)       6.2500 (1.10)    1883;8639    2,593.8747 (0.91)     126487          20
+test_apnumber            611.3500 (1.90)     121,921.1500 (8.22)        656.9953 (1.88)       489.9434 (2.78)        631.4500 (1.89)      10.7500 (1.89)     821;9104    1,522.0808 (0.53)      76623          20
+test_ordinal             817.9995 (2.54)     122,916.9993 (8.28)        900.6574 (2.58)     1,052.5271 (5.97)        861.0004 (2.58)      27.9979 (4.91)     521;5696    1,110.3002 (0.39)     120077           1
+test_scientific          894.0006 (2.78)     305,409.9998 (20.58)       993.4150 (2.85)     1,478.9997 (8.39)        935.0006 (2.80)      28.9983 (5.09)     604;6073    1,006.6287 (0.35)     116334           1
+test_metric            1,025.9992 (3.19)     286,649.9999 (19.32)     1,168.8616 (3.35)     2,065.3688 (11.71)     1,070.9991 (3.21)      35.9996 (6.32)     225;6881      855.5333 (0.30)      65241           1
+test_intcomma          1,176.0003 (3.66)     174,087.9998 (11.73)     1,279.5150 (3.67)     1,307.3812 (7.41)      1,239.0010 (3.71)      39.9996 (7.02)     392;6060      781.5461 (0.27)     128883           1
+test_naturalday        1,332.0005 (4.14)     197,470.9994 (13.31)     1,509.0116 (4.32)     1,934.5701 (10.97)     1,415.0010 (4.24)      46.0004 (8.07)     849;6229      662.6854 (0.23)     134662           1
+test_naturaldelta      1,344.0003 (4.18)     157,596.0014 (10.62)     1,480.9887 (4.24)     1,167.2533 (6.62)      1,432.9999 (4.29)      50.0004 (8.77)     387;3036      675.2246 (0.24)      73763           1
+test_naturalsize       1,528.0002 (4.75)     166,141.0006 (11.20)     1,668.5709 (4.78)     1,399.4777 (7.94)      1,603.0008 (4.80)      41.0000 (7.19)     439;2660      599.3152 (0.21)      71348           1
+test_intword           1,685.9995 (5.24)     191,516.9996 (12.91)     1,856.9516 (5.32)     2,093.8511 (11.87)     1,762.0005 (5.28)      46.0004 (8.07)     374;4697      538.5170 (0.19)      70393           1
+test_fractional        1,742.0007 (5.42)     153,014.9984 (10.31)     1,905.5669 (5.46)     1,667.5118 (9.46)      1,841.9996 (5.52)      57.9985 (10.18)    242;2700      524.7782 (0.18)      59197           1
+test_naturaldate       2,914.9996 (9.06)     390,027.9989 (26.29)     3,302.7165 (9.47)     3,735.3552 (21.18)     3,070.9998 (9.20)      93.0013 (16.32)    306;3538      302.7811 (0.11)      40302           1
+test_naturaltime       3,154.9989 (9.81)     421,650.0001 (28.42)     3,680.4008 (10.55)    4,771.4961 (27.06)     3,383.0001 (10.14)    136.0004 (23.86)    440;3596      271.7095 (0.09)      49876           1
+test_precisedelta     10,529.0001 (32.74)    222,755.0012 (15.01)    11,799.1178 (33.82)    5,570.4629 (31.59)    11,084.9996 (33.22)    395.7484 (69.43)    418;1770       84.7521 (0.03)      16975           1
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Legend:
+  Outliers: 1 Standard Deviation from Mean; 1.5 IQR (InterQuartile Range) from 1st Quartile and 3rd Quartile.
+  OPS: Operations Per Second, computed as 1 / Mean
+=========================== short test summary info ============================
+FAILED tests/test_feature_percentage_formatter.py::test_ac1_ac2_ac3_basic_formatting[0.256-kwargs0-25.6%]
+FAILED tests/test_feature_percentage_formatter.py::test_ac1_ac2_ac3_basic_formatting[0.25-kwargs1-25.0%]
+FAILED tests/test_feature_percentage_formatter.py::test_ac1_ac2_ac3_basic_formatting[0.25-kwargs2-25%]
+FAILED tests/test_feature_percentage_formatter.py::test_ac1_ac2_ac3_basic_formatting[0.5-kwargs3-50%]
+FAILED tests/test_feature_percentage_formatter.py::test_ac1_ac2_ac3_basic_formatting[0.12345-kwargs4-12.35%]
+FAILED tests/test_feature_percentage_formatter.py::test_ac1_ac2_ac3_basic_formatting[1-kwargs5-100.0%]
+FAILED tests/test_feature_percentage_formatter.py::test_ac1_ac2_ac3_basic_formatting[1.5-kwargs6-150.0%]
+FAILED tests/test_feature_percentage_formatter.py::test_ac1_ac2_ac3_basic_formatting[0-kwargs7-0.0%]
+FAILED tests/test_feature_percentage_formatter.py::test_ac4_no_grouping - Att...
+FAILED tests/test_feature_percentage_formatter.py::test_ac5_small_value_floor[0.001-0-<1%]
+FAILED tests/test_feature_percentage_formatter.py::test_ac5_small_value_floor[0.004-0-<1%]
+FAILED tests/test_feature_percentage_formatter.py::test_ac5_small_value_floor[0.0004-1-<0.1%]
+FAILED tests/test_feature_percentage_formatter.py::test_ac5_small_value_floor[1e-05-2-<0.01%]
+FAILED tests/test_feature_percentage_formatter.py::test_ac5_small_value_floor[4e-06-3-<0.001%]
+FAILED tests/test_feature_percentage_formatter.py::test_ac6_at_or_above_half_step_rounds
+FAILED tests/test_feature_percentage_formatter.py::test_ac7_negative_floor_flips_token
+FAILED tests/test_feature_percentage_formatter.py::test_ac8_custom_floor_token_both_signs
+FAILED tests/test_feature_percentage_formatter.py::test_ac9_negative_normal
+FAILED tests/test_feature_percentage_formatter.py::test_ac10_zero_never_floored_or_negative
+FAILED tests/test_feature_percentage_formatter.py::test_ac11_none - Attribute...
+FAILED tests/test_feature_percentage_formatter.py::test_ac12_strings - Attrib...
+FAILED tests/test_feature_percentage_formatter.py::test_ac13_not_finite[nan-NaN0]
+FAILED tests/test_feature_percentage_formatter.py::test_ac13_not_finite[inf-+Inf0]
+FAILED tests/test_feature_percentage_formatter.py::test_ac13_not_finite[-inf--Inf0]
+FAILED tests/test_feature_percentage_formatter.py::test_ac13_not_finite[nan-NaN1]
+FAILED tests/test_feature_percentage_formatter.py::test_ac13_not_finite[inf-+Inf1]
+FAILED tests/test_feature_percentage_formatter.py::test_ac13_not_finite[-inf--Inf1]
+FAILED tests/test_feature_percentage_formatter.py::test_ac14_locale_decimal_separator
+FAILED tests/test_feature_percentage_formatter.py::test_ac15_precision_validation
+FAILED tests/test_feature_percentage_formatter.py::test_ac16_precision_checked_first[None]
+FAILED tests/test_feature_percentage_formatter.py::test_ac16_precision_checked_first[abc]
+FAILED tests/test_feature_percentage_formatter.py::test_ac16_precision_checked_first[nan]
+FAILED tests/test_feature_percentage_formatter.py::test_ac16_precision_checked_first[inf]
+FAILED tests/test_feature_percentage_formatter.py::test_ac16_precision_checked_first[0.5]
+FAILED tests/test_feature_percentage_formatter.py::test_ac17_exported - Attri...
+FAILED tests/test_feature_percentage_formatter.py::test_ac18_docstring - Attr...
+36 failed, 763 passed, 146 skipped in 8.18s

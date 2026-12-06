@@ -1,0 +1,12 @@
+{
+    "jobs_dir": "C:\\Users\\PushKar\\Desktop\\forgeline-click\\out\\humanize\\harbor\\humanize-feature-percentage-formatter\\oracle",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "C:\\Users\\PushKar\\Desktop\\forgeline-click\\out\\humanize\\tasks\\humanize-feature-percentage-formatter"
+        }
+    ]
+}

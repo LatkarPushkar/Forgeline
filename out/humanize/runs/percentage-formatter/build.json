@@ -1,0 +1,90 @@
+{
+  "status": "valid",
+  "review": {
+    "verdict": "CHANGES_REQUESTED",
+    "test_issues": [
+      "test_ac14_locale_decimal_separator depends on how the reference is built. It replaces the name `humanize.number.decimal_separator`. That only works if the solver's function looks up the name number.py imports at module level (number.py line 11, `from .i18n import ... decimal_separator`). A correct solution that calls `i18n.decimal_separator()` through the module, or imports it inside the function, ignores the patch and fails, even though AC14 only requires 'the separator returned by decimal_separator() from humanize.i18n'. Fix: use the locale mechanism the document describes, e.g. `humanize.i18n.activate('de_DE')` (`_DECIMAL_SEPARATOR['de_DE'] == ','`) with `deactivate()` in a finally block or fixture, or patch both `humanize.i18n.decimal_separator` and `humanize.number.decimal_separator`.",
+      "AC9 negative rounding is not tested. Nothing checks `percentage(-0.005, precision=0) == '-1%'`, so a solution that rounds half toward +infinity (floor(x+0.5)), giving '0%' or '-0%', passes every test. The 'half away from zero for negative values alike' rule in AC2/AC9 needs a test that can fail.",
+      "The AC6 half-step tie is not tested. Nothing checks `percentage(0.005, precision=0) == '1%'`, the case where the percent value equals exactly half a step and must not be floored (`<` vs `<=`). Also missing: `percentage(0.00001, precision=3) == '0.001%'`, which the document lists in both AC6 and Examples. Using `<=` in the floor check, which the document forbids, passes all current tests.",
+      "The AC8 explicit-'<' rule is not tested. Nothing checks `percentage(-0.001, precision=0, floor_token='<') == '>-1%'`. A solution using a sentinel default that treats an explicit '<' as a custom token returns '<-1%' and passes, even though the document requires '>-1%'.",
+      "AC5/AC7 exact-decimal comparison at the half-step boundary is only exercised indirectly. Add one boundary input where the binary float and the decimal reading disagree. The 0.005/precision=0 test above may serve if chosen with that in mind; confirm it distinguishes `value*100 < 0.5` done in float from the decimal comparison.",
+      "test_ac19_clamp_unchanged passes on the pre-change code. That is fine as a regression guard, but it gives no signal for the feature. Note it as such rather than counting it as AC coverage.",
+      "test_ac18 only checks that section headers appear in the docstring. It does not check that the doctests pass (AC18 states they do). Accept if the project's doctest run is part of grading. Otherwise add `doctest.run_docstring_examples` or a pytest `--doctest-modules` check on `humanize.number.percentage`."
+    ],
+    "document_issues": [
+      "AC2 says an int input is converted exactly as the integer, but the reference converts with `float(value)` and then `Decimal(repr(number))`, so `percentage(10**17 + 1)` loses precision. Either align the reference (use `Decimal(value)` for `int` and exclude `bool`) or loosen the document. No test checks this today, so it is a correctness problem in the reference, not a fairness problem.",
+      "AC3 says 'no ceiling', but the reference raises `decimal.InvalidOperation` for large finite floats. For example, with `percentage(1e30)`, `Decimal('1E+32').quantize(Decimal('0.1'))` needs more than 28 digits, which exceeds the default context precision. The reference should quantize under a local context with enough precision (e.g. `localcontext()` with prec sized to the adjusted exponent plus precision), or the document should state a supported range. No test covers this.",
+      "AC14 should say how a test activates a ',' locale: name `humanize.i18n.activate('de_DE')`, or say the separator is looked up on every call. That makes clear solvers may get the separator either through `humanize.number` or through `humanize.i18n`.",
+      "The document does not say how `bool` *values* (not precision) are handled, e.g. `percentage(True)`. `float(True)` gives 1.0, so the result is '100.0%'. This is not tested, so it is only a gap to clarify."
+    ]
+  },
+  "test_file": "tests/test_feature_percentage_formatter.py",
+  "ignored_changes": [],
+  "agents": [
+    {
+      "agent": "story-writer",
+      "model": "sonnet",
+      "cost_usd": 0.10872789999999999,
+      "turns": 5,
+      "seconds": 28
+    },
+    {
+      "agent": "developer",
+      "model": "sonnet",
+      "cost_usd": 0.2217061,
+      "turns": 16,
+      "seconds": 69
+    },
+    {
+      "agent": "reviewer",
+      "model": "opus",
+      "cost_usd": 0.26204320000000003,
+      "turns": 3,
+      "seconds": 42
+    },
+    {
+      "agent": "story-writer",
+      "model": "sonnet",
+      "cost_usd": 0.1012791,
+      "turns": 1,
+      "seconds": 28
+    },
+    {
+      "agent": "developer",
+      "model": "sonnet",
+      "cost_usd": 0.12022100000000001,
+      "turns": 4,
+      "seconds": 24
+    },
+    {
+      "agent": "reviewer",
+      "model": "opus",
+      "cost_usd": 0.28691140000000004,
+      "turns": 4,
+      "seconds": 48
+    }
+  ],
+  "cost_usd": 1.101,
+  "f2p": 36,
+  "p2p": 763,
+  "reasons": [],
+  "harbor": {
+    "nop": {
+      "reward": 0.0,
+      "expected": 0.0,
+      "ok": true,
+      "seconds": 41
+    },
+    "oracle": {
+      "reward": 1.0,
+      "expected": 1.0,
+      "ok": true,
+      "seconds": 37
+    }
+  },
+  "mutation": {
+    "mutants": 15,
+    "killed": 15,
+    "score": 1.0
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "mutants": 15,
+  "killed": 15,
+  "score": 1.0,
+  "results": [
+    {
+      "file": "src/humanize/number.py",
+      "line": 561,
+      "operator": "true-false",
+      "original": "True",
+      "mutant": "False",
+      "killed": true
+    },
+    {
+      "file": "src/humanize/number.py",
+      "line": 573,
+      "operator": "or-to-and",
+      "original": "str | None: The formatted percentage, `None` when `value` is `None`, or the",
+      "mutant": "str | None: The formatted percentage, `None` when `value` is `None`, and the",
+      "killed": true
+    },
+    {
+      "file": "src/humanize/number.py",
+      "line": 584,
+      "operator": "or-to-and",
+      "original": "if isinstance(precision, bool) or not isinstance(precision, int):",
+      "mutant": "if isinstance(precision, bool) and not isinstance(precision, int):",
+      "killed": true
+    },
+    {
+      "file": "src/humanize/number.py",
+      "line": 586,
+      "operator": "drop-raise",
+      "original": "raise TypeError(msg)",
+      "mutant": "pass",
+      "killed": true
+    },
+    {
+      "file": "src/humanize/number.py",
+      "line": 587,
+      "operator": "lt-to-le",
+      "original": "if precision < 0:",
+      "mutant": "if precision <= 0:",
+      "killed": true
+    },
+    {
+      "file": "src/humanize/number.py",
+      "line": 589,
+      "operator": "drop-raise",
+      "original": "raise ValueError(msg)",
+      "mutant": "pass",
+      "killed": true
+    },
+    {
+      "file": "src/humanize/number.py",
+      "line": 596,
+      "operator": "return-none",
+      "original": "return value  # type: ignore[return-value]",
+      "mutant": "return None",
+      "killed": true
+    },
+    {
+      "file": "src/humanize/number.py",
+      "line": 597,
+      "operator": "negate-if",
+      "original": "if not math.isfinite(number):",
+      "mutant": "if not (not math.isfinite(number)):",
+      "killed": true
+    },
+    {
+      "file": "src/humanize/number.py",
+      "line": 602,
+      "operator": "negate-if",
+      "original": "if number == 0:",
+      "mutant": "if not (number == 0):",
+      "killed": true
+    },
+    {
+      "file": "src/humanize/number.py",
+      "line": 602,
+      "operator": "eq-to-ne",
+      "original": "if number == 0:",
+      "mutant": "if number != 0:",
+      "killed": true
+    },
+    {
+      "file": "src/humanize/number.py",
+      "line": 604,
+      "operator": "lt-to-le",
+      "original": "elif abs(percent) < quantum / 2:",
+      "mutant": "elif abs(percent) <= quantum / 2:",
+      "killed": true
+    },
+    {
+      "file": "src/humanize/number.py",
+      "line": 606,
+      "operator": "negate-if",
+      "original": "if number > 0:",
+      "mutant": "if not (number > 0):",
+      "killed": true
+    },
+    {
+      "file": "src/humanize/number.py",
+      "line": 607,
+      "operator": "plus-minus",
+      "original": "text = floor_token + step",
+      "mutant": "text = floor_token - step",
+      "killed": true
+    },
+    {
+      "file": "src/humanize/number.py",
+      "line": 609,
+      "operator": "eq-to-ne",
+      "original": "text = (\">\" if floor_token == \"<\" else floor_token) + \"-\" + step",
+      "mutant": "text = (\">\" if floor_token != \"<\" else floor_token) + \"-\" + step",
+      "killed": true
+    },
+    {
+      "file": "src/humanize/number.py",
+      "line": 613,
+      "operator": "plus-minus",
+      "original": "return text.replace(\".\", decimal_separator()) + \"%\"",
+      "mutant": "return text.replace(\".\", decimal_separator()) - \"%\"",
+      "killed": true
+    }
+  ]
+}

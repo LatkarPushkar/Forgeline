@@ -1,0 +1,46 @@
+schema_version = "1.4"
+artifacts = []
+
+[task]
+name = "forgeline/humanize-feature-percentage-formatter"
+version = "1.0.0"
+description = "Adds `humanize.percentage(value, precision=1, floor_token='<')`, which formats a ratio as a percentage: 0.256 -> '25.6%', 0.5 with precision=0 -> '50%'. A non-zero value too small to show at the chosen precision is shown as '<' plus the smallest step that precision can show (0.001 at precision 0 -> '<1%', 0.0004 at precision 1 -> '<0.1%'), so it never misleadingly reads as zero. Today users have to assemble this by hand from `clamp` with a format string, and they must work out and pass the floor themselves."
+authors = [{ name = "Forgeline Task Factory" }]
+keywords = ["humanize", "python", "feature", "number"]
+
+[metadata]
+repo = "python-humanize/humanize"
+repo_url = "https://github.com/python-humanize/humanize"
+base_commit = "a95004512dde4e8f0269946bb4af754382347441"
+base_ref = "4.17.0"
+license = "MIT"
+language = "python"
+test_runner = "pytest"
+task_type = "feature"
+feature_area = "number formatting"
+interaction = "new function"
+fail_to_pass_count = 36
+pass_to_pass_count = 763
+generator = "forgeline-task-factory"
+upstream_main_checked = "8faaddc54607624e0acf3bce59f85b400969db24"
+source = "requests"
+
+[verifier]
+timeout_sec = 900.0
+environment_mode = "shared"
+collect = []
+
+[verifier.env]
+
+[agent]
+timeout_sec = 3600.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 1200.0
+os = "linux"
+mcp_servers = []
+
+[environment.env]
+
+[solution.env]

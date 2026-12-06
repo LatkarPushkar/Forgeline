@@ -1,5 +1,5 @@
 #!/bin/bash
-# Verifier for a Forgeline task on pallets/click.
+# Verifier for a Forgeline task on __REPO_NAME__.
 # 1. Restores the repository's own tests to the base commit (a solver may have edited them).
 # 2. Adds the hidden feature tests.
 # 3. Runs the whole suite with the repository's own runner (pytest), offline.
@@ -9,8 +9,8 @@
 set -u
 mkdir -p /logs/verifier
 cd /app
-git checkout -q __BASE_COMMIT__ -- tests
-cp /tests/feature/*.py tests/
+git checkout -q __BASE_COMMIT__ -- __TEST_DIR__
+cp /tests/feature/*.py __TEST_DIR__/
 python -m pytest -p no:cacheprovider -q --continue-on-collection-errors -o junit_family=xunit1 \
   --junitxml=/logs/verifier/junit.xml > /logs/verifier/pytest.log 2>&1
 echo "pytest exit code: $?"

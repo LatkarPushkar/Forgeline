@@ -1,0 +1,83 @@
+{
+  "status": "invalid",
+  "review": {
+    "verdict": "CHANGES_REQUESTED",
+    "test_issues": [
+      "test_ac3_invalid_numbers includes the entries \"1 MB\", \" 1 MB\" and \"1 MB \". These are presumably meant to hold U+00A0 no-break spaces, but in the test text they show as plain spaces. If they are plain ASCII spaces, \"1 MB\" is a valid input under AC1/AC5 (it gives 1000000), and the reference and any correct solution fail these cases. Write them with explicit escapes (\"1\\u00a0MB\", \"\\u00a01 MB\", \"1 MB\\u00a0\") so that the file encoding, a copy-paste or an editor cannot quietly turn them into ordinary spaces. Do the same for the other non-ASCII literals: \"\\u0663 B\", \"\\uff11 MB\", \"1.\\uff15 MB\". The document already writes all of these as escapes.",
+      "test_ac21_no_leftover_module_names passes on the pre-change code, because neither _i nor _p exists there, so it gates nothing. It is also tied to the reference's private loop-variable names: a solver that leaves `_k`/`_v` or `i`/`p` at module level breaks AC21 but still passes. Compare the module namespace with a baseline instead, e.g. `set(vars(filesize)) - BASELINE_NAMES`, where the allowed additions are the ones the document explicitly allows (see document_issues). Do the same check for `humanize` (`set(dir(humanize))`).",
+      "test_ac15_type_error checks `type(v).__name__ in str(exc.value)` by substring. For v=1024 the needle is \"int\", which a message can contain by accident (e.g. 'must be a string to interpret ...'). This is a minor weakness. A tighter check is acceptable, such as a word-boundary regex `re.search(rf\"\\b{name}\\b\", msg)`.",
+      "test_ac19_no_side_effects only checks that the `suffixes` dict is unchanged and that one later call still works. It cannot catch any realistic side effect (e.g. a module-level cache or an `_UNITS` table changed by a failed call). This is acceptable as a smoke test. Note that AC19 is effectively untested.",
+      "No test pins AC21's line-ending clause, although the reference violates it (see document_issues). Either drop the clause from the document or add a check, e.g. assert that the original EOL style of src/humanize/filesize.py and __init__.py is preserved (b'\\r\\n' count compared with b'\\n' count)."
+    ],
+    "document_issues": [
+      "AC21 says 'no other name in the humanize or humanize.filesize namespaces is added or changed apart from parse_size itself'. The reference adds the module-level names `re`, `_PREFIXES`, `_SIZE_RE` and `_UNITS` to humanize.filesize, so it breaks its own document as written. Either state that private (underscore-prefixed) helpers and stdlib imports are allowed, which is what the tests in practice permit, or move the regex and table into the function or a closure in the reference. As written, a careful solver cannot tell whether a module-level compiled regex is allowed.",
+      "AC21 requires the change to keep the original line endings of every file it touches. The reference diff rewrites every line of both src/humanize/__init__.py and src/humanize/filesize.py (all '-' then all '+'), which is the mark of a CRLF\u2194LF conversion. The reference implementation therefore fails AC21 and must be regenerated with the original EOLs kept. Its diff should show only the added and changed lines.",
+      "AC18 says every ValueError uses the message 'Could not parse file size: <repr>'. The reference calls `int(whole + frac)` with no guard, and on Python 3.11+ a number with more than 4300 digits (the int str-digits limit) raises a ValueError with CPython's own message. This contradicts AC18. It is not tested, but the reference should catch it and re-raise with the specified message, or the document should exclude oversized inputs.",
+      "AC1 lists the ASCII whitespace characters but does not say whether characters that `str.isspace()` treats as whitespace but `re` with ASCII does not (e.g. \\x1c-\\x1f) are rejected. The rule as written ('ASCII whitespace only: space, tab, newline, carriage return, form feed and vertical tab') implies they are rejected, which matches the reference. This is fine but could be stated explicitly. It is not a blocker because no test depends on it."
+    ]
+  },
+  "test_file": "tests/test_feature_parse_naturalsize.py",
+  "ignored_changes": [],
+  "agents": [
+    {
+      "agent": "story-writer",
+      "model": "sonnet",
+      "cost_usd": 0.2116906,
+      "turns": 2,
+      "seconds": 31
+    },
+    {
+      "agent": "developer",
+      "model": "sonnet",
+      "cost_usd": 0.35927570000000003,
+      "turns": 10,
+      "seconds": 68
+    },
+    {
+      "agent": "reviewer",
+      "model": "opus",
+      "cost_usd": 0.502452,
+      "turns": 1,
+      "seconds": 38
+    },
+    {
+      "agent": "story-writer",
+      "model": "sonnet",
+      "cost_usd": 0.117585,
+      "turns": 1,
+      "seconds": 25
+    },
+    {
+      "agent": "developer",
+      "model": "sonnet",
+      "cost_usd": 0.1752448,
+      "turns": 9,
+      "seconds": 50
+    },
+    {
+      "agent": "reviewer",
+      "model": "opus",
+      "cost_usd": 0.2531976,
+      "turns": 1,
+      "seconds": 38
+    },
+    {
+      "agent": "developer",
+      "model": "sonnet",
+      "cost_usd": 0.1992607,
+      "turns": 9,
+      "seconds": 64,
+      "round": "repair"
+    }
+  ],
+  "cost_usd": 1.818,
+  "f2p": 66,
+  "p2p": 763,
+  "reasons": [
+    "run 1: feature tests failing with the solution: ['tests/test_feature_parse_naturalsize.py::test_ac20_locale_independent']",
+    "run 2: feature tests failing with the solution: ['tests/test_feature_parse_naturalsize.py::test_ac20_locale_independent']",
+    "run 3: feature tests failing with the solution: ['tests/test_feature_parse_naturalsize.py::test_ac20_locale_independent']",
+    "instruction contains solution lines: ['byte, with halves rounded away from zero.', 'Traceback (most recent call last):']"
+  ],
+  "repaired": true
+}

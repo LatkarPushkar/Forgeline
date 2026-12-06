@@ -1,0 +1,114 @@
+diff --git a/src/humanize/__init__.py b/src/humanize/__init__.py
+index 4f54bc4..1be41da 100644
+--- a/src/humanize/__init__.py
++++ b/src/humanize/__init__.py
+@@ -11,7 +11,7 @@ __lazy_modules__ = {
+     "humanize.time",
+ }
+ 
+-from humanize.filesize import naturalsize
++from humanize.filesize import naturalsize, parse_size
+ from humanize.i18n import activate, deactivate, decimal_separator, thousands_separator
+ from humanize.lists import natural_list
+ from humanize.number import (
+@@ -52,6 +52,7 @@ __all__ = [
+     "naturalsize",
+     "naturaltime",
+     "ordinal",
++    "parse_size",
+     "precisedelta",
+     "scientific",
+     "thousands_separator",
+diff --git a/src/humanize/filesize.py b/src/humanize/filesize.py
+index 386752b..2bbe480 100644
+--- a/src/humanize/filesize.py
++++ b/src/humanize/filesize.py
+@@ -2,6 +2,8 @@
+ 
+ from __future__ import annotations
+ 
++import re
++
+ __lazy_modules__ = {"humanize.i18n"}
+ 
+ from humanize.i18n import _gettext as _
+@@ -35,6 +37,17 @@ suffixes = {
+     "gnu": "KMGTPEZYRQ",
+ }
+ 
++_PREFIXES = "KMGTPEZYRQ"
++_SIZE_RE = re.compile(
++    r"\s*([+-]?)([0-9]+(?:\.([0-9]*))?|\.([0-9]+))\s*([A-Za-z]*)\s*", re.ASCII
++)
++_UNITS: dict[str, int] = {"": 1, "b": 1, "byte": 1, "bytes": 1}
++for _i, _p in enumerate(_PREFIXES, start=1):
++    _UNITS[_p.lower() + "b"] = 1000**_i
++    _UNITS[_p.lower() + "ib"] = 1024**_i
++    _UNITS[_p.lower()] = 1024**_i
++del _i, _p
++
+ 
+ def naturalsize(
+     value: float | str,
+@@ -109,3 +122,61 @@ def naturalsize(
+     space = "" if gnu else " "
+     ret: str = format % (bytes_ / (base**exp)) + space + _(suffix[exp - 1])
+     return ret
++
++
++def parse_size(value: str) -> int:
++    """Convert a human-readable file size back into a number of bytes.
++
++    Understands the output of `naturalsize` (decimal, binary and GNU styles) plus
++    a few common spellings. Unit names are case-insensitive and English only;
++    the active locale is ignored. The result is exact and rounded to the nearest
++    byte, with halves rounded away from zero.
++
++    Examples:
++        ```pycon
++        >>> parse_size("1.5 MB")
++        1500000
++        >>> parse_size("2 GiB")
++        2147483648
++        >>> parse_size("512 bytes")
++        512
++        >>> parse_size("2.9K")
++        2970
++        >>> parse_size("-4.0 KiB")
++        -4096
++        >>> parse_size("0.5 B")
++        1
++        >>> parse_size("5 parsecs")
++        Traceback (most recent call last):
++            ...
++        ValueError: Could not parse file size: '5 parsecs'
++
++        ```
++
++    Args:
++        value (str): Text such as `"1.5 MB"`, `"2GiB"` or `"2K"`.
++
++    Returns:
++        int: The size in bytes.
++
++    Raises:
++        TypeError: If `value` is not a `str`.
++        ValueError: If `value` cannot be parsed.
++    """
++    if not isinstance(value, str):
++        raise TypeError(
++            f"parse_size() argument must be str, not {type(value).__name__}"
++        )
++
++    match = _SIZE_RE.fullmatch(value)
++    multiplier = _UNITS.get(match.group(5).lower()) if match else None
++    if match is None or multiplier is None:
++        raise ValueError(f"Could not parse file size: {value!r}")
++
++    sign, number, frac, frac_only = match.group(1, 2, 3, 4)
++    frac = frac or frac_only or ""
++    whole = number.split(".")[0]
++    numerator = int(whole + frac) * multiplier
++    denominator = 10 ** len(frac)
++    result = (2 * numerator + denominator) // (2 * denominator)
++    return -result if sign == "-" else result

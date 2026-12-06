@@ -1,0 +1,36 @@
+{
+  "slug": "humanize",
+  "repo_url": "https://github.com/python-humanize/humanize.git",
+  "repo_name": "python-humanize/humanize",
+  "base_ref": "4.17.0",
+  "license": "MIT",
+  "language": "python",
+  "test_runner": "pytest",
+  "package": "humanize",
+  "source_dir": "src/humanize",
+  "source_paths": [
+    "src/humanize/"
+  ],
+  "pythonpath": "src",
+  "test_dir": "tests",
+  "upstream_branch": "main",
+  "changelog": null,
+  "host_install": [
+    "-e",
+    ".[tests]"
+  ],
+  "docker": {
+    "base_image": "python:3.12-slim",
+    "apt": [
+      "git",
+      "ca-certificates"
+    ],
+    "install": "pip install --no-cache-dir -e \".[tests]\""
+  },
+  "hints": {
+    "domain": "Python humanize utilities",
+    "test_helpers": "pytest",
+    "examples": "short Python snippets using humanize and the exact results",
+    "api_style": "follow the existing public API (naming, keyword arguments, where public names are exported)"
+  }
+}

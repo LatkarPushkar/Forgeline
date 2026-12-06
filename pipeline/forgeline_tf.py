@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
-"""Forgeline Task Factory (Track 1): turns pallets/click into Harbor feature-development tasks.
+"""Forgeline Task Factory: turns any Python repository (pytest suite) into Harbor feature-development tasks.
+
+Everything repository-specific lives in a profile (profiles/<name>.json): URL, base tag, licence, source and
+test folders, install commands, Docker base image and hints for the agents. `init <repo-url>` writes one by
+inspecting the repository. pallets/click (profiles/click.json) is the worked example.
+
+Tasks come from either source:
+  - the proposer agent, which reads the code and proposes new features (default), or
+  - your own instructions: `--requests file.txt`, one plain-English feature request per paragraph.
 
 Stages (each one a sub-command, `all` runs them in order):
 
@@ -10,12 +18,12 @@ Stages (each one a sub-command, `all` runs them in order):
              different set (by behaviour area, interaction and the module it changes)
   build      per feature, in its own git worktree, Forgeline's own agents run:
                story-writer -> instruction.md (requirements + public interface, no solution)
-               developer    -> implementation in src/ + new tests in one new test file
+               developer    -> implementation in the source folder + new tests in one new test file
                reviewer     -> test audit (every test traces to a requirement, can fail),
                                one fix round on CHANGES_REQUESTED
   validate   deterministic gate, N independent runs: the new tests fail on the base commit,
              pass with the solution, every regression test passes in both states, the
-             patch touches src/ only, and the instruction leaks no solution line
+             patch touches the source folder only, and the instruction leaks no solution line
   export     writes the Harbor 0.25 task package (instruction.md, task.toml, environment/,
              solution/, tests/ with fail_to_pass.json + pass_to_pass.json)
   harbor     runs `harbor run -a nop` (expect 0.0) and `-a oracle` (expect 1.0) per task
@@ -23,7 +31,10 @@ Stages (each one a sub-command, `all` runs them in order):
              feature tests catch it
   report     evidence report (REPORT.md + results.json)
 
-Usage:  python pipeline/forgeline_tf.py all --count 5
+Usage:
+  python pipeline/forgeline_tf.py init https://github.com/<owner>/<repo>      # writes profiles/<repo>.json
+  python pipeline/forgeline_tf.py --profile <repo> all --count 5               # proposer picks the features
+  python pipeline/forgeline_tf.py --profile <repo> all --requests my-tasks.txt # you give the features
 """
 from __future__ import annotations
 
@@ -47,14 +58,47 @@ TASKS = OUT / "tasks"
 AGENTS = ROOT / ".claude" / "agents"
 TEMPLATES = Path(__file__).resolve().parent / "templates"
 
-REPO_URL = "https://github.com/pallets/click.git"
-REPO_NAME = "pallets/click"
-BASE_REF = "8.5.1"  # a release tag: stable, its suite passes
-LICENSE = "BSD-3-Clause"
-CHECKOUT = WORK / "click"
-VENV = WORK / "venv-click"
+PROFILES = ROOT / "profiles"
 IS_WIN = os.name == "nt"
-PY = VENV / ("Scripts/python.exe" if IS_WIN else "bin/python")
+
+# Set from the profile by configure(); module-level so every stage reads the same values.
+P: dict = {}
+REPO_URL = REPO_NAME = BASE_REF = LICENSE = SLUG = PACKAGE = SOURCE_DIR = TEST_DIR = PYTHONPATH_DIR = ""
+SOURCE_PATHS: list[str] = []
+CHECKOUT = VENV = PY = Path()
+IMAGE = ""
+
+
+def configure(profile_name: str, out_override: str | None = None) -> None:
+    """Loads profiles/<name>.json (or a path) and points every stage at that repository."""
+    global P, REPO_URL, REPO_NAME, BASE_REF, LICENSE, SLUG, PACKAGE, SOURCE_DIR, TEST_DIR, PYTHONPATH_DIR
+    global SOURCE_PATHS, CHECKOUT, VENV, PY, IMAGE, OUT, RUNS, TASKS
+    path = Path(profile_name)
+    if not path.suffix:
+        path = PROFILES / f"{profile_name}.json"
+    if not path.exists():
+        raise SystemExit(f"no profile {path} - create one with: forgeline_tf.py init <repo-url>")
+    P = json.loads(path.read_text(encoding="utf-8"))
+    REPO_URL, REPO_NAME, BASE_REF = P["repo_url"], P["repo_name"], P["base_ref"]
+    LICENSE, SLUG, PACKAGE = P.get("license", "unknown"), P["slug"], P.get("package", P["slug"])
+    SOURCE_DIR, TEST_DIR = P["source_dir"].rstrip("/"), P.get("test_dir", "tests").rstrip("/")
+    SOURCE_PATHS = P.get("source_paths") or [SOURCE_DIR + "/"]
+    PYTHONPATH_DIR = P.get("pythonpath", ".")
+    CHECKOUT, VENV = WORK / SLUG, WORK / f"venv-{SLUG}"
+    PY = VENV / ("Scripts/python.exe" if IS_WIN else "bin/python")
+    IMAGE = f"forgeline-{SLUG}-env"
+    if out_override or not os.environ.get("FORGELINE_OUT"):
+        OUT = (ROOT / (out_override or P.get("out_dir") or f"out/{SLUG}")).resolve()
+        RUNS, TASKS = OUT / "runs", OUT / "tasks"
+
+
+def hint(key: str, default: str = "") -> str:
+    return (P.get("hints") or {}).get(key) or default
+
+
+def source_roots() -> list[str]:
+    """Top-level folders the solution may change (for git diff / status), e.g. ["src"]."""
+    return sorted({sp.strip("/").split("/")[0] for sp in SOURCE_PATHS})
 
 MODELS = {"proposer": "opus", "story-writer": "sonnet", "developer": "sonnet", "reviewer": "opus"}
 VALIDATION_RUNS = 3
@@ -75,8 +119,8 @@ def run(cmd, cwd=None, env=None, timeout=1800, input=None, check=False):
     return r
 
 
-def git(*args, cwd=CHECKOUT, check=True):
-    return run(["git", "-c", "core.autocrlf=false", *args], cwd=cwd, check=check)
+def git(*args, cwd=None, check=True):
+    return run(["git", "-c", "core.autocrlf=false", *args], cwd=cwd or CHECKOUT, check=check)
 
 
 def read_json(p: Path, default=None):
@@ -157,9 +201,9 @@ def extract_json(text: str):
 
 # ---------------------------------------------------------------- test runner (the repo's own: pytest)
 
-def pytest_env(src: Path) -> dict:
+def pytest_env(repo: Path) -> dict:
     env = dict(os.environ)
-    env["PYTHONPATH"] = str(src)  # the checkout's own src/ wins over the editable install
+    env["PYTHONPATH"] = str(repo / PYTHONPATH_DIR)  # the checkout's own sources win over the editable install
     env["PYTHONDONTWRITEBYTECODE"] = "1"
     return env
 
@@ -169,7 +213,7 @@ def run_suite(repo: Path, junit: Path, tests: list[str] | None = None) -> dict[s
     junit.parent.mkdir(parents=True, exist_ok=True)
     cmd = [str(PY), "-m", "pytest", "-p", "no:cacheprovider", "-q", "--continue-on-collection-errors", "-o", "junit_family=xunit1",
            f"--junitxml={junit}", *(tests or [])]
-    run(cmd, cwd=repo, env=pytest_env(repo / "src"), timeout=1800)
+    run(cmd, cwd=repo, env=pytest_env(repo), timeout=1800)
     return parse_junit(junit)
 
 
@@ -205,12 +249,14 @@ def cmd_baseline(a) -> None:
     if not PY.exists():
         log("creating the test virtualenv")
         run([sys.executable, "-m", "venv", str(VENV)], check=True)
-    run([str(PY), "-m", "pip", "install", "-q", "-e", str(CHECKOUT), "pytest==8.4.1"], check=True, timeout=1800)
+    run([str(PY), "-m", "pip", "install", "-q", *P.get("host_install", ["-e", ".", "pytest"])], cwd=CHECKOUT,
+        check=True, timeout=1800)
     log(f"running the base suite at {BASE_REF} ({commit})")
     res = run_suite(CHECKOUT, OUT / "baseline" / "junit.xml")
     failed = sorted(k for k, v in res.items() if v == "failed")
     passed = sorted(k for k, v in res.items() if v == "passed")
-    upstream_head = git("rev-parse", "origin/main").stdout.strip()
+    upstream = P.get("upstream_branch", "main")
+    upstream_head = git("rev-parse", f"origin/{upstream}", check=False).stdout.strip() or commit
     s = state()
     s["baseline"] = {"repo": REPO_NAME, "url": REPO_URL, "ref": BASE_REF, "commit": commit, "license": LICENSE,
                      "passed": len(passed), "failed": len(failed),
@@ -220,54 +266,99 @@ def cmd_baseline(a) -> None:
     write_json(OUT / "baseline" / "passing_tests.json", passed)
     log(f"baseline: {len(passed)} passed, {len(failed)} failed")
     if failed:
-        raise SystemExit(f"the base commit does not pass its own suite: {failed[:5]}")
+        # Tests that fail at the base commit are left out of the regression set (the gate re-derives it in the
+        # task image anyway). Most repositories should be fully green; say so loudly when they are not.
+        log(f"WARNING: {len(failed)} tests fail at the base commit and are excluded: {failed[:5]}")
 
 
 # ---------------------------------------------------------------- stage: propose
 
-AREAS = ["options & arguments", "parameter types & validation", "help & formatting", "prompts & confirmation",
-         "output & styling", "testing utilities (CliRunner)", "shell completion", "context & invocation",
-         "environment variables & defaults", "commands & groups", "file & path handling", "exceptions & exit codes"]
+CANDIDATE_SCHEMA = """{{"id": "kebab-case-id", "title": "...", "area": "<behaviour area>",
+      "interaction": "new function | new keyword argument | new class or type | new method | CLI behaviour | testing API | env var | ...",
+      "module": "{src}/<main file>", "summary": "2-4 sentences: what a user can do after this that they cannot today",
+      "rules": ["the concrete behaviour rules, edge cases and errors"], "why_realistic": "...", "not_upstream_because": "..."}}"""
+
+
+def upstream_context(base: dict) -> str:
+    """What upstream did after the base commit, so proposals do not duplicate it."""
+    branch = P.get("upstream_branch", "main")
+    upstream_log = git("log", "--format=%h %s", "-n", "300", f"{base['commit']}..origin/{branch}", check=False).stdout
+    changelog = ""
+    if P.get("changelog"):
+        changelog = git("show", f"origin/{branch}:{P['changelog']}", check=False).stdout[:4000]
+    return f"Upstream {branch} since this release:\n{upstream_log or '(none)'}\nLatest changelog on {branch}:\n{changelog or '(none)'}"
+
+
+def read_requests(path: str) -> list[str]:
+    """Plain-English feature requests: one per paragraph (blank-line separated); '#' lines are comments."""
+    text = Path(path).read_text(encoding="utf-8")
+    paras = [" ".join(l.strip() for l in block.splitlines() if l.strip() and not l.strip().startswith("#"))
+             for block in re.split(r"\n\s*\n", text)]
+    return [p for p in paras if p]
 
 
 def cmd_propose(a) -> None:
     s = state()
     base = s["baseline"]
-    upstream_log = git("log", "--format=%h %s", f"{base['commit']}..origin/main").stdout
-    unreleased = git("show", "origin/main:CHANGES.md").stdout.split("## Version", 2)[1][:4000]
-    n = max(a.count * 2, 8)
-    prompt = textwrap.dedent(f"""
+    schema = CANDIDATE_SCHEMA.format(src=SOURCE_DIR)
+    areas = P.get("hints", {}).get("areas")
+    intro = textwrap.dedent(f"""
     You are the product analyst of a coding-task factory. The repository in your working directory is
-    {REPO_NAME} (a Python toolkit for command-line interfaces) checked out at release {base['ref']}
-    (commit {base['commit']}). Read the code (src/click/) and the tests (tests/) first.
-
-    Propose {n} NEW features a real Click maintainer could accept: each one adds behaviour or changes
-    existing behaviour in a way a user would notice. Rules:
-    - NO bug fixes, NO refactors, NO documentation-only or typing-only changes, NO security exploits.
-    - Each must be implementable in roughly 30 to 150 lines of library code in src/click/ and fully
-      testable offline with pytest and click.testing.CliRunner (no network, no real terminal, no OS-specific behaviour).
-    - It must NOT already exist at this commit, and must NOT be something upstream already did after it.
-      Upstream main since this release (do not propose these or anything overlapping):
-    ---
-    {upstream_log}
-    Unreleased changelog on main:
-    {unreleased}
-    ---
-    - The {n} features must be substantively different from each other: different behaviour, rules or
-      interactions, ideally different modules. Renaming or rewording another candidate does not count.
-      Spread them over these areas: {', '.join(AREAS)}.
-    - Keep the public API in Click's style (keyword arguments on decorators/classes, new functions in click/).
-
-    Reply with ONLY a JSON array, one object per feature:
-    {{"id": "kebab-case-id", "title": "...", "area": "<one of the areas>", "interaction": "decorator kwarg | new function | new param type | CLI behaviour | testing API | env var | ...",
-      "module": "src/click/<main file>", "summary": "2-4 sentences: what a user can do after this that they cannot today",
-      "rules": ["the concrete behaviour rules, edge cases and errors"], "why_realistic": "...", "not_upstream_because": "..."}}
+    {REPO_NAME} ({hint('domain', 'a Python library')}) checked out at release {base['ref']}
+    (commit {base['commit']}). Read the code ({SOURCE_DIR}/) and the tests ({TEST_DIR}/) first.
     """).strip()
-    log(f"asking the proposer ({MODELS['proposer']}) for {n} candidates")
+    rules = textwrap.dedent(f"""
+    - NO bug fixes, NO refactors, NO documentation-only or typing-only changes, NO security exploits.
+    - Each must be implementable in roughly 30 to 150 lines of library code under {SOURCE_DIR}/ and fully
+      testable offline with {hint('test_helpers', 'pytest')} (no network, no real terminal, no OS-specific behaviour).
+    - Keep the public API in the project's own style ({hint('api_style', 'follow the existing public API')}).
+    - It must NOT already exist at this commit, and must NOT be something upstream already did after it:
+    ---
+    {upstream_context(base)}
+    ---
+    """).strip()
+    if a.requests:
+        reqs = read_requests(a.requests)
+        prompt = textwrap.dedent(f"""
+        {intro}
+
+        A user asked for the features below. Turn EACH request into one buildable feature specification.
+        Keep the user's intent; fill in what they left open (exact behaviour, edge cases, errors, the public
+        interface in the project's style, the module it belongs in). Rules:
+        {rules}
+        If a request already exists at this commit, adapt it into the closest genuinely new extension and say so
+        in "not_upstream_because".
+
+        REQUESTS:
+        {json.dumps(reqs, indent=2)}
+
+        Reply with ONLY a JSON array, one object per request, in the same order:
+        {schema}
+        """).strip()
+        log(f"refining {len(reqs)} requested features with the proposer ({MODELS['proposer']})")
+    else:
+        n = max(a.count * 2, 8)
+        spread = (f"Spread them over these areas: {', '.join(areas)}." if areas else
+                  "Spread them over the library's distinct behaviour areas (name each area in 2-4 words).")
+        prompt = textwrap.dedent(f"""
+        {intro}
+
+        Propose {n} NEW features a real maintainer of this project could accept: each one adds behaviour or
+        changes existing behaviour in a way a user would notice. Rules:
+        {rules}
+        - The {n} features must be substantively different from each other: different behaviour, rules or
+          interactions, ideally different modules. Renaming or rewording another candidate does not count.
+          {spread}
+
+        Reply with ONLY a JSON array, one object per feature:
+        {schema}
+        """).strip()
+        log(f"asking the proposer ({MODELS['proposer']}) for {n} candidates")
     res = agent("proposer", prompt, CHECKOUT, ["Read", "Glob", "Grep"], logdir=RUNS / "_propose", budget=3)
     cands = extract_json(res["result"])
-    picked = select_diverse(cands, a.count + a.spare)
-    s["proposal"] = {"candidates": cands, "selected": [c["id"] for c in picked],
+    picked = cands if a.requests else select_diverse(cands, a.count + a.spare)
+    s["proposal"] = {"candidates": cands, "selected": [c["id"] for c in picked], "source": "requests" if a.requests else "proposer",
+                     "requests": read_requests(a.requests) if a.requests else None,
                      "cost_usd": res.get("total_cost_usd"), "model": MODELS["proposer"]}
     save_state(s)
     for c in cands:
@@ -303,7 +394,7 @@ def feature_by_id(fid: str) -> dict:
 
 
 def test_file_for(fid: str) -> str:
-    return f"tests/test_feature_{fid.replace('-', '_')}.py"
+    return f"{TEST_DIR}/test_feature_{fid.replace('-', '_')}.py"
 
 
 def worktree(fid: str) -> Path:
@@ -313,8 +404,9 @@ def worktree(fid: str) -> Path:
 def normalize_eol(wt: Path, extra: list[str]) -> None:
     """Agents on Windows may save files with CRLF; the repo uses LF. Normalise before diffing so the
     solution patch shows only the real change (otherwise every line of an edited file looks rewritten)."""
-    names = git("diff", "--name-only", "--", "src", cwd=wt).stdout.split() + git(
-        "ls-files", "--others", "--exclude-standard", "--", "src", cwd=wt).stdout.split() + extra
+    roots = source_roots()
+    names = git("diff", "--name-only", "--", *roots, cwd=wt).stdout.split() + git(
+        "ls-files", "--others", "--exclude-standard", "--", *roots, cwd=wt).stdout.split() + extra
     for n in names:
         p = wt / n
         if p.is_file():
@@ -324,10 +416,17 @@ def normalize_eol(wt: Path, extra: list[str]) -> None:
 
 
 def solution_diff(wt: Path) -> str:
-    git("add", "-N", "--", "src", cwd=wt)  # include new files in the diff
-    r = subprocess.run(["git", "-c", "core.autocrlf=false", "diff", "--binary", "--", "src"], cwd=wt,
+    roots = source_roots()
+    git("add", "-N", "--", *roots, cwd=wt)  # include new files in the diff
+    r = subprocess.run(["git", "-c", "core.autocrlf=false", "diff", "--binary", "--", *roots], cwd=wt,
                        capture_output=True)
     return r.stdout.decode("utf-8")
+
+
+def suite_command() -> str:
+    """The command agents run to check the whole suite in their worktree."""
+    py = f'"{PY.as_posix()}"' if IS_WIN else str(PY)
+    return f'PYTHONPATH={PYTHONPATH_DIR} {py} -m pytest -p no:cacheprovider -q'
 
 
 def cmd_build(a) -> None:
@@ -352,8 +451,7 @@ def build_one(fid: str) -> None:
     git("worktree", "prune", check=False)
     git("worktree", "add", "-q", "--detach", str(wt), base["commit"])
     tfile = test_file_for(fid)
-    test_cmd = (f'PYTHONPATH=src "{PY.as_posix()}" -m pytest -p no:cacheprovider -q' if IS_WIN
-                else f'PYTHONPATH=src {PY} -m pytest -p no:cacheprovider -q')
+    test_cmd = suite_command()
     usage = []
 
     # 1. story-writer: the requirement document the solver will read
@@ -372,8 +470,8 @@ def build_one(fid: str) -> None:
     ## Acceptance criteria   (numbered, each one observable and testable: inputs -> exact outputs,
                               messages, exit codes, exceptions; include edge cases and errors)
     ## Public interface      (exact names, parameters with types and defaults, where it lives
-                              (module / class), how it is exported (e.g. `click.<name>`))
-    ## Examples              (small CLI programs and the exact output, using click.testing.CliRunner semantics)
+                              (module / class), how it is exported (e.g. `{PACKAGE}.<name>`))
+    ## Examples              ({hint('examples', 'small usage examples with the exact results')})
     ## Out of scope
     Rules: describe behaviour, never implementation (no code for the body, no private helper names);
     every rule the tests could check must be stated; keep existing behaviour unchanged unless a criterion
@@ -393,14 +491,14 @@ def build_one(fid: str) -> None:
     {instruction}
 
     Do exactly this:
-    1. Implement the feature in src/click/ only (export new public names from src/click/__init__.py if
-       the document says `click.<name>`). Keep every existing behaviour and public signature working.
-    2. Write the feature tests in ONE new file: {tfile}. Use pytest and click.testing.CliRunner.
+    1. Implement the feature in {SOURCE_DIR}/ only (export new public names from the package's __init__.py if
+       the document says `{PACKAGE}.<name>`). Keep every existing behaviour and public signature working.
+    2. Write the feature tests in ONE new file: {tfile}. Use {hint('test_helpers', 'pytest')}.
        - One or more tests per acceptance criterion, named after it; assert exact outputs/values/exit codes.
        - Test only behaviour the document states. No network, no sleeps, no OS-specific paths.
        - Every test must FAIL on the code as it was before your change (no tautologies, no tests that
          only check that something exists while passing today).
-       - Do not edit any existing test file. Warnings are errors in this suite (filterwarnings=error).
+       - Do not edit any existing test file. {hint('suite_notes')}
     3. Run the whole suite and fix everything until it is green:  {test_cmd}
     4. Reply with a short summary: files changed, tests written (count), suite result.
     """).strip()
@@ -411,7 +509,7 @@ def build_one(fid: str) -> None:
     # 3. reviewer: adversarial test audit, one fix round
     verdict = None
     for rnd in (1, 2):
-        diff = git("diff", "--", "src", cwd=wt).stdout
+        diff = git("diff", "--", *source_roots(), cwd=wt).stdout
         tests_text = (wt / tfile).read_text(encoding="utf-8") if (wt / tfile).exists() else "(missing)"
         log(f"[{fid}] reviewer test audit, round {rnd}")
         rv = agent("reviewer", textwrap.dedent(f"""
@@ -427,7 +525,7 @@ def build_one(fid: str) -> None:
         REQUIREMENT DOCUMENT:
         {instruction}
 
-        IMPLEMENTATION DIFF (src/):
+        IMPLEMENTATION DIFF ({SOURCE_DIR}/):
         {diff[:30000]}
 
         HIDDEN TESTS ({tfile}):
@@ -456,7 +554,7 @@ def build_one(fid: str) -> None:
             log(f"[{fid}] developer fix round")
             usage.append(agent("developer", textwrap.dedent(f"""
             TASK-FACTORY MODE. The reviewer requested changes to your feature work in this working directory.
-            Fix them (tests in {tfile}, implementation in src/click/ only), keep the suite green
+            Fix them (tests in {tfile}, implementation in {SOURCE_DIR}/ only), keep the suite green
             ({test_cmd}), then reply with a short summary.
             REVIEWER: {json.dumps(verdict, indent=2)}
             CURRENT REQUIREMENT DOCUMENT (the contract):
@@ -467,13 +565,13 @@ def build_one(fid: str) -> None:
     normalize_eol(wt, [tfile])
     solution = solution_diff(wt)
     if not solution.strip():
-        raise RuntimeError("the developer changed nothing under src/")
+        raise RuntimeError(f"the developer changed nothing under {SOURCE_DIR}/")
     if not (wt / tfile).exists():
         raise RuntimeError(f"the developer wrote no {tfile}")
     write_text(rundir / "solution.patch", solution)
     shutil.copyfile(wt / tfile, rundir / Path(tfile).name)
     other = [l for l in git("status", "--porcelain", cwd=wt).stdout.splitlines()
-             if not l[3:].startswith("src/") and l[3:].strip() != tfile]
+             if not l[3:].startswith(tuple(SOURCE_PATHS)) and l[3:].strip() != tfile]
     b = update_build(fid, **{
         "status": "built", "review": verdict, "test_file": tfile, "ignored_changes": other,
         "agents": [{"agent": u["_agent"], "model": u["_model"], "cost_usd": u.get("total_cost_usd"),
@@ -500,9 +598,6 @@ def cmd_validate(a) -> None:
         validate_one(fid, a.runs)
 
 
-IMAGE = "forgeline-click-env"
-
-
 def docker_ok() -> bool:
     if os.environ.get("FORGELINE_VALIDATE") == "native":
         return False
@@ -518,10 +613,21 @@ def ensure_image(commit: str) -> str:
     if run(["docker", "image", "inspect", tag], timeout=60).returncode == 0:
         return tag
     ctx = OUT / "docker-context"
-    write_text(ctx / "Dockerfile", (TEMPLATES / "Dockerfile").read_text(encoding="utf-8").replace("__BASE_COMMIT__", commit))
+    write_text(ctx / "Dockerfile", render_dockerfile(commit))
     log(f"building the task environment image {tag}")
     run(["docker", "build", "-q", "-t", tag, str(ctx)], timeout=3600, check=True)
     return tag
+
+
+def render_dockerfile(commit: str) -> str:
+    """The task environment: the repository at the base commit, installed with its test dependencies."""
+    d = P.get("docker", {})
+    return ((TEMPLATES / "Dockerfile").read_text(encoding="utf-8")
+            .replace("__REPO_NAME__", REPO_NAME).replace("__REPO_URL__", REPO_URL)
+            .replace("__BASE_IMAGE__", d.get("base_image", "python:3.12-slim"))
+            .replace("__APT__", " ".join(d.get("apt", ["git", "ca-certificates"])))
+            .replace("__INSTALL__", d.get("install", 'pip install --no-cache-dir -e . pytest'))
+            .replace("__BASE_COMMIT__", commit))
 
 
 def docker_suite(image: str, rundir: Path, test_file: str | None, solution: bool, name: str) -> dict[str, str]:
@@ -597,8 +703,8 @@ def validate_one(fid: str, runs: int) -> dict:
         reasons.append(f"only {len(f2p)} FAIL_TO_PASS tests (need >= {MIN_F2P})")
     patch_text = (rundir / "solution.patch").read_text(encoding="utf-8")
     touched = re.findall(r"^diff --git a/(\S+)", patch_text, re.M)
-    if any(not t.startswith("src/") for t in touched):
-        reasons.append(f"solution touches files outside src/: {touched}")
+    if any(not t.startswith(tuple(SOURCE_PATHS)) for t in touched):
+        reasons.append(f"solution touches files outside {SOURCE_PATHS}: {touched}")
     instruction = (rundir / "instruction.md").read_text(encoding="utf-8")
     leaks = [l[1:].strip() for l in patch_text.splitlines()
              if l.startswith("+") and not l.startswith("+++") and len(l[1:].strip()) >= 30
@@ -634,8 +740,7 @@ def repair_one(fid: str) -> None:
     rundir, wt = RUNS / fid, worktree(fid)
     v = read_json(rundir / "validation.json")
     tfile = b["test_file"]
-    test_cmd = (f'PYTHONPATH=src "{PY.as_posix()}" -m pytest -p no:cacheprovider -q' if IS_WIN
-                else f'PYTHONPATH=src {PY} -m pytest -p no:cacheprovider -q')
+    test_cmd = suite_command()
     instruction = (rundir / "instruction.md").read_text(encoding="utf-8")
     log(f"[{fid}] developer repair round (gate failures)")
     res = agent("developer", textwrap.dedent(f"""
@@ -645,9 +750,9 @@ def repair_one(fid: str) -> None:
     {json.dumps(v['reasons'], indent=2)}
 
     The existing tests are the regression contract: they must pass unchanged. Do NOT edit any existing test
-    file (edits outside src/click/ and {tfile} are discarded). Change the implementation in src/click/ (and
+    file (edits outside {SOURCE_DIR}/ and {tfile} are discarded). Change the implementation in {SOURCE_DIR}/ (and
     {tfile} if a feature test is wrong) so that every existing test passes and every feature test still
-    passes - for example keep existing outputs such as `to_info_dict()` exactly as they were unless the
+    passes - for example keep existing outputs and serialisations exactly as they were unless the
     requirement document explicitly changes them. Run the whole suite: {test_cmd}
     Then reply with a short summary.
 
@@ -667,7 +772,7 @@ def repair_one(fid: str) -> None:
 # ---------------------------------------------------------------- stage: export (Harbor 0.25 package)
 
 def task_id(fid: str) -> str:
-    return f"click-feature-{fid}"
+    return f"{SLUG}-feature-{fid}"
 
 
 def cmd_export(a) -> None:
@@ -685,13 +790,13 @@ def export_one(fid: str) -> Path:
     shutil.rmtree(tdir, ignore_errors=True)
     tname = Path(b["test_file"]).name
     write_text(tdir / "instruction.md", (RUNS / fid / "instruction.md").read_text(encoding="utf-8"))
-    dockerfile = (TEMPLATES / "Dockerfile").read_text(encoding="utf-8").replace("__BASE_COMMIT__", base["commit"])
-    write_text(tdir / "environment" / "Dockerfile", dockerfile)
+    write_text(tdir / "environment" / "Dockerfile", render_dockerfile(base["commit"]))
     (tdir / "solution").mkdir(parents=True, exist_ok=True)
     shutil.copyfile(RUNS / fid / "solution.patch", tdir / "solution" / "solution.patch")
     write_text(tdir / "solution" / "solve.sh", (TEMPLATES / "solve.sh").read_text(encoding="utf-8"))
     write_text(tdir / "tests" / "test.sh", (TEMPLATES / "test.sh").read_text(encoding="utf-8")
-               .replace("__BASE_COMMIT__", base["commit"]).replace("__TEST_FILE__", b["test_file"]))
+               .replace("__BASE_COMMIT__", base["commit"]).replace("__TEST_FILE__", b["test_file"])
+               .replace("__TEST_DIR__", TEST_DIR).replace("__REPO_NAME__", REPO_NAME))
     write_text(tdir / "tests" / "grade.py", (TEMPLATES / "grade.py").read_text(encoding="utf-8"))
     (tdir / "tests" / "feature").mkdir(parents=True, exist_ok=True)
     shutil.copyfile(RUNS / fid / tname, tdir / "tests" / "feature" / tname)
@@ -707,7 +812,7 @@ def export_one(fid: str) -> Path:
     version = "1.0.0"
     description = "{desc}"
     authors = [{{ name = "Forgeline Task Factory" }}]
-    keywords = ["click", "python", "feature", "{f['area'].split(' ')[0]}"]
+    keywords = ["{SLUG}", "{P.get('language', 'python')}", "feature", "{f['area'].split(' ')[0]}"]
 
     [metadata]
     repo = "{REPO_NAME}"
@@ -715,8 +820,8 @@ def export_one(fid: str) -> Path:
     base_commit = "{base['commit']}"
     base_ref = "{base['ref']}"
     license = "{LICENSE}"
-    language = "python"
-    test_runner = "pytest"
+    language = "{P.get('language', 'python')}"
+    test_runner = "{P.get('test_runner', 'pytest')}"
     task_type = "feature"
     feature_area = "{f['area']}"
     interaction = "{f['interaction']}"
@@ -724,6 +829,7 @@ def export_one(fid: str) -> Path:
     pass_to_pass_count = {len(v['pass_to_pass'])}
     generator = "forgeline-task-factory"
     upstream_main_checked = "{base['upstream_main_checked']}"
+    source = "{s['proposal'].get('source', 'proposer')}"
 
     [verifier]
     timeout_sec = 900.0
@@ -929,11 +1035,111 @@ def cmd_report(a) -> None:
     log(f"wrote {(OUT / 'REPORT.md').relative_to(ROOT)}")
 
 
+# ---------------------------------------------------------------- init (profile for any repository)
+
+CHANGELOGS = ["CHANGES.md", "CHANGES.rst", "CHANGELOG.md", "CHANGELOG.rst", "HISTORY.md", "HISTORY.rst",
+              "NEWS.md", "NEWS.rst", "docs/changelog.md", "docs/changelog.rst", "docs/changes.rst"]
+TEST_REQS = ["requirements/tests.txt", "requirements/test.txt", "requirements-test.txt", "requirements-tests.txt",
+             "test-requirements.txt", "tests/requirements.txt", "requirements/testing.txt"]
+LICENSES = [("MIT License", "MIT"), ("Apache License", "Apache-2.0"), ("BSD 3-Clause", "BSD-3-Clause"),
+            ("Redistribution and use in source and binary forms", "BSD-3-Clause"), ("GNU LESSER GENERAL PUBLIC", "LGPL"),
+            ("GNU GENERAL PUBLIC LICENSE", "GPL"), ("Mozilla Public License", "MPL-2.0"), ("ISC License", "ISC")]
+
+
+def cmd_init(a) -> None:
+    """Inspects a repository and writes profiles/<slug>.json. Review the file, then run the stages with --profile."""
+    import tomllib
+    url = a.url if a.url.endswith(".git") or "://" not in a.url else a.url.rstrip("/") + ".git"
+    m = re.search(r"[:/]([^/:]+)/([^/]+?)(?:\.git)?/?$", url)
+    if not m:
+        raise SystemExit(f"cannot read owner/name from {a.url}")
+    owner, name = m.group(1), m.group(2)
+    slug = a.slug or re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+    target = PROFILES / f"{slug}.json"
+    if target.exists() and not a.force:
+        raise SystemExit(f"{target} exists (use --force to overwrite)")
+    co = WORK / slug
+    WORK.mkdir(parents=True, exist_ok=True)
+    if not co.exists():
+        log(f"cloning {url}")
+        run(["git", "-c", "core.autocrlf=false", "clone", "-q", url, str(co)], check=True, timeout=1800)
+    g = lambda *x: git(*x, cwd=co, check=False).stdout.strip()
+    g("fetch", "-q", "--tags", "origin")
+    branch = g("symbolic-ref", "--short", "refs/remotes/origin/HEAD").removeprefix("origin/") or "main"
+    ref = a.ref
+    if not ref:  # the newest final release tag: stable, and its suite is expected to pass
+        tags = [t for t in g("tag", "--sort=-creatordate").splitlines()
+                if re.search(r"\d+\.\d+", t) and not re.search(r"(a|b|rc|dev|alpha|beta|pre)\d*$", t, re.I)]
+        ref = tags[0] if tags else f"origin/{branch}"
+    git("checkout", "-q", "-f", "--detach", ref, cwd=co)
+    py = {}
+    if (co / "pyproject.toml").exists():
+        py = tomllib.loads((co / "pyproject.toml").read_text(encoding="utf-8"))
+    proj = py.get("project", {})
+    # package and layout
+    def pkgs(base: Path):
+        return sorted(d.name for d in base.iterdir() if d.is_dir() and (d / "__init__.py").exists()
+                      and d.name not in ("tests", "test", "docs", "examples", "benchmarks", "scripts"))
+    wanted = re.sub(r"[^a-z0-9]", "_", (proj.get("name") or name).lower())
+    if (co / "src").is_dir() and pkgs(co / "src"):
+        cands, layout = pkgs(co / "src"), "src"
+    else:
+        cands, layout = pkgs(co), "."
+    if not cands:
+        raise SystemExit("no Python package found (looked for src/<pkg>/__init__.py and <pkg>/__init__.py)")
+    package = wanted if wanted in cands else cands[0]
+    source_dir = f"src/{package}" if layout == "src" else package
+    test_dir = next((d for d in ("tests", "test", "testing") if (co / d).is_dir()), "tests")
+    # licence
+    lic = proj.get("license")
+    lic = lic.get("text") if isinstance(lic, dict) else lic
+    if not lic or len(str(lic)) > 40:
+        lic = None
+        for f in ("LICENSE", "LICENSE.txt", "LICENSE.md", "LICENSE.rst", "COPYING"):
+            if (co / f).exists():
+                txt = (co / f).read_text(encoding="utf-8", errors="replace")
+                lic = next((spdx for key, spdx in LICENSES if key.lower() in txt.lower()), None)
+                break
+    # test dependencies: extras, dependency groups, requirement files
+    extras = [k for k in proj.get("optional-dependencies", {}) if re.search(r"test", k, re.I)][:1]
+    groups = py.get("dependency-groups", {})
+    group_deps = [d for k, v in groups.items() if re.search(r"test", k, re.I) for d in v if isinstance(d, str)]
+    req_files = [r for r in TEST_REQS if (co / r).exists()][:1]
+    spec = f".[{extras[0]}]" if extras else "."
+    deps = group_deps + ([] if any("pytest" in d for d in group_deps) or extras or req_files else ["pytest==8.4.1"])
+    host_install = ["-e", spec, *deps] + [x for r in req_files for x in ("-r", r)]
+    quote = lambda x: f'"{x}"' if any(c in x for c in "[]<>=!; ") else x
+    docker_install = "pip install --no-cache-dir " + " ".join(quote(x) for x in host_install)
+    changelog = next((c for c in CHANGELOGS if (co / c).exists()), None)
+    profile = {
+        "slug": slug, "repo_url": url, "repo_name": f"{owner}/{name}", "base_ref": ref, "license": lic or "unknown",
+        "language": "python", "test_runner": "pytest", "package": package, "source_dir": source_dir,
+        "source_paths": [source_dir + "/"], "pythonpath": "src" if layout == "src" else ".", "test_dir": test_dir,
+        "upstream_branch": branch, "changelog": changelog, "host_install": host_install,
+        "docker": {"base_image": "python:3.12-slim", "apt": ["git", "ca-certificates"], "install": docker_install},
+        "hints": {"domain": (proj.get("description") or f"the Python package {package}").strip().rstrip("."),
+                  "test_helpers": "pytest",
+                  "examples": f"short Python snippets using {package} and the exact results",
+                  "api_style": "follow the existing public API (naming, keyword arguments, where public names are exported)"},
+    }
+    write_json(target, profile)
+    log(f"wrote {target.relative_to(ROOT)} - review it, then run: forgeline_tf.py --profile {slug} all --count 3")
+    print(json.dumps(profile, indent=2))
+
+
 # ---------------------------------------------------------------- main
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--profile", default=os.environ.get("FORGELINE_PROFILE", "click"),
+                   help="profiles/<name>.json or a path (default: click)")
+    p.add_argument("--out", help="output folder (default: the profile's out_dir, else out/<slug>)")
     sub = p.add_subparsers(dest="cmd", required=True)
+    ip = sub.add_parser("init", help="inspect a repository and write profiles/<slug>.json")
+    ip.add_argument("url", help="git URL, e.g. https://github.com/owner/repo")
+    ip.add_argument("--ref", help="base tag or commit (default: newest release tag)")
+    ip.add_argument("--slug", help="profile name (default: the repository name)")
+    ip.add_argument("--force", action="store_true")
     for name in ("baseline", "propose", "build", "validate", "repair", "export", "harbor", "mutate", "report", "all"):
         sp = sub.add_parser(name)
         sp.add_argument("ids", nargs="*", help="feature ids (default: all selected / valid)")
@@ -941,7 +1147,12 @@ def main() -> None:
         sp.add_argument("--spare", type=int, default=2, help="extra candidates built in case some fail the gate")
         sp.add_argument("--runs", type=int, default=VALIDATION_RUNS)
         sp.add_argument("--max-mutants", type=int, default=15)
+        sp.add_argument("--requests", help="your own feature requests (one per paragraph) instead of the proposer's")
     a = p.parse_args()
+    if a.cmd == "init":
+        cmd_init(a)
+        return
+    configure(a.profile, a.out)
     OUT.mkdir(parents=True, exist_ok=True)
     steps = {"baseline": cmd_baseline, "propose": cmd_propose, "build": cmd_build, "validate": cmd_validate, "repair": cmd_repair,
              "export": cmd_export, "harbor": cmd_harbor, "mutate": cmd_mutate, "report": cmd_report}

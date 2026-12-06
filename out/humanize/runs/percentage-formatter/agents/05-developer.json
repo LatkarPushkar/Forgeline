@@ -1,0 +1,182 @@
+{
+  "prompt": "TASK-FACTORY MODE. The reviewer requested changes to your feature work in this working directory.\n            Fix them (tests in tests/test_feature_percentage_formatter.py, implementation in src/humanize/ only), keep the suite green\n            (PYTHONPATH=src \"C:/Users/PushKar/Desktop/forgeline-click/work/venv-humanize/Scripts/python.exe\" -m pytest -p no:cacheprovider -q), then reply with a short summary.\n            REVIEWER: {\n  \"verdict\": \"CHANGES_REQUESTED\",\n  \"test_issues\": [\n    \"test_ac5_small_value_floor uses (0.000004, 3, '<0.001%'), but AC5 in the document lists (0.00001, precision=3) -> '<0.001%'. The test and the document disagree. That document example is also wrong under AC5's own rule: 0.00001*100 = 0.001%, which is not below step/2 = 0.0005, so it is not floored. AC6 then says the result is '0.001%', and that is what the reference implementation returns. Fix the document, then keep the test case in line with whatever the document says.\",\n    \"test_ac14_locale_decimal_separator monkeypatches humanize.number.decimal_separator. That depends on an implementation detail: the function has to look up the module-level name `decimal_separator` in humanize.number when it is called. The document only says 'as intword and intcomma do'. A correct solution that calls humanize.i18n.decimal_separator(), reads the locale through i18n another way, or binds the separator differently would fail this test. Turn on a real locale whose decimal separator is ',' through humanize.i18n.activate(...) and deactivate it afterwards, as the existing i18n tests do, or document the exact lookup.\",\n    \"test_ac4_no_grouping (12.345, precision=0 -> '1235%') and the 0.12345/precision=2 -> '12.35%' case both rely on an unstated rounding rule. In float, 12.345*100 is exactly 1234.5, and format(..., '.0f') gives '1234' because it rounds half to even. A solver who follows AC2 literally ('fixed-point notation') fails. The test is only fair if the document states the rounding mode (see document_issues).\",\n    \"test_ac19_clamp_unchanged and the first assertion of test_ac14 pass on the code before the change. They are fine as regression guards, but they do not pin new behaviour. That is acceptable, just noted.\",\n    \"test_ac18_docstring only checks that section headings exist. It does not check AC18's actual claim that the doctests pass. It is weak but not tautological, because it fails before the change with AttributeError.\"\n  ],\n  \"document_issues\": [\n    \"AC5 contradicts itself: 'percentage(0.00001, precision=3) returns '<0.001%'' breaks the stated floor rule, since 0.001% >= 0.0005. It should be '0.001%', and AC6 agrees. Replace that example with one that really floors, such as percentage(0.000004, precision=3) -> '<0.001%', to match the hidden test.\",\n    \"The rounding mode is not specified. AC2 says 'fixed-point notation with exactly precision decimal places', which most solvers will read as Python's format(x, '.Nf'). That rounds the binary float half to even and gives '1234%' for percentage(12.345, precision=0). The hidden test and the example expect '1235%'. State the rule outright, for example: 'the percent is computed from the decimal value of the input (value * 100 on its shortest repr) and rounded half away from zero / ROUND_HALF_UP'.\",\n    \"The half-step comparison in AC5/AC6 (abs(value*100) < step/2) also needs to say whether it uses float or exact decimal arithmetic. For inputs near a boundary, float multiplication and Decimal(repr(value))*100 can disagree. The reference uses Decimal.\",\n    \"AC14 should name the mechanism the tests rely on, for example 'uses humanize.i18n's decimal_separator() (as imported in humanize.number)', or name a concrete locale code that has a ',' separator, so that the locale test can be reproduced.\",\n    \"AC8/AC7 leave one case open: a caller who explicitly passes floor_token='<'. The reference cannot tell this apart from the default and flips it to '>'. The case is not tested, but the document should say that an explicit '<' behaves like the default.\"\n  ]\n}\n            CURRENT REQUIREMENT DOCUMENT (the contract):\n            # percentage: format a ratio as a friendly percentage\n\n## Background\n`humanize` has no helper for showing a ratio such as 0.256 as \"25.6%\". Users currently build one from `clamp` with a format string like `\"{:.0%}\"`, and they have to work out and pass the floor themselves. That recipe has two further problems. It shows exact zero as \"<1%\", and it ignores the active locale's decimal separator. A small non-zero share is also easy to render as \"0%\", which misleads readers on progress bars, coverage reports, dashboards and A/B results. A dedicated function should tie the \"too small to show\" floor to the chosen precision and leave exact zero alone.\n\n## User story\nAs a developer building dashboards or reports, I want to call one function that turns a ratio into a percentage string with a chosen number of decimals, so that small non-zero values never read as zero and the output follows the active locale's decimal separator.\n\n## Acceptance criteria\n1. `humanize.percentage(0.256)` returns `'25.6%'`. The default precision is 1 and the default floor token is `\"<\"`.\n2. The value is a ratio, so 1.0 means 100%. The result is the percent value (`value * 100`) formatted in fixed-point notation with exactly `precision` decimal places, then `%` is appended.\n   - **Exact decimal arithmetic.** The percent value is computed from the decimal value of the input, not from its binary floating-point representation. For a float, the decimal value is its shortest round-trip decimal representation (what `repr` shows). For an int, it is the exact integer. The multiplication by 100 is done in exact decimal arithmetic. For example, the input `12.345` is treated as exactly 12.345, so its percent value is exactly 1234.5.\n   - **Rounding mode.** Rounding to `precision` places is half away from zero (`ROUND_HALF_UP` on the magnitude). An exact tie always rounds to the larger magnitude, for positive and negative values alike. It is not round-half-to-even, and it does not follow the binary float's stored value.\n   - Trailing zeros are kept: `percentage(0.25)` returns `'25.0%'`.\n   - `percentage(0.25, precision=0)` returns `'25%'`, with no decimal point.\n   - `percentage(0.5, precision=0)` returns `'50%'`.\n   - `percentage(0.12345, precision=2)` returns `'12.35%'`.\n   - `percentage(1)` returns `'100.0%'`.\n   - `percentage(1.5)` returns `'150.0%'`.\n   - `percentage(0)` returns `'0.0%'`.\n3. Values above 100% are formatted normally, with no ceiling and no \">\" token. `percentage(1.5)` returns `'150.0%'`.\n4. No thousands grouping is applied. `percentage(12.345, precision=0)` returns `'1235%'`, because the percent value is exactly 1234.5 and the tie rounds up. `percentage(1000)` returns `'100000.0%'`.\n5. Small-value floor: define `step` as 10**-precision, in percent units. If `value != 0` and `abs(value * 100) < step / 2`, so that it would round to zero at this precision, the result is `floor_token + <step formatted at the same precision> + \"%\"`.\n   - The comparison uses the same exact decimal arithmetic as criterion 2: `abs(value * 100)` is computed from the decimal value of the input and compared with `step / 2` exactly. It is not a binary floating-point comparison, so inputs close to the half-step boundary give the same result as the decimal reading of the input.\n   - A percent value exactly equal to half a step is not floored (see criterion 6).\n   - `percentage(0.001, precision=0)` returns `'<1%'`.\n   - `percentage(0.004, precision=0)` returns `'<1%'`.\n   - `percentage(0.0004)` returns `'<0.1%'`.\n   - `percentage(0.00001, precision=2)` returns `'<0.01%'`.\n   - `percentage(0.000004, precision=3)` returns `'<0.001%'`.\n6. Values whose percent value is at or above half a step are not floored and are rounded normally, using the rounding mode in criterion 2. `percentage(0.006, precision=0)` returns `'1%'`. `percentage(0.005, precision=0)` returns `'1%'`, because the percent value is exactly half a step. `percentage(0.0006)` returns `'0.1%'`. `percentage(0.00001, precision=3)` returns `'0.001%'`, because 0.001% is not below half a step (0.0005).\n7. Negative tiny values mirror the floor. With the default floor token, the token is flipped to `\">\"` and the step is negated, so `percentage(-0.001, precision=0)` returns `'>-1%'` and `percentage(-0.0004)` returns `'>-0.1%'`. The same half-step rule and exact decimal comparison as criterion 5 apply to the magnitude.\n8. A caller-supplied floor token that differs from the default is used as the prefix for both signs. `percentage(0.001, precision=0, floor_token=\"under \")` returns `'under 1%'`. `percentage(-0.001, precision=0, floor_token=\"under \")` returns `'under -1%'`.\n   - A caller who passes `floor_token=\"<\"` explicitly gets the same result as the default, because the two cannot be told apart. The negative case is therefore flipped to `\">\"`: `percentage(-0.001, precision=0, floor_token=\"<\")` returns `'>-1%'`. The positive case is `'<1%'` either way.\n9. Ordinary negative values format normally: `percentage(-0.256)` returns `'-25.6%'`. A negative value that rounds to a non-zero displayed amount shows its minus sign. Rounding follows criterion 2, so `percentage(-0.005, precision=0)` returns `'-1%'`.\n10. Exactly 0, `0.0` and `-0.0` are never floored and are never shown with a minus sign. `percentage(0)` returns `'0.0%'`, `percentage(-0.0)` returns `'0.0%'`, and `percentage(0, precision=0)` returns `'0%'`.\n11. `percentage(None)` returns `None`.\n12. A string value is converted as a float, and the percent value then follows criterion 2 using the converted float's decimal value. `percentage(\"0.256\")` returns `'25.6%'`, and `percentage(\"0.001\", precision=0)` returns `'<1%'`. A string that cannot be converted is returned unchanged: `percentage(\"abc\")` returns `'abc'`.\n13. NaN and \u00b1infinity return the same strings as the module's other formatters:\n    - NaN returns `'NaN'`.\n    - `float(\"inf\")` returns `'+Inf'`.\n    - `float(\"-inf\")` returns `'-Inf'`.\n    - The strings `\"nan\"`, `\"inf\"` and `\"-inf\"` behave the same way, because they convert to those floats.\n14. The decimal point in the output is replaced by the active locale's decimal separator. The separator is the one returned by `decimal_separator()` from `humanize.i18n`, which `humanize.number` already uses for `intword` and `intcomma`. The substitution applies to the decimal point of the number, including the one inside a floored result such as `'<0,1%'`. The percent sign and the floor token are not changed.\n    - With a locale whose separator is `,` (for example, one for which `decimal_separator()` returns `,`), `percentage(0.256)` returns `'25,6%'` and `percentage(0.0004)` returns `'<0,1%'`.\n    - With no locale active, or the default locale, the separator is `.`.\n    - With precision 0 there is no decimal point, so the output is unchanged.\n15. `precision` must be a non-negative integer.\n    - A negative `precision` raises `ValueError`, and the message names the parameter (it contains the word \"precision\").\n    - A `bool` precision (`True` or `False`) raises `TypeError`.\n    - A non-int precision such as `1.0` or `\"1\"` raises `TypeError`.\n    - `precision=0` is valid.\n16. Precision is validated before the value is examined, so an invalid precision raises even when `value` is `None`, a non-numeric string, NaN or infinity.\n17. `humanize.percentage` is importable from the top-level package. `\"percentage\"` is listed in `humanize.__all__` in alphabetical position, after `\"ordinal\"` and before `\"precisedelta\"`.\n18. The function has a Google-style docstring (summary, doctest-style Examples, Args, Returns) in the same style as `clamp`. Its doctest examples pass when the project's doctests are run.\n19. Existing behaviour is unchanged. `clamp` and every other function behave as before, and `percentage` does not alter `clamp`'s handling of exact zero.\n\n## Public interface\n- **Name:** `percentage`\n- **Defined in:** `src/humanize/number.py`, module `humanize.number`.\n- **Exported as:** `humanize.percentage`, imported in `src/humanize/__init__.py` and added to `__all__`.\n- **Signature:** `percentage(value: NumberOrString | None, precision: int = 1, floor_token: str = \"<\") -> str | None`\n  - `value`: a ratio as an int, float, numeric string or `None`. 1.0 means 100%.\n  - `precision`: the number of decimal places in the percentage. It must be an int of at least 0 and must not be a `bool`.\n  - `floor_token`: the prefix used for a non-zero value too small to show at the chosen precision. The default is `\"<\"`. A value other than `\"<\"` is used for both signs. An explicit `\"<\"` behaves like the default, so negative values get `\">\"`.\n- **Returns:** a string such as `'25.6%'`, `None` when `value` is `None`, or the original string when it cannot be converted to a number.\n- **Raises:** `ValueError` for a negative `precision`. `TypeError` for a `bool` or non-int `precision`.\n\n## Examples\n```pycon\n>>> import humanize\n>>> humanize.percentage(0.256)\n'25.6%'\n>>> humanize.percentage(0.25)\n'25.0%'\n>>> humanize.percentage(0.5, precision=0)\n'50%'\n>>> humanize.percentage(0.12345, precision=2)\n'12.35%'\n>>> humanize.percentage(12.345, precision=0)\n'1235%'\n>>> humanize.percentage(1.5)\n'150.0%'\n>>> humanize.percentage(0)\n'0.0%'\n>>> humanize.percentage(0.001, precision=0)\n'<1%'\n>>> humanize.percentage(0.0004)\n'<0.1%'\n>>> humanize.percentage(0.000004, precision=3)\n'<0.001%'\n>>> humanize.percentage(0.00001, precision=3)\n'0.001%'\n>>> humanize.percentage(0.006, precision=0)\n'1%'\n>>> humanize.percentage(-0.001, precision=0)\n'>-1%'\n>>> humanize.percentage(-0.256)\n'-25.6%'\n>>> humanize.percentage(0.001, precision=0, floor_token=\"under \")\n'under 1%'\n>>> humanize.percentage(\"0.256\")\n'25.6%'\n>>> humanize.percentage(\"abc\")\n'abc'\n>>> humanize.percentage(None) is None\nTrue\n>>> humanize.percentage(float(\"nan\"))\n'NaN'\n>>> humanize.percentage(float(\"inf\"))\n'+Inf'\n>>> humanize.percentage(0.5, precision=-1)\nTraceback (most recent call last):\n    ...\nValueError: precision must be a non-negative integer\n```\n\nWith a locale whose decimal separator is `,` activated through `humanize.i18n`, so that `decimal_separator()` returns `,`:\n```pycon\n>>> humanize.percentage(0.256)\n'25,6%'\n```\n\n## Out of scope\n- Thousands grouping or a configurable separator beyond the active locale's decimal separator.\n- A ceiling such as \">99.9%\" for values close to 100%, or any clamping of values above 100%.\n- Significant-figure or scientific notation, and a percent-point or basis-point mode.\n- A configurable ceiling token, or a floor token that differs by sign.\n- Telling an explicitly passed `\"<\"` apart from the default.\n- Changes to `clamp`, `intword`, `intcomma` or any other existing function.\n- Translation catalogs for new strings. The function adds no translatable text, and `floor_token` is passed through untranslated.\n- Locale-specific percent-sign placement or spacing, such as \"25 %\" in some locales.",
+  "duration_api_ms": 14474,
+  "stop_reason": "end_turn",
+  "session_id": "d664403d-a356-44ca-9916-d73ef87a20c6",
+  "total_cost_usd": 0.12022100000000001,
+  "usage": {
+    "input_tokens": 8,
+    "cache_creation_input_tokens": 20982,
+    "cache_read_input_tokens": 185670,
+    "output_tokens": 1771,
+    "output_tokens_details": {
+      "thinking_tokens": 112
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 20982,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 553,
+        "cache_read_input_tokens": 53021,
+        "cache_creation_input_tokens": 1065,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1065
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 8,
+      "outputTokens": 1771,
+      "cacheReadInputTokens": 185670,
+      "cacheCreationInputTokens": 20982,
+      "webSearchRequests": 0,
+      "costUSD": 0.12022100000000001,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 112,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 20982,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 4,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I made the test fixes. The suite passes (800 passed, 146 skipped). I didn't change the implementation, which already followed the updated document. I also couldn't edit the document from here, so the AC5 correction (see below) still needs doing.\n\nChanges in `tests/test_feature_percentage_formatter.py`:\n- **AC14 locale test:** it no longer monkeypatches `humanize.number.decimal_separator`. It now calls `humanize.i18n.activate(\"ru_RU\")`, checks that `decimal_separator()` returns `\",\"`, and runs the `25,6%`, `<0,1%` and `25%` assertions. It deactivates the locale in a `finally` block and checks the default `.` is back.\n- **AC5/AC6:** the floor case stays `(0.000004, 3, \"<0.001%\")`. I added `percentage(0.00001, precision=3) == \"0.001%\"` as the \"not floored\" case. I also added `percentage(0.005, precision=0) == \"1%\"`, the exact half-step tie.\n- **AC8:** an explicit `floor_token=\"<\"` now has its own checks. It gives `>-1%` for the negative value and `<1%` for the positive one.\n- **AC9:** added `percentage(-0.005, precision=0) == \"-1%\"`.\n\nThe AC4 rounding cases (`12.345` with precision 0 gives `1235%`, `0.12345` with precision 2 gives `12.35%`) were already passing under the document's half-up rule. The AC5 correction is that `percentage(0.00001, precision=3)` returns `'0.001%'`, not `'<0.001%'`, and the example that really floors is `0.000004`.",
+  "ttft_ms": 1820,
+  "type": "result",
+  "duration_ms": 22779,
+  "uuid": "aca355d2-d6f3-41b7-bfe4-2fe144d2a25c",
+  "ttft_stream_ms": 1313,
+  "time_to_request_ms": 176,
+  "time_to_request_phases_ms": {
+    "other": 5,
+    "system_prompt": 66,
+    "resume_other": 0,
+    "process_user_input": 2,
+    "input_attachments": 13,
+    "input_hooks": 1,
+    "conversation_append": 1,
+    "tool_pool_refresh": 2,
+    "init_message": 13,
+    "init_frame_send": 3,
+    "engine_pickup": 1,
+    "loop_entry": 5,
+    "message_prep": 2,
+    "model_config_wait": 0,
+    "autocompact": 2,
+    "request_announcements": 5,
+    "query_setup": 1,
+    "model_gates": 32,
+    "tool_schema_build": 12,
+    "message_normalization": 2,
+    "client_creation": 2,
+    "request_build": 6
+  },
+  "turn_start_resume_kind": "none",
+  "process_turn_index": 0,
+  "time_to_request_loop_lag_ms": 23,
+  "time_to_request_cpu_ms": 281,
+  "time_to_request_major_faults": 12837,
+  "input_attachments_detail": {
+    "slowest_producer": "skill_listing",
+    "slowest_producer_ms": 8,
+    "cpu_ms": 31,
+    "major_faults": 1055,
+    "setup_ms": 0,
+    "prompt_producers_ms": 0,
+    "ambient_start_ms": 2,
+    "ambient_wait_ms": 8,
+    "render_ms": 1,
+    "producers": 42,
+    "token_counts": 0
+  },
+  "tool_schema_build_detail": {
+    "betas_ms": 0,
+    "waits_ms": 3,
+    "placement_ms": 1,
+    "render_ms": 8,
+    "after_ms": 0,
+    "other_ms": 0,
+    "tools": 13,
+    "new_schemas": 13
+  },
+  "message_normalization_detail": {
+    "before_ms": 0,
+    "normalize_ms": 1,
+    "images_ms": 0,
+    "post_process_ms": 1,
+    "after_ms": 0,
+    "other_ms": 0,
+    "messages": 11,
+    "wire_messages": 2
+  },
+  "request_build_detail": {
+    "records_ms": 0,
+    "system_ms": 1,
+    "headers_ms": 1,
+    "cache_break_record_ms": 1,
+    "plans_ms": 1,
+    "retry_setup_ms": 0,
+    "sent_build_ms": 2,
+    "record_attempt_ms": 0,
+    "other_ms": 0,
+    "sent_build_safety_context_ms": 0,
+    "sent_build_cache_breakpoints_ms": 0,
+    "sent_build_surrogate_scan_ms": 1
+  },
+  "first_content_frame_ms": 1314,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2026-12-29T23:12:45.354Z",
+  "_agent": "developer",
+  "_model": "sonnet",
+  "_seconds": 24
+}

@@ -1,0 +1,74 @@
+{
+  "baseline": {
+    "repo": "python-humanize/humanize",
+    "url": "https://github.com/python-humanize/humanize.git",
+    "ref": "4.17.0",
+    "commit": "a95004512dde4e8f0269946bb4af754382347441",
+    "license": "MIT",
+    "passed": 762,
+    "failed": 0,
+    "skipped": 146,
+    "upstream_main_checked": "8faaddc54607624e0acf3bce59f85b400969db24",
+    "at": "2026-12-06T19:43:25"
+  },
+  "proposal": {
+    "candidates": [
+      {
+        "id": "parse-naturalsize",
+        "title": "parse_size: turn a human-readable file size back into a byte count",
+        "area": "filesize parsing (reverse of naturalsize)",
+        "interaction": "new function",
+        "module": "src/humanize/filesize.py",
+        "summary": "Adds `humanize.parse_size(value: str) -> int`, which reads strings such as \"1.5 MB\", \"2 GiB\", \"512 bytes\" or the GNU-style \"2.9K\" and returns the number of bytes as an int. Today the library only formats sizes with `naturalsize` and has no way to read one. The function accepts every unit `naturalsize` can produce (decimal kB\u2026QB, binary KiB\u2026QiB, GNU K\u2026Q and the byte forms), so a value written by `naturalsize` can be read back. Text it cannot parse raises a ValueError with a clear message.",
+        "rules": [
+          "Signature: `parse_size(value: str) -> int`, defined in src/humanize/filesize.py, imported in src/humanize/__init__.py and added to `__all__` in alphabetical order. It has a Google-style docstring with doctest examples, like `naturalsize`.",
+          "Grammar: optional surrounding whitespace, an optional sign ('+' or '-'), a number, optional whitespace, then an optional unit. The number is digits with an optional '.' fractional part ('1', '1.5', '.5', '1.'). Thousands separators (','), underscores, exponent notation ('1e3'), 'nan' and 'inf' are rejected.",
+          "Unit matching ignores case and leading/trailing whitespace.",
+          "Byte units: no unit, 'b', 'byte' or 'bytes' all mean a multiplier of 1. So '512', '512 bytes', '1 Byte' and the GNU form '300B' all work.",
+          "Decimal units use base 1000: 'kB'/'KB'/'kb' = 10**3, 'MB' = 10**6, 'GB' = 10**9, 'TB' = 10**12, 'PB' = 10**15, 'EB' = 10**18, 'ZB' = 10**21, 'YB' = 10**24, 'RB' = 10**27, 'QB' = 10**30. A two-letter unit ending in 'B' with no 'i' is always decimal, matching what naturalsize outputs.",
+          "Binary units use base 1024: 'KiB' = 2**10, 'MiB' = 2**20, and so on through 'QiB' = 2**100.",
+          "GNU units: a single prefix letter with no 'B' (K, M, G, T, P, E, Z, Y, R, Q, any case) uses base 1024, matching `naturalsize(..., gnu=True)`. For example '2K' -> 2048.",
+          "Arithmetic is exact (decimal.Decimal or integer math, never float). The result is rounded to the nearest whole byte, with halves rounded away from zero: '1.5 MB' -> 1500000, '1.5 KiB' -> 1536, '0.5 B' -> 1, '0.4 B' -> 0, '1.0 QB' -> 10**30 exactly.",
+          "A leading '-' gives a negative result, matching naturalsize's support for negative sizes ('-4.0 KiB' -> -4096). A leading '+' is ignored.",
+          "Round-trip guarantee for the tests: for integer byte counts that `naturalsize` formats with no rounding loss (e.g. 1, 300, 3000000, 4096 with binary=True, 10**28), `parse_size(naturalsize(n, ...)) == n` in decimal, binary and gnu modes.",
+          "Errors: a non-str argument raises TypeError. An empty or whitespace-only string, a missing number ('MB'), an unknown unit ('5 parsecs', '5 KIBB'), several numbers ('1 2 MB') or a malformed number ('1..5 MB', '1,000 B') raises ValueError. The message includes repr(value), e.g. \"Could not parse file size: '5 parsecs'\".",
+          "Parsing is English and locale-independent. It does not read translated unit names or locale decimal separators, and calling `humanize.activate(...)` does not change its behaviour."
+        ],
+        "why_realistic": "Config files, CLI flags and user input often give limits as '500 MB' or '2GiB'. A library that already writes sizes in these exact forms is the natural place to read them back, and users often ask format-only libraries for the reverse of naturalsize.",
+        "not_upstream_because": "At 4.17.0, src/humanize/filesize.py contains only the `suffixes` table and `naturalsize`, and no module parses strings into numbers. The upstream commits after this release (removing Tidelift links, CI and dependency updates, Korean translations) add nothing like it, and the changelog is empty."
+      },
+      {
+        "id": "percentage-formatter",
+        "title": "percentage: format a ratio as a friendly percentage",
+        "area": "number formatting",
+        "interaction": "new function",
+        "module": "src/humanize/number.py",
+        "summary": "Adds `humanize.percentage(value, precision=1, floor_token=\"<\")`, which formats a ratio as a percentage: 0.256 -> '25.6%', 0.5 with precision=0 -> '50%'. A non-zero value too small to show at the chosen precision is shown as '<' plus the smallest step that precision can show (0.001 at precision 0 -> '<1%', 0.0004 at precision 1 -> '<0.1%'), so it never misleadingly reads as zero. Today users have to assemble this by hand from `clamp` with a format string, and they must work out and pass the floor themselves.",
+        "rules": [
+          "Signature: `percentage(value: NumberOrString | None, precision: int = 1, floor_token: str = \"<\") -> str | None`, defined in src/humanize/number.py, imported in src/humanize/__init__.py and added to `__all__` alphabetically. It has a Google-style docstring with doctest examples.",
+          "Input handling follows the module's conventions. `None` returns `None` (like `clamp`). Strings are converted with float(), and a string that cannot be converted is returned unchanged (like `intword` and `intcomma`). NaN and \u00b1inf return the output of `_format_not_finite` ('NaN', '+Inf', '-Inf').",
+          "The value is treated as a ratio: 1.0 is 100%. The percentage is value * 100, formatted with exactly `precision` decimal places in fixed-point notation ('{:.{p}f}' semantics, trailing zeros kept), then '%' is appended. Examples: 0.256 -> '25.6%', 0.25 -> '25.0%', 0.25 with precision=0 -> '25%', 0.12345 with precision=2 -> '12.35%', 1 -> '100.0%', 1.5 -> '150.0%', 0 -> '0.0%'.",
+          "Small-value floor: let step = 10**-precision (in percent units). If value != 0 and abs(value * 100) would format as zero at this precision (i.e. abs(value * 100) < step / 2, so it rounds to 0), the result is floor_token + the step formatted at the same precision + '%'. Examples: 0.001 with precision=0 -> '<1%', 0.004 with precision=0 -> '<1%', 0.006 with precision=0 -> '1%', 0.0004 with precision=1 -> '<0.1%', 0.00001 with precision=2 -> '<0.01%'.",
+          "Negative tiny values mirror this with a negated step and the token flipped to '>': -0.001 with precision=0 -> '>-1%'. When the caller passes a custom floor_token, it is used for both signs. Ordinary negative values format normally: -0.256 -> '-25.6%'.",
+          "Exactly 0 (and -0.0) is never floored. It formats as '0%' / '0.0%' with no minus sign.",
+          "The decimal point in the output is replaced by `decimal_separator()` from humanize.i18n, matching `intword`/`intcomma` under an active locale (e.g. '25,6%' when the locale's separator is ','). No thousands grouping is applied.",
+          "`floor_token` lets the caller change the prefix, e.g. floor_token='under ' -> 'under 1%'.",
+          "`precision` must be a non-negative int. A negative precision raises ValueError with a message naming the parameter. A bool or non-int precision raises TypeError."
+        ],
+        "why_realistic": "Progress bars, test-coverage reports, dashboards and A/B results show ratios as percentages, and showing a small non-zero share as '0%' is a known UX mistake. `clamp`'s own docstring already shows a hand-built '{:.0%}' percentage, which suggests people use it this way and would value a dedicated helper.",
+        "not_upstream_because": "No percentage function exists at 4.17.0. The closest is `clamp(value, format='{:.0%}', floor=0.01)`, where the caller has to choose the floor and format strings by hand, and it also floors exact zero to '<1%'. This spec adds a dedicated function that ties the floor to the chosen precision, leaves exact zero alone and uses the locale's decimal separator. No upstream commit after the release (Tidelift link removal, CI and dependency updates, Korean translations) adds anything like it."
+      }
+    ],
+    "selected": [
+      "parse-naturalsize",
+      "percentage-formatter"
+    ],
+    "source": "requests",
+    "requests": [
+      "Add a way to turn a human-readable file size such as \"1.5 MB\", \"2 GiB\" or \"512 bytes\" back into a number of bytes - the reverse of naturalsize. It should accept both decimal (kB, MB) and binary (KiB, MiB) units and reject text it cannot understand with a clear error.",
+      "Let users format a ratio as a friendly percentage, for example 0.256 becomes \"25.6%\", with control over the number of decimal places, and show very small non-zero values as \"<1%\" instead of \"0%\"."
+    ],
+    "cost_usd": 0.4747046,
+    "model": "opus"
+  }
+}

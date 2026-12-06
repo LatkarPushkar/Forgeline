@@ -1,0 +1,18 @@
+{
+    "job_name": "2026-12-06__19-56-48",
+    "jobs_dir": "C:\\Users\\PushKar\\Desktop\\forgeline-click\\out\\humanize\\harbor\\humanize-feature-percentage-formatter\\nop",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "agents": [
+        {
+            "name": "nop"
+        }
+    ],
+    "tasks": [
+        {
+            "path": "C:\\Users\\PushKar\\Desktop\\forgeline-click\\out\\humanize\\tasks\\humanize-feature-percentage-formatter"
+        }
+    ]
+}

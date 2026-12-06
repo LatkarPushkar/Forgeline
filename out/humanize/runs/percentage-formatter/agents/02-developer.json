@@ -1,0 +1,182 @@
+{
+  "prompt": "TASK-FACTORY MODE (not a factory run: no Jira, no git commits, no pushes, no deploys).\n    You are implementing a NEW feature in python-humanize/humanize (working directory, release 4.17.0).\n    The requirement document is below; it is the contract.\n\n    # percentage: format a ratio as a friendly percentage\n\n## Background\n`humanize` has no helper for showing a ratio such as 0.256 as \"25.6%\". Users currently build one from `clamp` with a format string like `\"{:.0%}\"`, and they have to work out and pass the floor themselves. That recipe has two further problems. It shows exact zero as \"<1%\", and it ignores the active locale's decimal separator. A small non-zero share is also easy to render as \"0%\", which misleads readers on progress bars, coverage reports, dashboards and A/B results. A dedicated function should tie the \"too small to show\" floor to the chosen precision and leave exact zero alone.\n\n## User story\nAs a developer building dashboards or reports, I want to call one function that turns a ratio into a percentage string with a chosen number of decimals, so that small non-zero values never read as zero and the output follows the active locale's decimal separator.\n\n## Acceptance criteria\n1. `humanize.percentage(0.256)` returns `'25.6%'`. The default precision is 1 and the default floor token is `\"<\"`.\n2. The value is a ratio, so 1.0 means 100%. The result is `value * 100` formatted in fixed-point notation with exactly `precision` decimal places, then `%` is appended.\n   - Trailing zeros are kept: `percentage(0.25)` returns `'25.0%'`.\n   - `percentage(0.25, precision=0)` returns `'25%'`, with no decimal point.\n   - `percentage(0.5, precision=0)` returns `'50%'`.\n   - `percentage(0.12345, precision=2)` returns `'12.35%'`.\n   - `percentage(1)` returns `'100.0%'`.\n   - `percentage(1.5)` returns `'150.0%'`.\n   - `percentage(0)` returns `'0.0%'`.\n3. Values above 100% are formatted normally, with no ceiling and no \">\" token. `percentage(1.5)` returns `'150.0%'`.\n4. No thousands grouping is applied. `percentage(12.345, precision=0)` returns `'1235%'`, and `percentage(1000)` returns `'100000.0%'`.\n5. Small-value floor: define `step` as 10**-precision, in percent units. If `value != 0` and `abs(value * 100) < step / 2`, so that it would round to zero at this precision, the result is `floor_token + <step formatted at the same precision> + \"%\"`.\n   - `percentage(0.001, precision=0)` returns `'<1%'`.\n   - `percentage(0.004, precision=0)` returns `'<1%'`.\n   - `percentage(0.0004)` returns `'<0.1%'`.\n   - `percentage(0.00001, precision=2)` returns `'<0.01%'`.\n   - `percentage(0.00001, precision=3)` returns `'<0.001%'`.\n6. Values at or above half a step are not floored and are rounded normally. `percentage(0.006, precision=0)` returns `'1%'`. `percentage(0.0006)` returns `'0.1%'`.\n7. Negative tiny values mirror the floor. The token is flipped to `\">\"` and the step is negated, so `percentage(-0.001, precision=0)` returns `'>-1%'` and `percentage(-0.0004)` returns `'>-0.1%'`.\n8. If the caller passes a custom `floor_token`, it is used as the prefix for both signs. `percentage(0.001, precision=0, floor_token=\"under \")` returns `'under 1%'`. `percentage(-0.001, precision=0, floor_token=\"under \")` returns `'under -1%'`. With the default token the negative case uses `\">\"` as in criterion 7.\n9. Ordinary negative values format normally: `percentage(-0.256)` returns `'-25.6%'`. A negative value that rounds to a non-zero displayed amount shows its minus sign.\n10. Exactly 0, `0.0` and `-0.0` are never floored and are never shown with a minus sign. `percentage(0)` returns `'0.0%'`, `percentage(-0.0)` returns `'0.0%'`, and `percentage(0, precision=0)` returns `'0%'`.\n11. `percentage(None)` returns `None`.\n12. A string value is converted as a float. `percentage(\"0.256\")` returns `'25.6%'`, and `percentage(\"0.001\", precision=0)` returns `'<1%'`. A string that cannot be converted is returned unchanged: `percentage(\"abc\")` returns `'abc'`.\n13. NaN and \u00b1infinity return the same strings as the module's other formatters:\n    - NaN returns `'NaN'`.\n    - `float(\"inf\")` returns `'+Inf'`.\n    - `float(\"-inf\")` returns `'-Inf'`.\n    - The strings `\"nan\"`, `\"inf\"` and `\"-inf\"` behave the same way, because they convert to those floats.\n14. The decimal point in the output is replaced by the active locale's decimal separator, as `intword` and `intcomma` do. With a locale whose separator is `,`, `percentage(0.256)` returns `'25,6%'` and `percentage(0.0004)` returns `'<0,1%'`. With no locale active, or the default locale, the separator is `.`. With precision 0 there is no decimal point, so the output is unchanged.\n15. `precision` must be a non-negative integer.\n    - A negative `precision` raises `ValueError`, and the message names the parameter (it contains the word \"precision\").\n    - A `bool` precision (`True` or `False`) raises `TypeError`.\n    - A non-int precision such as `1.0` or `\"1\"` raises `TypeError`.\n    - `precision=0` is valid.\n16. Precision is validated before the value is examined, so an invalid precision raises even when `value` is `None`, a non-numeric string, NaN or infinity.\n17. `humanize.percentage` is importable from the top-level package. `\"percentage\"` is listed in `humanize.__all__` in alphabetical position, after `\"ordinal\"` and before `\"precisedelta\"`.\n18. The function has a Google-style docstring (summary, doctest-style Examples, Args, Returns) in the same style as `clamp`. Its doctest examples pass when the project's doctests are run.\n19. Existing behaviour is unchanged. `clamp` and every other function behave as before, and `percentage` does not alter `clamp`'s handling of exact zero.\n\n## Public interface\n- **Name:** `percentage`\n- **Defined in:** `src/humanize/number.py`, module `humanize.number`.\n- **Exported as:** `humanize.percentage`, imported in `src/humanize/__init__.py` and added to `__all__`.\n- **Signature:** `percentage(value: NumberOrString | None, precision: int = 1, floor_token: str = \"<\") -> str | None`\n  - `value`: a ratio as an int, float, numeric string or `None`. 1.0 means 100%.\n  - `precision`: the number of decimal places in the percentage. It must be an int of at least 0 and must not be a `bool`.\n  - `floor_token`: the prefix used for a non-zero value too small to show at the chosen precision. The default is `\"<\"`. It is used for both signs when the caller supplies it.\n- **Returns:** a string such as `'25.6%'`, `None` when `value` is `None`, or the original string when it cannot be converted to a number.\n- **Raises:** `ValueError` for a negative `precision`. `TypeError` for a `bool` or non-int `precision`.\n\n## Examples\n```pycon\n>>> import humanize\n>>> humanize.percentage(0.256)\n'25.6%'\n>>> humanize.percentage(0.25)\n'25.0%'\n>>> humanize.percentage(0.5, precision=0)\n'50%'\n>>> humanize.percentage(0.12345, precision=2)\n'12.35%'\n>>> humanize.percentage(1.5)\n'150.0%'\n>>> humanize.percentage(0)\n'0.0%'\n>>> humanize.percentage(0.001, precision=0)\n'<1%'\n>>> humanize.percentage(0.0004)\n'<0.1%'\n>>> humanize.percentage(0.006, precision=0)\n'1%'\n>>> humanize.percentage(-0.001, precision=0)\n'>-1%'\n>>> humanize.percentage(-0.256)\n'-25.6%'\n>>> humanize.percentage(0.001, precision=0, floor_token=\"under \")\n'under 1%'\n>>> humanize.percentage(\"0.256\")\n'25.6%'\n>>> humanize.percentage(\"abc\")\n'abc'\n>>> humanize.percentage(None) is None\nTrue\n>>> humanize.percentage(float(\"nan\"))\n'NaN'\n>>> humanize.percentage(float(\"inf\"))\n'+Inf'\n>>> humanize.percentage(0.5, precision=-1)\nTraceback (most recent call last):\n    ...\nValueError: precision must be a non-negative integer\n```\n\nWith a locale whose decimal separator is `,` activated through `humanize.i18n`:\n```pycon\n>>> humanize.percentage(0.256)\n'25,6%'\n```\n\n## Out of scope\n- Thousands grouping or a configurable separator beyond the active locale's decimal separator.\n- A ceiling such as \">99.9%\" for values close to 100%, or any clamping of values above 100%.\n- Significant-figure or scientific notation, and a percent-point or basis-point mode.\n- A configurable ceiling token, or a floor token that differs by sign.\n- Changes to `clamp`, `intword`, `intcomma` or any other existing function.\n- Translation catalogs for new strings. The function adds no translatable text, and `floor_token` is passed through untranslated.\n- Locale-specific percent-sign placement or spacing, such as \"25 %\" in some locales.\n\n    Do exactly this:\n    1. Implement the feature in src/humanize/ only (export new public names from the package's __init__.py if\n       the document says `humanize.<name>`). Keep every existing behaviour and public signature working.\n    2. Write the feature tests in ONE new file: tests/test_feature_percentage_formatter.py. Use pytest.\n       - One or more tests per acceptance criterion, named after it; assert exact outputs/values/exit codes.\n       - Test only behaviour the document states. No network, no sleeps, no OS-specific paths.\n       - Every test must FAIL on the code as it was before your change (no tautologies, no tests that\n         only check that something exists while passing today).\n       - Do not edit any existing test file. \n    3. Run the whole suite and fix everything until it is green:  PYTHONPATH=src \"C:/Users/PushKar/Desktop/forgeline-click/work/venv-humanize/Scripts/python.exe\" -m pytest -p no:cacheprovider -q\n    4. Reply with a short summary: files changed, tests written (count), suite result.",
+  "duration_api_ms": 48078,
+  "stop_reason": "end_turn",
+  "session_id": "2d34fa89-baa7-4461-a7de-85fe51be82be",
+  "total_cost_usd": 0.2217061,
+  "usage": {
+    "input_tokens": 16,
+    "cache_creation_input_tokens": 26331,
+    "cache_read_input_tokens": 400601,
+    "output_tokens": 7629,
+    "output_tokens_details": {
+      "thinking_tokens": 1245
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 26331,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 653,
+        "cache_read_input_tokens": 58623,
+        "cache_creation_input_tokens": 812,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 812
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 16,
+      "outputTokens": 7629,
+      "cacheReadInputTokens": 400601,
+      "cacheCreationInputTokens": 26331,
+      "webSearchRequests": 0,
+      "costUSD": 0.2217061,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 1245,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 26331,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 16,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "`humanize.percentage` is in, and the full suite passes: 800 passed, 146 skipped. The 146 skips are in the existing tests.\n\n**Files changed**\n- `src/humanize/number.py`: added `percentage()`.\n- `src/humanize/__init__.py`: imported it and put `\"percentage\"` in `__all__` between `\"ordinal\"` and `\"precisedelta\"`.\n- `tests/test_feature_percentage_formatter.py`: new file.\n\n**Tests:** 38 test cases (19 test functions, several parametrized), grouped by acceptance criterion. I didn't run them against the old code, but none can pass without `humanize.percentage`.\n\n**Items for you**\n- **Criterion 5 conflict:** the criterion says `percentage(0.00001, precision=3)` returns `'<0.001%'`. By the stated rule it should be `'0.001%'`. 0.00001 is 0.001 percent, which is not below half a step (0.0005). Flooring it would also conflict with criterion 6's `percentage(0.006, precision=0)` returning `'1%'`. I followed the rule. My test uses `0.000004` at precision 3 instead. If you want that example to hold, the rule needs changing.\n- **Locale test:** the compiled translation files aren't built in this checkout, so `activate(\"de_DE\")` raises `FileNotFoundError`. The criterion 14 test patches `humanize.number.decimal_separator` to return `\",\"` instead.\n- **`_version.py`:** the package wouldn't import without `src/humanize/_version.py`, which is normally generated. I created it by hand with version 4.17.0. It is gitignored, so it isn't part of the change.\n- **Rounding:** the function uses `Decimal(repr(value)) * 100` with half-up rounding instead of float formatting. Float formatting would give `'1234%'` for `percentage(12.345, precision=0)`, but criterion 4 wants `'1235%'`.",
+  "ttft_ms": 2594,
+  "type": "result",
+  "duration_ms": 67987,
+  "uuid": "adf810a5-54a8-47df-afec-81354fe37b9f",
+  "ttft_stream_ms": 1624,
+  "time_to_request_ms": 204,
+  "time_to_request_phases_ms": {
+    "other": 5,
+    "system_prompt": 70,
+    "resume_other": 0,
+    "process_user_input": 3,
+    "input_attachments": 13,
+    "input_hooks": 2,
+    "conversation_append": 0,
+    "tool_pool_refresh": 3,
+    "init_message": 12,
+    "init_frame_send": 4,
+    "engine_pickup": 0,
+    "loop_entry": 5,
+    "message_prep": 2,
+    "model_config_wait": 0,
+    "autocompact": 3,
+    "request_announcements": 5,
+    "query_setup": 0,
+    "model_gates": 55,
+    "tool_schema_build": 11,
+    "message_normalization": 2,
+    "client_creation": 2,
+    "request_build": 7
+  },
+  "turn_start_resume_kind": "none",
+  "process_turn_index": 0,
+  "time_to_request_loop_lag_ms": 29,
+  "time_to_request_cpu_ms": 219,
+  "time_to_request_major_faults": 12577,
+  "input_attachments_detail": {
+    "slowest_producer": "skill_listing",
+    "slowest_producer_ms": 9,
+    "cpu_ms": 31,
+    "major_faults": 1090,
+    "setup_ms": 0,
+    "prompt_producers_ms": 0,
+    "ambient_start_ms": 2,
+    "ambient_wait_ms": 9,
+    "render_ms": 1,
+    "producers": 42,
+    "token_counts": 0
+  },
+  "tool_schema_build_detail": {
+    "betas_ms": 0,
+    "waits_ms": 3,
+    "placement_ms": 1,
+    "render_ms": 7,
+    "after_ms": 0,
+    "other_ms": 0,
+    "tools": 13,
+    "new_schemas": 13
+  },
+  "message_normalization_detail": {
+    "before_ms": 0,
+    "normalize_ms": 2,
+    "images_ms": 0,
+    "post_process_ms": 0,
+    "after_ms": 0,
+    "other_ms": 0,
+    "messages": 11,
+    "wire_messages": 2
+  },
+  "request_build_detail": {
+    "records_ms": 0,
+    "system_ms": 1,
+    "headers_ms": 1,
+    "cache_break_record_ms": 1,
+    "plans_ms": 1,
+    "retry_setup_ms": 0,
+    "sent_build_ms": 2,
+    "record_attempt_ms": 0,
+    "other_ms": 1,
+    "sent_build_safety_context_ms": 0,
+    "sent_build_cache_breakpoints_ms": 0,
+    "sent_build_surrogate_scan_ms": 1
+  },
+  "first_content_frame_ms": 1624,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2026-12-29T23:12:45.354Z",
+  "_agent": "developer",
+  "_model": "sonnet",
+  "_seconds": 69
+}

@@ -32,3 +32,8 @@ out/runs/*/repo/
 out/docker-context/
 out/harbor/**/agent/
 demo-out/
+out/*/runs/*/repo/
+out/*/docker-context/
+out/*/harbor/**/agent/
+video/
+out/verify-jobs/
