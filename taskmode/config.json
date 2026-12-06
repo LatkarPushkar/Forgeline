@@ -1,0 +1,31 @@
+{
+  "repo": "../output/pulse",
+  "ref": "cb886da",
+  "repoName": "pulse",
+  "repoDescription": "Pulse - a team quick-poll web app (Next.js App Router, TypeScript, PostgreSQL/Drizzle, argon2id session auth, RBAC, Unleash feature flag), generated end to end by the Software Factory.",
+  "tasksDir": "tasks",
+  "validationRuns": 3,
+  "srcPrefixes": [
+    "src/"
+  ],
+  "testPrefixes": [
+    "tests/"
+  ],
+  "solverExclude": [
+    ".factory",
+    ".jira",
+    "coverage",
+    "tests/e2e",
+    ".tf-worktrees",
+    ".git"
+  ],
+  "models": {
+    "generator": "sonnet",
+    "solvers": [
+      "haiku",
+      "sonnet"
+    ]
+  },
+  "featureTargets": [],
+  "_comment": "Point repo/ref at any project under output/ (factory-built or adopted with brownfield/adopt.mjs). featureTargets: unbuilt features to turn into new-feature tasks - see taskmode/README.md. The Hack2Skill run used Pulse with csv-export, results-visibility and anon-suppression."
+}

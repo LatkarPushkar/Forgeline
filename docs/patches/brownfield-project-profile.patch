@@ -1,0 +1,38 @@
+diff --git a/.claude/skills/factory/SKILL.md b/.claude/skills/factory/SKILL.md
+index 4f2faf6..16c0e55 100644
+--- a/.claude/skills/factory/SKILL.md
++++ b/.claude/skills/factory/SKILL.md
+@@ -24,7 +24,7 @@ Transform any plain-English idea into a fully structured, working project using
+ 
+ Greenfield runs produce the requirements, tech direction and spec themselves. A codebase the factory did not build has none of that, so brownfield mode **reconstructs it from the code first**; after that, the project is an ordinary factory project and every later phase (change requests, the Human Review gate, waves, reviews, promotion, retrospectives, task mode) works unchanged. Run the normal pre-flights first.
+ 
+-**B1+B2 in one command (preferred).** After confirming the slug, run `node brownfield/adopt.mjs <path-or-git-url> <slug>`: it performs B1 and B2 exactly as described below (import a copy, rename the origin to `upstream`, run the `codebase-analyst`, split its document into the `.factory/` files, restore any changed lockfile, write `state.json` with `phase_completed: "analyzed"`). Read its output and the files, push the `agent_run` telemetry from `state.json.analyst`, then go to B3. Do B1/B2 by hand only if the script is unavailable.
++**B1+B2 in one command (preferred).** After confirming the slug, run `node brownfield/adopt.mjs <path-or-git-url> <slug>`: it performs B1 and B2 exactly as described below (import a copy, rename the origin to `upstream`, run the `codebase-analyst`, split its document into the `.factory/` files, save the analyst's **project profile** as `.factory/project.json` - language, source and test folders, test runner, coverage tool, deployability; every later step reads it, so nothing assumes a language - restore any changed lockfile, write `state.json` with `phase_completed: "analyzed"`). Show the profile at Checkpoint B so the human can correct it. Read its output and the files, push the `agent_run` telemetry from `state.json.analyst`, then go to B3. Do B1/B2 by hand only if the script is unavailable.
+ 
+ **B1 — Import (never touch the origin).**
+ - Derive the slug from the repo name; confirm it with the user (it becomes the shared key everywhere, as in Workspace Provisioning).
+diff --git a/.claude/agents/codebase-analyst.md b/.claude/agents/codebase-analyst.md
+index 0862d45..9b42102 100644
+--- a/.claude/agents/codebase-analyst.md
++++ b/.claude/agents/codebase-analyst.md
+@@ -97,7 +97,19 @@ Include a ```mermaid flowchart of the architecture and a ```mermaid erDiagram of
+ Pre-existing failures (exact ids) and flaky tests.
+ Then a fenced ```json block:
+ {"runner": "...", "command": "...", "total": 0, "passed": 0, "failed": 0, "skipped": 0,
+- "failing": ["..."], "flaky": ["..."], "coverage": null, "lockfileChanged": false}
++ "failing": ["..."], "flaky": ["..."], "coverage": null, "lockfileChanged": false,
++ "profile": {
++   "language": "typescript|javascript|python|go|java|...",
++   "srcDirs": ["src/"], "testDirs": ["tests/"],
++   "testFilePattern": "<regex matching test file paths>",
++   "sourceExtensions": [".ts"],
++   "test": {"runner": "vitest|jest|pytest|unittest|go|junit", "command": "<only for junit: a command that writes JUnit XML>", "reportPath": "<only for junit>"},
++   "coverage": {"tool": "vitest|jest|pytest-cov|go|none"},
++   "install": "<dependency install command>",
++   "deployable": true,
++   "healthPath": "/health"
++ }}
++The `profile` is how every later factory step (task generation, the integration gate, QA) runs this project: be exact. `runner` must be one of the listed values; use `junit` with a `command` for anything else. `deployable` is false for a library or CLI with no server.
+ 
+ ## 6. Risks and Tech Debt
+ | Risk | Evidence | Severity |

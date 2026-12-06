@@ -1,0 +1,13 @@
+diff --git a/.claude/skills/factory/SKILL.md b/.claude/skills/factory/SKILL.md
+index f1d4fcd..f5ee0f2 100644
+--- a/.claude/skills/factory/SKILL.md
++++ b/.claude/skills/factory/SKILL.md
+@@ -164,7 +164,7 @@ Code review, QA verification, and PM UAT review were never sprint-bound — they
+ This factory syncs work to Jira. Before doing anything, verify the connection:
+ 
+ 1. Run: `powershell -ExecutionPolicy Bypass -File .claude/jira/jira.ps1 test`
+-2. If it prints `OK — authenticated as ...`, Jira is ready. Note the project key it reports. Then make sure the SITE-LEVEL factory workflow exists (one-time per Jira site, idempotent — creates the 9 global statuses, the saved **"Software Factory Workflow"**, and its scheme; every factory project shares this ONE workflow):
++2. If it prints `OK — authenticated as ...`, Jira is ready. Note the project key it reports. Then make sure the SITE-LEVEL factory workflow exists (one-time per Jira site, idempotent — creates the 10 global statuses, the saved **"Software Factory Workflow"**, and its scheme; every factory project shares this ONE workflow):
+    ```
+    powershell -File .claude/jira/jira.ps1 ensure-workflow
+    ```

@@ -1,0 +1,25 @@
+# Generated projects are their own repos - never part of the factory repo
+output/
+
+# Audit log (contains full tool inputs from runs)
+factory-audit.log
+
+# Credentials - also ignored by per-directory .gitignore files (belt and braces).
+# Wide pattern on purpose: a stray "config.local" (no extension) once held real tokens.
+**/config.local*
+!**/config.local.ps1.example
+
+# Machine-local Claude Code settings (personal permission grants)
+**/settings.local.json
+
+# Node installs (e.g. .claude/mermaid mermaid-cli) - reproducible via package.json
+node_modules/
+
+# Office lock files (created while a document is open)
+~$*
+
+# Task Mode scratch: generated bundles and run logs (per project, not part of the factory)
+taskmode/.runs/
+taskmode/tasks/
+taskmode/candidates.json
+evidence/

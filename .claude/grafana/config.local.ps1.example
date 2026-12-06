@@ -1,0 +1,39 @@
+# Factory Grafana Cloud credentials.
+# Copy this file to config.local.ps1 and fill in your values.
+# config.local.ps1 is gitignored - it is never committed.
+# Where to find each value: see .claude/grafana/README.md (step-by-step).
+
+# Your Grafana Cloud stack URL (Grafana Cloud portal -> your stack -> Launch)
+$env:GRAFANA_URL        = "https://yourstack.grafana.net"
+
+# A service account token created INSIDE Grafana (Administration ->
+# Users and access -> Service accounts -> Add token). Role: Editor.
+$env:GRAFANA_TOKEN      = "glsa_..."
+
+# Loki (logs) push endpoint - Grafana Cloud portal -> your stack ->
+# Loki 'Details' page. Host only, no path.
+$env:GRAFANA_LOKI_URL   = "https://logs-prod-0xx.grafana.net"
+
+# The numeric 'User' shown on that same Loki Details page.
+$env:GRAFANA_LOKI_USER  = "123456"
+
+# A Grafana Cloud Access Policy token with the logs:write scope
+# (portal -> Security -> Access Policies -> Create access policy -> add token).
+$env:GRAFANA_LOKI_TOKEN = "glc_..."
+
+# ---- OPTIONAL: metrics shipping from deployed apps (CI/CD stage) ----
+# Without these, minikube deploys still work - only metric shipping to
+# Grafana Cloud is skipped. Same names generated projects use in their
+# monitoring/.env.example, so one set of values serves both.
+
+# Prometheus remote_write endpoint - portal -> your stack -> Prometheus
+# 'Details' page (full URL including /api/prom/push).
+#$env:GRAFANA_PROM_URL   = "https://prometheus-prod-0xx.grafana.net/api/prom/push"
+
+# The numeric 'Username / Instance ID' on that same Prometheus Details page.
+#$env:GRAFANA_PROM_USER  = "1234567"
+
+# An Access Policy token with the metrics:write scope (portal ->
+# Security -> Access Policies - can be the same policy as Loki's if you
+# add the scope, or a new one).
+#$env:GRAFANA_PUSH_TOKEN = "glc_..."

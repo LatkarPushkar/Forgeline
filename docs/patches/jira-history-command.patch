@@ -1,0 +1,57 @@
+diff --git a/.claude/jira/jira.ps1 b/.claude/jira/jira.ps1
+--- a/.claude/jira/jira.ps1
++++ b/.claude/jira/jira.ps1
+@@ -29,6 +29,9 @@
+ #   transition   <issueKey> <statusName>   Move an issue to a workflow status
+ #   transitions  <issueKey>                List the moves Jira allows from the issue's current
+ #                                          status: "<id>|<transition name>|<target status>" (read-only)
++#   history      <issueKey>                An issue's status changes and comments, oldest first:
++#                                          "STATUS|<time>|<from>|<to>" and "COMMENT|<time>|<text>"
++#                                          (read-only; docs/decisions/0007-review-and-rework-visibility.md)
+ #   comment      <issueKey> <text>         Add a comment to an issue
+ #   link-refs    <keys|jql> "Label=url"..  Write/refresh the "Reference Links" block
+ #                                          on issue descriptions (Jira = the nav hub)
+@@ -823,6 +826,43 @@ switch ($Command.ToLower()) {
+         foreach ($t in $tr.transitions) { Write-Host ("{0}|{1}|{2}" -f $t.id, $t.name, $t.to.name) }
+     }
+ 
++    "history" {
++        # history <issueKey> -> the issue's status changes and its comments, oldest first, one line
++        # each: "STATUS|<time>|<from>|<to>" and "COMMENT|<time>|<text on one line>". Read-only. Lets
++        # the Factory Console show rework that sat in Return to Development for only seconds (the
++        # coordinator picks it up at once), with the rejecting agent's reason from its comment.
++        $issueKey = $Args[0]
++        if (-not $issueKey) { Write-Error "Usage: history <issueKey>"; exit 1 }
++        $rows = New-Object System.Collections.ArrayList
++        $startAt = 0
++        for ($page = 0; $page -lt 50; $page++) {
++            $cl = Invoke-Jira -Method GET -Path "/rest/api/3/issue/$issueKey/changelog?startAt=$startAt&maxResults=100"
++            foreach ($v in @($cl.values)) {
++                foreach ($it in @($v.items)) {
++                    if ($it.field -eq "status") { [void]$rows.Add([pscustomobject]@{ at = [string]$v.created; line = ("STATUS|{0}|{1}|{2}" -f $v.created, $it.fromString, $it.toString) }) }
++                }
++            }
++            $startAt += @($cl.values).Count
++            if ($cl.isLast -or @($cl.values).Count -eq 0) { break }
++        }
++        $startAt = 0
++        for ($page = 0; $page -lt 50; $page++) {
++            $cm = Invoke-Jira -Method GET -Path "/rest/api/3/issue/$issueKey/comment?startAt=$startAt&maxResults=100&orderBy=created"
++            foreach ($c in @($cm.comments)) {
++                $text = ((Get-AdfText $c.body) -replace '[\r\n|]+', ' ').Trim()
++                if ($text.Length -gt 500) { $text = $text.Substring(0, 500) }
++                [void]$rows.Add([pscustomobject]@{ at = [string]$c.created; line = ("COMMENT|{0}|{1}" -f $c.created, $text) })
++            }
++            $startAt += @($cm.comments).Count
++            if ($startAt -ge [int]$cm.total -or @($cm.comments).Count -eq 0) { break }
++        }
++        # A status change and the attribution comment made with it share a timestamp to the second;
++        # keep the change first. Jira's timestamps sort correctly as text (same zone, fixed width).
++        foreach ($r in ($rows | Sort-Object @{ Expression = { $_.at } }, @{ Expression = { if ($_.line.StartsWith("STATUS")) { 0 } else { 1 } } })) {
++            Write-Host $r.line
++        }
++    }
++
+     "comment" {
+         $text = $Args[1]
+         if ($AgentName) { $text = "[factory agent: $AgentName] $text" }

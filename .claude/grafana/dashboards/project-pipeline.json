@@ -1,0 +1,629 @@
+{
+  "id": null,
+  "uid": "factory-pipe-__PROJECT__",
+  "title": "Pipeline - __PROJECT__",
+  "tags": ["factory", "__PROJECT__"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 0,
+  "refresh": "1m",
+  "time": { "from": "now-7d", "to": "now" },
+  "annotations": {
+    "list": [
+      {
+        "name": "Factory annotations",
+        "datasource": { "type": "grafana", "uid": "-- Grafana --" },
+        "enable": true,
+        "iconColor": "purple",
+        "type": "tags",
+        "tags": ["factory", "__PROJECT__"]
+      }
+    ]
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "slice",
+        "label": "Drill down: slice / feature",
+        "type": "query",
+        "datasource": { "type": "loki", "uid": "grafanacloud-logs" },
+        "query": { "label": "slice", "stream": "{job=\"factory\", project=\"__PROJECT__\", event=\"agent_run\"}", "type": 1 },
+        "refresh": 2,
+        "includeAll": true,
+        "allValue": ".*",
+        "multi": true,
+        "current": { "text": "All", "value": "$__all" }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Runs completed (time range)",
+      "gridPos": { "h": 6, "w": 6, "x": 0, "y": 0 },
+      "datasource": { "type": "loki", "uid": "grafanacloud-logs" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(count_over_time({job=\"factory\", project=\"__PROJECT__\", event=\"run_complete\"} [$__range]))",
+          "queryType": "instant"
+        }
+      ],
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "value" },
+      "fieldConfig": { "defaults": { "color": { "mode": "fixed", "fixedColor": "green" }, "noValue": "0" }, "overrides": [] }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Fix attempts (time range)",
+      "gridPos": { "h": 6, "w": 6, "x": 6, "y": 0 },
+      "datasource": { "type": "loki", "uid": "grafanacloud-logs" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(count_over_time({job=\"factory\", project=\"__PROJECT__\", event=\"fix_attempt\"} [$__range]))",
+          "queryType": "instant"
+        }
+      ],
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "value" },
+      "fieldConfig": { "defaults": { "color": { "mode": "fixed", "fixedColor": "orange" }, "noValue": "0" }, "overrides": [] }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Security scans FAILED (time range)",
+      "gridPos": { "h": 6, "w": 6, "x": 12, "y": 0 },
+      "datasource": { "type": "loki", "uid": "grafanacloud-logs" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(count_over_time({job=\"factory\", project=\"__PROJECT__\", event=\"security_scan\"} |= \"verdict=FAIL\" [$__range]))",
+          "queryType": "instant"
+        }
+      ],
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "value" },
+      "fieldConfig": { "defaults": { "color": { "mode": "fixed", "fixedColor": "red" }, "noValue": "0" }, "overrides": [] }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Deploys (time range)",
+      "gridPos": { "h": 6, "w": 6, "x": 18, "y": 0 },
+      "datasource": { "type": "loki", "uid": "grafanacloud-logs" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(count_over_time({job=\"factory\", project=\"__PROJECT__\", event=\"deployed\"} [$__range]))",
+          "queryType": "instant"
+        }
+      ],
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "value" },
+      "fieldConfig": { "defaults": { "color": { "mode": "fixed", "fixedColor": "blue" }, "noValue": "0" }, "overrides": [] }
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Events by type",
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 6 },
+      "datasource": { "type": "loki", "uid": "grafanacloud-logs" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (event) (count_over_time({job=\"factory\", project=\"__PROJECT__\"} [$__auto]))",
+          "queryType": "range",
+          "legendFormat": "{{event}}"
+        }
+      ],
+      "fieldConfig": { "defaults": { "custom": { "drawStyle": "bars", "fillOpacity": 60, "stacking": { "mode": "normal" } } }, "overrides": [] },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" } }
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Wave activity (dispatch, gate, deploy, slices done)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 14 },
+      "datasource": { "type": "loki", "uid": "grafanacloud-logs" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (event) (count_over_time({job=\"factory\", project=\"__PROJECT__\", event=~\"wave_start|wave_gate|wave_deployed|slice_done\"} [$__auto]))",
+          "queryType": "range",
+          "legendFormat": "{{event}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": { "custom": { "drawStyle": "bars", "fillOpacity": 70, "stacking": { "mode": "normal" } } },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "slice_done" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "green" } }] }
+        ]
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" } }
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Deployments & promotions",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 14 },
+      "datasource": { "type": "loki", "uid": "grafanacloud-logs" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (event) (count_over_time({job=\"factory\", project=\"__PROJECT__\", event=~\"deploy_start|deployed|deploy_failed|promoted\"} [$__auto]))",
+          "queryType": "range",
+          "legendFormat": "{{event}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": { "custom": { "drawStyle": "bars", "fillOpacity": 70, "stacking": { "mode": "normal" } } },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "deployed" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "green" } }] },
+          { "matcher": { "id": "byName", "options": "promoted" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "blue" } }] },
+          { "matcher": { "id": "byName", "options": "deploy_failed" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "red" } }] },
+          { "matcher": { "id": "byName", "options": "deploy_start" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "text" } }] }
+        ]
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" } }
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Test suite results over time",
+      "gridPos": { "h": 6, "w": 12, "x": 0, "y": 22 },
+      "datasource": { "type": "loki", "uid": "grafanacloud-logs" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(last_over_time({job=\"factory\", project=\"__PROJECT__\", event=\"tests\"} | logfmt | unwrap passed [$__auto]))",
+          "queryType": "range",
+          "legendFormat": "passed"
+        },
+        {
+          "refId": "B",
+          "expr": "sum(last_over_time({job=\"factory\", project=\"__PROJECT__\", event=\"tests\"} | logfmt | unwrap failed [$__auto]))",
+          "queryType": "range",
+          "legendFormat": "failed"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": { "custom": { "drawStyle": "line", "lineWidth": 2, "showPoints": "always", "pointSize": 7, "spanNulls": true } },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "passed" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "green" } }] },
+          { "matcher": { "id": "byName", "options": "failed" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "red" } }] }
+        ]
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" } }
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Gate verdicts (review + UAT)",
+      "gridPos": { "h": 6, "w": 6, "x": 12, "y": 22 },
+      "datasource": { "type": "loki", "uid": "grafanacloud-logs" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (verdict) (count_over_time({job=\"factory\", project=\"__PROJECT__\", event=~\"review|uat\"} | logfmt [$__auto]))",
+          "queryType": "range",
+          "legendFormat": "{{verdict}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": { "custom": { "drawStyle": "bars", "fillOpacity": 70, "stacking": { "mode": "normal" } } },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "approved" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "green" } }] },
+          { "matcher": { "id": "byName", "options": "changes_requested" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "orange" } }] },
+          { "matcher": { "id": "byName", "options": "rejected" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "red" } }] }
+        ]
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" } }
+    },
+    {
+      "id": 10,
+      "type": "bargauge",
+      "title": "Slices done by wave",
+      "gridPos": { "h": 6, "w": 6, "x": 18, "y": 22 },
+      "datasource": { "type": "loki", "uid": "grafanacloud-logs" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (wave) (count_over_time({job=\"factory\", project=\"__PROJECT__\", event=\"slice_done\"} | logfmt [$__range]))",
+          "queryType": "instant",
+          "legendFormat": "wave {{wave}}"
+        }
+      ],
+      "options": { "displayMode": "gradient", "orientation": "horizontal", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "fieldConfig": { "defaults": { "color": { "mode": "continuous-blues" }, "noValue": "0" }, "overrides": [] }
+    },
+    {
+      "id": 11,
+      "type": "gauge",
+      "title": "Lighthouse - Performance",
+      "gridPos": { "h": 5, "w": 6, "x": 0, "y": 28 },
+      "datasource": { "type": "loki", "uid": "grafanacloud-logs" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(last_over_time({job=\"factory\", project=\"__PROJECT__\", event=\"lighthouse\"} | logfmt | unwrap perf [$__range]))",
+          "queryType": "instant"
+        }
+      ],
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0, "max": 100, "noValue": "no audit",
+          "thresholds": { "mode": "absolute", "steps": [ { "color": "red", "value": null }, { "color": "green", "value": 50 } ] }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 12,
+      "type": "gauge",
+      "title": "Lighthouse - Accessibility",
+      "gridPos": { "h": 5, "w": 6, "x": 6, "y": 28 },
+      "datasource": { "type": "loki", "uid": "grafanacloud-logs" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(last_over_time({job=\"factory\", project=\"__PROJECT__\", event=\"lighthouse\"} | logfmt | unwrap a11y [$__range]))",
+          "queryType": "instant"
+        }
+      ],
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0, "max": 100, "noValue": "no audit",
+          "thresholds": { "mode": "absolute", "steps": [ { "color": "red", "value": null }, { "color": "green", "value": 90 } ] }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 13,
+      "type": "gauge",
+      "title": "Lighthouse - SEO",
+      "gridPos": { "h": 5, "w": 6, "x": 12, "y": 28 },
+      "datasource": { "type": "loki", "uid": "grafanacloud-logs" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(last_over_time({job=\"factory\", project=\"__PROJECT__\", event=\"lighthouse\"} | logfmt | unwrap seo [$__range]))",
+          "queryType": "instant"
+        }
+      ],
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0, "max": 100, "noValue": "no audit",
+          "thresholds": { "mode": "absolute", "steps": [ { "color": "red", "value": null }, { "color": "green", "value": 90 } ] }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 14,
+      "type": "gauge",
+      "title": "Lighthouse - Best practices",
+      "gridPos": { "h": 5, "w": 6, "x": 18, "y": 28 },
+      "datasource": { "type": "loki", "uid": "grafanacloud-logs" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(last_over_time({job=\"factory\", project=\"__PROJECT__\", event=\"lighthouse\"} | logfmt | unwrap bp [$__range]))",
+          "queryType": "instant"
+        }
+      ],
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0, "max": 100, "noValue": "no audit",
+          "thresholds": { "mode": "absolute", "steps": [ { "color": "red", "value": null }, { "color": "green", "value": 80 } ] }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 15,
+      "type": "stat",
+      "title": "Feature flags (live)",
+      "gridPos": { "h": 6, "w": 4, "x": 0, "y": 33 },
+      "datasource": { "type": "prometheus", "uid": "grafanacloud-prom" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "count(unleash_flag_enabled{flag=~\"__PROJECT__\\\\..*\"})",
+          "instant": true
+        }
+      ],
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "value" },
+      "fieldConfig": { "defaults": { "color": { "mode": "fixed", "fixedColor": "purple" }, "noValue": "none" }, "overrides": [] }
+    },
+    {
+      "id": 16,
+      "type": "stat",
+      "title": "Flags ON (live)",
+      "gridPos": { "h": 6, "w": 4, "x": 4, "y": 33 },
+      "datasource": { "type": "prometheus", "uid": "grafanacloud-prom" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(unleash_flag_enabled{flag=~\"__PROJECT__\\\\..*\"})",
+          "instant": true
+        }
+      ],
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "value" },
+      "fieldConfig": { "defaults": { "color": { "mode": "fixed", "fixedColor": "green" }, "noValue": "0" }, "overrides": [] }
+    },
+    {
+      "id": 17,
+      "type": "stat",
+      "title": "Flags OFF (live)",
+      "gridPos": { "h": 6, "w": 4, "x": 8, "y": 33 },
+      "datasource": { "type": "prometheus", "uid": "grafanacloud-prom" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "count(unleash_flag_enabled{flag=~\"__PROJECT__\\\\..*\"} == 0)",
+          "instant": true
+        }
+      ],
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "value" },
+      "fieldConfig": { "defaults": { "color": { "mode": "fixed", "fixedColor": "orange" }, "noValue": "0" }, "overrides": [] }
+    },
+    {
+      "id": 18,
+      "type": "state-timeline",
+      "title": "Live flag states (development) - on/off over time",
+      "gridPos": { "h": 6, "w": 12, "x": 12, "y": 33 },
+      "datasource": { "type": "prometheus", "uid": "grafanacloud-prom" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "unleash_flag_enabled{flag=~\"__PROJECT__\\\\..*\"}",
+          "legendFormat": "{{flag}}"
+        }
+      ],
+      "options": { "showValue": "never", "legend": { "displayMode": "list", "placement": "bottom" } },
+      "fieldConfig": {
+        "defaults": {
+          "custom": { "fillOpacity": 70, "lineWidth": 0 },
+          "mappings": [
+            { "type": "value", "options": { "0": { "text": "OFF", "color": "red" }, "1": { "text": "ON", "color": "green" } } }
+          ],
+          "max": 1,
+          "min": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 19,
+      "type": "timeseries",
+      "title": "Flag rollout % (development, from pipeline snapshots)",
+      "gridPos": { "h": 6, "w": 24, "x": 0, "y": 39 },
+      "datasource": { "type": "loki", "uid": "grafanacloud-logs" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "avg by (flag) (last_over_time({job=\"factory\", project=\"__PROJECT__\", event=\"flag_state\"} | logfmt | env=\"development\" | unwrap rollout [$__auto]))",
+          "queryType": "range",
+          "legendFormat": "{{flag}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent", "min": 0, "max": 100,
+          "custom": { "drawStyle": "line", "lineWidth": 2, "showPoints": "always", "pointSize": 7, "spanNulls": true }
+        },
+        "overrides": []
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" } }
+    },
+    {
+      "id": 20,
+      "type": "stat",
+      "title": "Agent tokens (time range)",
+      "gridPos": { "h": 6, "w": 6, "x": 0, "y": 45 },
+      "datasource": { "type": "loki", "uid": "grafanacloud-logs" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(sum_over_time({job=\"factory\", project=\"__PROJECT__\", event=\"agent_run\"} | logfmt | unwrap tokens [$__range]))",
+          "queryType": "instant"
+        }
+      ],
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "value" },
+      "fieldConfig": { "defaults": { "color": { "mode": "fixed", "fixedColor": "yellow" }, "noValue": "0", "unit": "short" }, "overrides": [] }
+    },
+    {
+      "id": 21,
+      "type": "stat",
+      "title": "Agent runs (time range)",
+      "gridPos": { "h": 6, "w": 6, "x": 6, "y": 45 },
+      "datasource": { "type": "loki", "uid": "grafanacloud-logs" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(count_over_time({job=\"factory\", project=\"__PROJECT__\", event=\"agent_run\"} [$__range]))",
+          "queryType": "instant"
+        }
+      ],
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "value" },
+      "fieldConfig": { "defaults": { "color": { "mode": "fixed", "fixedColor": "blue" }, "noValue": "0" }, "overrides": [] }
+    },
+    {
+      "id": 22,
+      "type": "piechart",
+      "title": "Token share by model",
+      "gridPos": { "h": 6, "w": 12, "x": 12, "y": 45 },
+      "datasource": { "type": "loki", "uid": "grafanacloud-logs" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (model) (sum_over_time({job=\"factory\", project=\"__PROJECT__\", event=\"agent_run\"} | logfmt | unwrap tokens [$__range]))",
+          "queryType": "instant",
+          "legendFormat": "{{model}}"
+        }
+      ],
+      "options": {
+        "pieType": "donut",
+        "reduceOptions": { "calcs": ["lastNotNull"] },
+        "legend": { "displayMode": "table", "placement": "right", "values": ["value", "percent"] }
+      },
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] }
+    },
+    {
+      "id": 23,
+      "type": "bargauge",
+      "title": "Tokens by agent (time range)",
+      "gridPos": { "h": 7, "w": 12, "x": 0, "y": 51 },
+      "datasource": { "type": "loki", "uid": "grafanacloud-logs" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (agent) (sum_over_time({job=\"factory\", project=\"__PROJECT__\", event=\"agent_run\"} | logfmt | unwrap tokens [$__range]))",
+          "queryType": "instant",
+          "legendFormat": "{{agent}}"
+        }
+      ],
+      "options": { "displayMode": "gradient", "orientation": "horizontal", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "fieldConfig": { "defaults": { "color": { "mode": "continuous-YlOrRd" }, "unit": "short" }, "overrides": [] }
+    },
+    {
+      "id": 31,
+      "type": "bargauge",
+      "title": "Actual tokens by epic / feature (drill: $slice)",
+      "gridPos": { "h": 7, "w": 24, "x": 0, "y": 82 },
+      "datasource": { "type": "loki", "uid": "grafanacloud-logs" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (epic) (sum_over_time({job=\"factory\", project=\"__PROJECT__\", event=\"agent_run\", epic=~\".+\", slice=~\"$slice\"} | logfmt | unwrap tokens [$__range]))",
+          "queryType": "instant",
+          "legendFormat": "{{epic}}"
+        }
+      ],
+      "options": { "displayMode": "gradient", "orientation": "horizontal", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "fieldConfig": { "defaults": { "color": { "mode": "continuous-GrYlRd" }, "unit": "short" }, "overrides": [] }
+    },
+    {
+      "id": 24,
+      "type": "timeseries",
+      "title": "Agent tokens over time (stacked by agent, drill: $slice)",
+      "gridPos": { "h": 7, "w": 12, "x": 12, "y": 51 },
+      "datasource": { "type": "loki", "uid": "grafanacloud-logs" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (agent) (sum_over_time({job=\"factory\", project=\"__PROJECT__\", event=\"agent_run\", slice=~\"$slice\"} | logfmt | unwrap tokens [$__auto]))",
+          "queryType": "range",
+          "legendFormat": "{{agent}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": { "drawStyle": "bars", "fillOpacity": 70, "stacking": { "mode": "normal" } }
+        },
+        "overrides": []
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" } }
+    },
+    {
+      "id": 26,
+      "type": "stat",
+      "title": "Estimated tokens (project budget)",
+      "gridPos": { "h": 5, "w": 6, "x": 0, "y": 58 },
+      "datasource": { "type": "loki", "uid": "grafanacloud-logs" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "last_over_time({job=\"factory\", project=\"__PROJECT__\", event=\"token_estimate\"} | logfmt | unwrap total [$__range])",
+          "queryType": "instant"
+        }
+      ],
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "value" },
+      "fieldConfig": { "defaults": { "color": { "mode": "fixed", "fixedColor": "purple" }, "unit": "short", "noValue": "no estimate" }, "overrides": [] }
+    },
+    {
+      "id": 27,
+      "type": "stat",
+      "title": "Actual tokens (spent)",
+      "gridPos": { "h": 5, "w": 6, "x": 6, "y": 58 },
+      "datasource": { "type": "loki", "uid": "grafanacloud-logs" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(sum_over_time({job=\"factory\", project=\"__PROJECT__\", event=\"agent_run\"} | logfmt | unwrap tokens [$__range]))",
+          "queryType": "instant"
+        }
+      ],
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "value" },
+      "fieldConfig": { "defaults": { "color": { "mode": "fixed", "fixedColor": "yellow" }, "unit": "short", "noValue": "0" }, "overrides": [] }
+    },
+    {
+      "id": 28,
+      "type": "bargauge",
+      "title": "Estimated vs Actual (tokens)",
+      "gridPos": { "h": 5, "w": 12, "x": 12, "y": 58 },
+      "datasource": { "type": "loki", "uid": "grafanacloud-logs" },
+      "targets": [
+        { "refId": "A", "expr": "last_over_time({job=\"factory\", project=\"__PROJECT__\", event=\"token_estimate\"} | logfmt | unwrap total [$__range])", "queryType": "instant", "legendFormat": "Estimated" },
+        { "refId": "B", "expr": "sum(sum_over_time({job=\"factory\", project=\"__PROJECT__\", event=\"agent_run\"} | logfmt | unwrap tokens [$__range]))", "queryType": "instant", "legendFormat": "Actual" }
+      ],
+      "options": { "displayMode": "gradient", "orientation": "horizontal", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "fieldConfig": {
+        "defaults": { "unit": "short", "color": { "mode": "fixed" } },
+        "overrides": [
+          { "matcher": { "id": "byFrameRefID", "options": "A" }, "properties": [ { "id": "displayName", "value": "Estimated" }, { "id": "color", "value": { "mode": "fixed", "fixedColor": "purple" } } ] },
+          { "matcher": { "id": "byFrameRefID", "options": "B" }, "properties": [ { "id": "displayName", "value": "Actual" }, { "id": "color", "value": { "mode": "fixed", "fixedColor": "yellow" } } ] }
+        ]
+      }
+    },
+    {
+      "id": 30,
+      "type": "timeseries",
+      "title": "Token burn-up (cumulative actual) vs estimate",
+      "gridPos": { "h": 9, "w": 24, "x": 0, "y": 63 },
+      "datasource": { "type": "loki", "uid": "grafanacloud-logs" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(sum_over_time({job=\"factory\", project=\"__PROJECT__\", event=\"agent_run\"} | logfmt | unwrap tokens [$__interval]))",
+          "queryType": "range",
+          "legendFormat": "actual / interval"
+        }
+      ],
+      "transformations": [
+        { "id": "calculateField", "options": { "mode": "cumulativeFunctions", "cumulative": { "field": "actual / interval", "reducer": "sum" }, "alias": "cumulative actual", "replaceFields": false } }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "short", "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 15, "spanNulls": true } },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "cumulative actual" }, "properties": [ { "id": "color", "value": { "mode": "fixed", "fixedColor": "yellow" } }, { "id": "custom.fillOpacity", "value": 25 } ] },
+          { "matcher": { "id": "byName", "options": "actual / interval" }, "properties": [ { "id": "custom.drawStyle", "value": "bars" }, { "id": "color", "value": { "mode": "fixed", "fixedColor": "blue" } } ] }
+        ]
+      },
+      "options": {
+        "legend": { "displayMode": "list", "placement": "bottom" },
+        "tooltip": { "mode": "multi" }
+      }
+    },
+    {
+      "id": 25,
+      "type": "logs",
+      "title": "Raw pipeline event stream (debugging)",
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 72 },
+      "datasource": { "type": "loki", "uid": "grafanacloud-logs" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "{job=\"factory\", project=\"__PROJECT__\"}",
+          "queryType": "range"
+        }
+      ],
+      "options": { "showTime": true, "sortOrder": "Descending", "wrapLogMessage": true, "enableLogDetails": true }
+    }
+  ]
+}

@@ -1,0 +1,607 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Software Factory</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<style>
+/* Layout concept: a night-shift control room. One deep-navy world (deliberately single-theme),
+   lit by the line itself: blue for work in motion, amber for the moments a human decides. */
+:root {
+  color-scheme: dark;
+  --bg: #060a13;
+  --bg-2: #0b1220;
+  --panel: #101a2c;
+  --panel-2: #16233a;
+  --line: #22324d;
+  --ink: #f3f6fb;
+  --ink-2: #a8b6cc;
+  --ink-3: #6f7f99;
+  --flow: #4ea1ff;         /* work in motion */
+  --flow-2: #37e0d0;
+  --gate: #ffb224;         /* a human decides */
+  --gate-ink: #201500;
+  --go: #3ddc84;
+  --stop: #ff6b6b;
+  --display: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+  --body: 'Figtree', 'Segoe UI', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+  --r: 16px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.6 var(--body); overflow-x: hidden; }
+a { color: var(--flow); }
+:focus-visible { outline: 2px solid var(--gate); outline-offset: 3px; border-radius: 4px; }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { text-wrap: balance; font-family: var(--display); }
+h1 { font-weight: 800; font-size: clamp(2.7rem, 7.2vw, 5.4rem); line-height: 0.98; letter-spacing: -0.03em; }
+h2 { font-weight: 700; font-size: clamp(2rem, 4.4vw, 3.3rem); line-height: 1.04; letter-spacing: -0.025em; }
+h3 { font-weight: 700; font-size: 1.22rem; line-height: 1.2; letter-spacing: -0.01em; }
+.grad { background: linear-gradient(100deg, var(--flow) 10%, var(--flow-2) 90%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.amber { color: var(--gate); }
+.tagline { font: 700 clamp(1.4rem, 2.6vw, 2rem)/1.15 var(--display); letter-spacing: -0.02em; }
+.eyebrow { font: 500 0.78rem var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--flow-2); }
+.muted { color: var(--ink-2); }
+.lede { font-size: clamp(1.08rem, 1.6vw, 1.28rem); line-height: 1.55; color: var(--ink-2); max-width: 56ch; }
+
+section, header { padding-inline: 20px; }
+.wrap { max-width: 1160px; margin-inline: auto; }
+.stack { display: flex; flex-direction: column; gap: 22px; }
+.sec { padding-block: 96px; }
+.center { align-items: center; text-align: center; }
+.center .lede { margin-inline: auto; }
+
+/* ---------- hero ---------- */
+.hero { position: relative; padding-block: 72px 40px; isolation: isolate; }
+.hero::before { content: ''; position: absolute; inset: 0; z-index: -1;
+  background:
+    radial-gradient(720px 420px at 78% 8%, rgba(78, 161, 255, 0.22), transparent 70%),
+    radial-gradient(560px 360px at 8% 92%, rgba(55, 224, 208, 0.12), transparent 70%),
+    linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 100% 56px,
+    linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 56px 100%;
+  -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); opacity: 0.55; }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 48px; align-items: center; }
+.pill { display: inline-flex; align-items: center; gap: 10px; align-self: flex-start; padding: 6px 14px 6px 8px; border: 1px solid var(--line); border-radius: 999px; background: rgba(16, 26, 44, 0.7); font-size: 0.86rem; color: var(--ink-2); }
+.pill b { white-space: nowrap; flex: none; padding: 2px 9px; border-radius: 999px; background: var(--gate); color: var(--gate-ink); font: 700 0.7rem var(--mono); letter-spacing: 0.06em; }
+.cmd { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-radius: 12px; background: #0a1322; border: 1px solid var(--line); font: 500 0.95rem var(--mono); color: var(--ink); max-width: 100%; overflow-x: auto; white-space: nowrap; box-shadow: 0 0 0 1px rgba(78, 161, 255, 0.12), 0 12px 40px rgba(0, 0, 0, 0.4); }
+.cmd b { color: var(--flow-2); }
+.cmd i { font-style: normal; color: var(--ink-3); }
+.caret { width: 9px; height: 1.15em; background: var(--flow); animation: blink 1s steps(2) infinite; flex: none; }
+@keyframes blink { 50% { opacity: 0; } }
+.trust { display: flex; flex-wrap: wrap; gap: 10px 22px; font-size: 0.92rem; color: var(--ink-2); }
+.trust span::before { content: '✓'; margin-right: 7px; color: var(--go); font-weight: 700; }
+
+/* live build window */
+.win { border: 1px solid var(--line); border-radius: 18px; background: linear-gradient(180deg, #111c30, #0b1424); box-shadow: 0 30px 90px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(78, 161, 255, 0.08), 0 0 80px rgba(78, 161, 255, 0.12); overflow: hidden; }
+.win-bar { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--line); font: 500 0.78rem var(--mono); color: var(--ink-3); }
+.win-bar i { width: 10px; height: 10px; border-radius: 50%; background: #2a3a55; }
+.win-bar span { margin-left: 8px; }
+.win-bar em { margin-left: auto; font-style: normal; color: var(--go); display: flex; align-items: center; gap: 6px; }
+.win-bar em::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--go); box-shadow: 0 0 10px var(--go); animation: pulse 1.6s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: 0.35; } }
+.win-body { padding: 18px; display: flex; flex-direction: column; gap: 16px; }
+.now { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.now strong { font: 700 1.15rem var(--display); }
+.now span { font: 500 0.78rem var(--mono); color: var(--ink-3); }
+.rail { display: grid; grid-template-columns: repeat(15, 1fr); gap: 4px; }
+.rail i { height: 8px; border-radius: 3px; background: #1d2b44; transition: background 0.4s, box-shadow 0.4s; }
+.rail i.done { background: var(--flow); }
+.rail i.gate.done { background: var(--gate); }
+.rail i.live { background: linear-gradient(90deg, var(--flow), var(--flow-2)); box-shadow: 0 0 14px var(--flow); }
+.rail i.wait { background: var(--gate); box-shadow: 0 0 16px var(--gate); animation: pulse 0.9s ease-in-out infinite; }
+.feed { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; min-height: 252px; }
+.feed li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 9px 12px; border-radius: 10px; background: rgba(22, 35, 58, 0.75); border: 1px solid #1c2b45; font-size: 0.88rem; animation: slide 0.35s ease-out both; }
+@keyframes slide { from { opacity: 0; transform: translateY(8px); } }
+.feed .who { font: 500 0.72rem var(--mono); color: var(--flow-2); white-space: nowrap; }
+.feed .what { color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chip { font: 700 0.66rem/1.8 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; padding: 0 8px; border-radius: 999px; white-space: nowrap; }
+.c-go { background: rgba(61, 220, 132, 0.14); color: var(--go); }
+.c-gate { background: var(--gate); color: var(--gate-ink); }
+.c-stop { background: rgba(255, 107, 107, 0.16); color: var(--stop); }
+.c-run { background: rgba(78, 161, 255, 0.16); color: var(--flow); }
+
+/* stats */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; margin-top: 56px; }
+.stat { padding: 20px 22px; border-radius: var(--r); background: rgba(16, 26, 44, 0.75); border: 1px solid var(--line); }
+.stat b { display: block; font: 800 2.9rem/1 var(--display); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.stat span { display: block; margin-top: 8px; font-size: 0.92rem; color: var(--ink-2); line-height: 1.35; }
+
+/* ---------- pipeline ---------- */
+.phases { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-top: 20px; text-align: left; }
+.phase { position: relative; padding: 20px; border-radius: var(--r); background: var(--panel); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; transition: transform 0.2s, border-color 0.2s; }
+.phase:hover { transform: translateY(-4px); border-color: var(--flow); }
+.phase .n { font: 700 0.72rem var(--mono); letter-spacing: 0.14em; color: var(--ink-3); }
+.phase ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 0.93rem; color: var(--ink-2); }
+.phase li { display: flex; gap: 9px; align-items: baseline; line-height: 1.35; }
+.phase li::before { content: ''; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--flow); transform: translateY(-1px); }
+.phase li.g::before { background: var(--gate); box-shadow: 0 0 10px var(--gate); }
+.phase li.g { color: var(--ink); }
+.legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 26px; font-size: 0.9rem; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: 8px; }
+.legend i { width: 9px; height: 9px; border-radius: 50%; background: var(--flow); }
+.legend i.g { background: var(--gate); box-shadow: 0 0 10px var(--gate); }
+
+/* ---------- versus ---------- */
+.versus { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+.vs { padding: 28px; border-radius: 20px; border: 1px solid var(--line); background: var(--panel); display: flex; flex-direction: column; gap: 16px; }
+.vs.win2 { background: linear-gradient(160deg, #13294a, #0f1c33); border-color: #2f5fa3; box-shadow: 0 0 60px rgba(78, 161, 255, 0.14); }
+.vs ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.vs li { display: flex; gap: 12px; line-height: 1.45; color: var(--ink-2); }
+.vs li::before { content: '–'; color: var(--ink-3); flex: none; width: 1em; }
+.vs.win2 li { color: var(--ink); }
+.vs.win2 li::before { content: '✓'; color: var(--go); font-weight: 700; }
+
+/* ---------- bento ---------- */
+.bento { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
+.cell { grid-column: span 4; padding: 24px; border-radius: 20px; background: var(--panel); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s; }
+.cell:hover { transform: translateY(-4px); border-color: #35517e; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35); }
+.cell.wide { grid-column: span 8; }
+.cell p { color: var(--ink-2); font-size: 0.97rem; }
+.viz { margin-bottom: 8px; min-height: 86px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.locks { display: flex; gap: 10px; }
+.locks i { width: 40px; height: 40px; border-radius: 12px; background: rgba(255, 178, 36, 0.12); border: 1px solid rgba(255, 178, 36, 0.45); display: grid; place-items: center; color: var(--gate); font: 700 0.8rem var(--mono); font-style: normal; }
+.ring { width: 86px; height: 86px; border-radius: 50%; background: conic-gradient(var(--go) 0 90%, #1d2b44 90% 100%); display: grid; place-items: center; }
+.ring b { width: 64px; height: 64px; border-radius: 50%; background: var(--panel); display: grid; place-items: center; font: 800 1.2rem var(--display); }
+.envs { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font: 700 0.8rem var(--mono); }
+.envs b { padding: 9px 14px; border-radius: 10px; background: rgba(61, 220, 132, 0.12); border: 1px solid rgba(61, 220, 132, 0.4); color: var(--go); text-transform: uppercase; }
+.envs s { text-decoration: none; width: 34px; height: 2px; background: repeating-linear-gradient(90deg, var(--flow) 0 6px, transparent 6px 12px); background-size: 12px 2px; animation: flow 0.7s linear infinite; }
+@keyframes flow { to { background-position: 12px 0; } }
+.rows { display: flex; flex-direction: column; gap: 6px; width: 100%; font: 500 0.8rem var(--mono); color: var(--ink-2); }
+.rows div { display: flex; justify-content: space-between; padding: 6px 10px; border-radius: 8px; background: #0c1626; }
+.rows em { font-style: normal; color: var(--go); }
+.chain { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font: 500 0.76rem var(--mono); }
+.chain b { padding: 6px 9px; border-radius: 8px; background: #0c1626; border: 1px solid var(--line); color: var(--ink); font-weight: 500; }
+.chain span { color: var(--ink-3); }
+.wire { display: grid; grid-template-columns: 1fr 2fr; gap: 6px; width: 150px; height: 86px; }
+.wire i { border-radius: 6px; background: #1d2b44; }
+.wire i:nth-child(2) { background: linear-gradient(120deg, rgba(78, 161, 255, 0.5), rgba(55, 224, 208, 0.35)); }
+.wire i:first-child { grid-row: span 2; }
+
+/* ---------- proof ---------- */
+.proof { border-radius: 22px; border: 1px solid var(--line); background: linear-gradient(180deg, #0d1728, #0a111e); overflow: hidden; }
+.proof-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 16px 22px; border-bottom: 1px solid var(--line); font: 500 0.8rem var(--mono); color: var(--ink-3); }
+.proof ol { list-style: none; margin: 0; padding: 8px 0; }
+.proof li { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 6px 20px; padding: 16px 22px; align-items: start; border-top: 1px solid #142036; }
+.proof li:first-child { border-top: 0; }
+.proof li .chip { justify-self: start; margin-top: 3px; }
+.proof strong { display: block; font-weight: 600; }
+.proof li p { color: var(--ink-2); font-size: 0.95rem; }
+.nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; background: var(--line); border-top: 1px solid var(--line); }
+.nums div { background: #0b1322; padding: 18px 22px; }
+.nums b { display: block; font: 800 2rem/1 var(--display); letter-spacing: -0.02em; }
+.nums span { font-size: 0.86rem; color: var(--ink-2); }
+
+/* ---------- domains ---------- */
+.domains { display: grid; grid-template-columns: repeat(auto-fit, minmax(262px, 1fr)); gap: 16px; }
+.domain { position: relative; padding: 24px; border-radius: 20px; background: var(--panel); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; overflow: hidden; transition: transform 0.2s, border-color 0.2s; }
+.domain::after { content: ''; position: absolute; inset: auto -40% -60% auto; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle, var(--tint, rgba(78, 161, 255, 0.22)), transparent 70%); pointer-events: none; }
+.domain:hover { transform: translateY(-4px); border-color: #35517e; }
+.ico { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: #0c1626; border: 1px solid var(--line); color: var(--flow-2); }
+.ico svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.domain .who { color: var(--ink-3); font-size: 0.9rem; }
+.tags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.tags li { font-size: 0.82rem; padding: 4px 10px; border-radius: 999px; background: #0c1626; border: 1px solid var(--line); color: var(--ink-2); }
+.domain .why { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line); font-size: 0.92rem; color: var(--ink-2); }
+
+/* ---------- use cases ---------- */
+.cases { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.case { border-radius: 18px; border: 1px solid var(--line); background: var(--panel); overflow: hidden; display: flex; flex-direction: column; }
+.ask { padding: 18px 20px; background: #0a1322; border-bottom: 1px solid var(--line); font: 400 0.9rem/1.5 var(--mono); color: var(--ink); }
+.ask b { color: var(--flow-2); font-weight: 500; }
+.got { padding: 18px 20px; display: flex; flex-direction: column; gap: 6px; }
+.got h3 { font-size: 1.05rem; }
+.got p { font-size: 0.93rem; color: var(--ink-2); }
+.scope { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-top: 8px; }
+.scope div { padding: 22px 24px; border-radius: 18px; border: 1px solid rgba(61, 220, 132, 0.35); background: rgba(61, 220, 132, 0.05); display: flex; flex-direction: column; gap: 8px; }
+.scope div.no { border-color: rgba(255, 178, 36, 0.35); background: rgba(255, 178, 36, 0.05); }
+.scope ul { margin: 0; padding-left: 1.1em; color: var(--ink-2); font-size: 0.95rem; display: flex; flex-direction: column; gap: 4px; }
+
+/* ---------- roles ---------- */
+.roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+.role { padding: 20px; border-radius: 18px; background: var(--panel); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
+.role .q { color: var(--ink-3); font-size: 0.9rem; font-style: italic; }
+.role .a { color: var(--ink-2); font-size: 0.93rem; }
+
+.marquee { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; list-style: none; margin: 0; padding: 0; }
+.marquee li { padding: 9px 16px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); font-size: 0.92rem; }
+.marquee li span { color: var(--ink-3); margin-left: 6px; font-size: 0.84rem; }
+
+.faq { max-width: 820px; margin-inline: auto; width: 100%; }
+details { border: 1px solid var(--line); border-radius: 14px; background: var(--panel); padding: 16px 20px; margin-bottom: 10px; }
+summary { cursor: pointer; font-weight: 600; font-size: 1.05rem; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+summary::after { content: '+'; color: var(--flow); font: 500 1.3rem/1 var(--mono); }
+details[open] summary::after { content: '–'; }
+details p { margin-top: 10px; color: var(--ink-2); }
+
+.kit { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; text-align: left; }
+.kit > div { padding: 24px; border-radius: 20px; background: var(--panel); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; }
+.kit .big { font: 700 1.6rem/1.15 var(--display); letter-spacing: -0.02em; }
+.kit p, .kit li { color: var(--ink-2); font-size: 0.97rem; }
+.kit ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 6px; }
+.kit .eyebrow { color: var(--gate); }
+
+.cta { position: relative; margin-block: 0 80px; padding: 64px 28px; border-radius: 28px; border: 1px solid #2f5fa3; background: radial-gradient(600px 300px at 50% 0%, rgba(78, 161, 255, 0.28), transparent 70%), linear-gradient(180deg, #10213d, #0b1424); }
+footer { padding: 0 20px 48px; font-size: 0.84rem; color: var(--ink-3); }
+footer p { max-width: 1160px; margin-inline: auto; }
+
+@media (max-width: 900px) {
+  .hero-grid { grid-template-columns: minmax(0, 1fr); }
+  .cell, .cell.wide { grid-column: span 12; }
+  .sec { padding-block: 68px; }
+}
+@media (max-width: 520px) {
+  body { font-size: 16px; }
+  .proof li { grid-template-columns: minmax(0, 1fr); }
+  .feed .who { display: none; }
+  .feed li { grid-template-columns: minmax(0, 1fr) auto; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div class="stack">
+        <p class="pill"><b>6 HUMAN GATES</b> AI does the work. You make the calls.</p>
+        <h1>From &ldquo;what if&rdquo;<br><span class="grad">to &ldquo;it&rsquo;s live&rdquo;.</span></h1>
+        <p class="tagline">AI builds it. <span class="amber">You sign it.</span></p>
+        <p class="lede">Describe an idea in one sentence. Twenty specialised AI agents take it through requirements, design, build, review, testing, security and release, and the line stops for your sign-off at every stage that matters.</p>
+        <div class="cmd" aria-label="How a build starts"><b>/factory</b> "a booking app for a dental clinic" <span class="caret" aria-hidden="true"></span></div>
+        <p class="trust"><span>Nothing ships on silence</span><span>Built once, promoted to prod</span><span>You own the code</span></p>
+      </div>
+
+      <div class="win" aria-label="A build in progress">
+        <div class="win-bar"><i></i><i></i><i></i><span>pulse · team polling app</span><em>live</em></div>
+        <div class="win-body">
+          <div class="now"><strong id="stage">Foundation slice</strong><span id="count">station 10 of 15</span></div>
+          <div class="rail" id="rail" aria-hidden="true"></div>
+          <ul class="feed" id="feed">
+            <li><span class="who">spec-writer</span><span class="what">Technical specification published</span><span class="chip c-gate">You approved</span></li>
+            <li><span class="who">ux-designer</span><span class="what">Design system, wireframes, prototype</span><span class="chip c-go">Done</span></li>
+            <li><span class="who">you</span><span class="what">Moved 7 stories to In Development</span><span class="chip c-gate">Authorised</span></li>
+            <li><span class="who">developer</span><span class="what">Foundation slice: 223 unit tests</span><span class="chip c-go">97.96%</span></li>
+            <li><span class="who">reviewer</span><span class="what">Cookie contract is not pinned</span><span class="chip c-stop">Changes</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b data-n="20">20</b><span>agents, each with one job and restricted tools</span></div>
+      <div class="stat"><b data-n="6" class="amber">6</b><span>human gates: five approvals and a build authorisation</span></div>
+      <div class="stat"><b data-n="4">4</b><span>environments: dev, qa, uat, prod</span></div>
+      <div class="stat"><b data-n="90" data-s="%">90%</b><span>line coverage as a hard gate</span></div>
+      <div class="stat"><b data-n="4">4</b><span>security scanners on every wave</span></div>
+    </div>
+  </div>
+</header>
+
+<section class="sec" aria-labelledby="line-h">
+  <div class="wrap stack center">
+    <p class="eyebrow">The line</p>
+    <h2 id="line-h">Fifteen stations. <span class="grad">One artifact.</span></h2>
+    <p class="lede">Every project moves through the same five phases. Blue stations run on their own. Amber stations wait for you.</p>
+    <div class="phases">
+      <div class="phase"><span class="n">PHASE 1</span><h3>Plan</h3><ul>
+        <li class="g">Requirements interview</li><li class="g">Tech direction</li><li>Risk register</li><li class="g">Product plan</li><li class="g">User stories</li><li class="g">Technical specification</li></ul></div>
+      <div class="phase"><span class="n">PHASE 2</span><h3>Design</h3><ul>
+        <li>Project bootstrap</li><li>UX design and clickable prototype</li><li class="g">Human review and build authorisation</li></ul></div>
+      <div class="phase"><span class="n">PHASE 3</span><h3>Build</h3><ul>
+        <li>Foundation slice</li><li>Delivery waves: build, code review, QA, product acceptance</li></ul></div>
+      <div class="phase"><span class="n">PHASE 4</span><h3>Harden</h3><ul>
+        <li>Security scan and full validation</li><li>User guide and in-app help</li></ul></div>
+      <div class="phase"><span class="n">PHASE 5</span><h3>Ship</h3><ul>
+        <li>Publish to the repository with CI</li><li>Retrospective that retrains the agents</li></ul></div>
+    </div>
+    <p class="legend"><span><i></i>Runs on its own</span><span><i class="g"></i>Stops for your decision</span></p>
+  </div>
+</section>
+
+<section class="sec" style="padding-top:0" aria-labelledby="gap-h">
+  <div class="wrap stack">
+    <p class="eyebrow">The gap it closes</p>
+    <h2 id="gap-h">AI can write code in minutes.<br><span class="muted">Delivery still takes weeks.</span></h2>
+    <div class="versus">
+      <div class="vs">
+        <h3>A coding assistant</h3>
+        <ul><li>Code for the prompt you typed</li><li>Tests graded by the model that wrote the code</li><li>No record of why anything was built</li><li>A repository, and the rest is your problem</li></ul>
+      </div>
+      <div class="vs win2">
+        <h3>Software Factory</h3>
+        <ul><li>Requirements from an interview, approved before any code exists</li><li>Tests written by one agent and audited by another</li><li>Every requirement traced to its story, test and defect</li><li>The app running in four environments with dashboards and a user guide</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" style="padding-top:0" aria-labelledby="why-h">
+  <div class="wrap stack">
+    <p class="eyebrow">Why teams choose it</p>
+    <h2 id="why-h">Speed you can <span class="grad">stand behind.</span></h2>
+    <div class="bento">
+      <div class="cell wide">
+        <div class="viz"><div class="locks"><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>✓</i></div></div>
+        <h3>You stay in control</h3>
+        <p>Five approval checkpoints and a Human Review gate. Questions reach you in Slack or the web console, and no reply is never treated as approval.</p>
+      </div>
+      <div class="cell">
+        <div class="viz"><div class="ring"><b>90%</b></div></div>
+        <h3>Quality you can measure</h3>
+        <p>A coverage floor, zero WCAG 2.1 A and AA violations and Lighthouse budgets. A red test blocks promotion.</p>
+      </div>
+      <div class="cell">
+        <div class="viz"><div class="wire"><i></i><i></i><i></i></div></div>
+        <h3>Design before build</h3>
+        <p>A design system, wireframes, user flows and a clickable prototype are approved before any interface code is written.</p>
+      </div>
+      <div class="cell wide">
+        <div class="viz"><div class="envs"><b>dev</b><s></s><b>qa</b><s></s><b>uat</b><s></s><b>prod</b></div></div>
+        <h3>Built once, promoted</h3>
+        <p>One image moves through code review, QA and product acceptance. What QA verified is exactly what reaches production.</p>
+      </div>
+      <div class="cell">
+        <div class="viz"><div class="rows"><div>secrets<em>pass</em></div><div>static analysis<em>pass</em></div><div>dependencies<em>pass</em></div><div>running app<em>pass</em></div></div></div>
+        <h3>Security on every wave</h3>
+        <p>Critical and high findings become bugs that outrank all new work.</p>
+      </div>
+      <div class="cell">
+        <div class="viz"><div class="chain"><b>FR-1.1</b><span>→</span><b>story</b><span>→</span><b>test</b><span>→</span><b>defect</b></div></div>
+        <h3>Traceable end to end</h3>
+        <p>A traceability matrix and a living risk register, queryable in Jira and published to Confluence.</p>
+      </div>
+      <div class="cell">
+        <div class="viz"><div class="chain"><b>changes requested</b><span>→</span><b>approved</b></div></div>
+        <h3>Review that tries to refute</h3>
+        <p>The reviewer must trace every acceptance criterion to a file and line, and rejects when evidence is missing.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" style="padding-top:0" aria-labelledby="proof-h">
+  <div class="wrap stack">
+    <p class="eyebrow">Evidence from our own reference build</p>
+    <h2 id="proof-h">The gates stop things. <span class="amber">That is the product.</span></h2>
+    <p class="lede">Pulse is an internal team polling app we are building with the factory. It is still in progress, with its foundation live in dev and qa. This is what the line caught before anything moved further.</p>
+    <div class="proof">
+      <div class="proof-head"><span>build log</span><span>project: pulse</span><span>wave 0: foundation slice</span></div>
+      <ol>
+        <li><span class="chip c-stop">Stopped</span><div><strong>Code review returned changes requested, with six findings.</strong><p>The developer agent fixed them and unit tests went from 83 to 222.</p></div></li>
+        <li><span class="chip c-stop">Stopped</span><div><strong>The second review rejected it again.</strong><p>A session-cookie contract was not pinned by a test. It was approved on the third pass.</p></div></li>
+        <li><span class="chip c-stop">Stopped</span><div><strong>A seed script would have shut the server down on the first request to one route.</strong><p>Caught at the gate, fixed, and pinned with a regression test proven to fail when the bug was put back.</p></div></li>
+        <li><span class="chip c-gate">Held</span><div><strong>QA ran 56 browser tests in the qa environment: 50 passed, 6 failed.</strong><p>Three bugs were filed and promotion to uat was blocked until all 56 are green.</p></div></li>
+      </ol>
+      <div class="nums">
+        <div><b>223</b><span>unit tests</span></div>
+        <div><b>97.96%</b><span>line coverage</span></div>
+        <div><b>56</b><span>browser tests</span></div>
+        <div><b>25</b><span>stories in 6 epics</span></div>
+        <div><b>24</b><span>user-flow diagrams</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" style="padding-top:0" aria-labelledby="domains-h">
+  <div class="wrap stack">
+    <p class="eyebrow">Target domains</p>
+    <h2 id="domains-h">Built for teams that must <span class="grad">show their work.</span></h2>
+    <p class="lede">The strongest fit is anyone who has to prove how software was built as well as that it works.</p>
+    <div class="domains">
+      <article class="domain">
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M3 20h18M5 20V8l7-4 7 4v12M9 20v-5h6v5"/></svg></span>
+        <h3>Agencies and consultancies</h3><p class="who">Delivery leads on fixed-scope client work</p>
+        <ul class="tags"><li>Client MVPs</li><li>Fixed-bid builds</li><li>Many projects, one team</li></ul>
+        <p class="why">Each checkpoint is a client sign-off with a document behind it.</p>
+      </article>
+      <article class="domain" style="--tint: rgba(55,224,208,0.2)">
+        <span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span>
+        <h3>Enterprise IT and internal tools</h3><p class="who">IT leaders with a queue of business requests</p>
+        <ul class="tags"><li>Approval workflows</li><li>Admin portals</li><li>Spreadsheet replacements</li></ul>
+        <p class="why">Role-based access, audit-friendly records and in-app help as standard.</p>
+      </article>
+      <article class="domain" style="--tint: rgba(255,178,36,0.18)">
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"/></svg></span>
+        <h3>Financial services and insurance</h3><p class="who">Teams that must evidence change control</p>
+        <ul class="tags"><li>Case-handling tools</li><li>Broker portals</li><li>Reconciliation workbenches</li></ul>
+        <p class="why">A named approval at each gate, a scored risk register and a security report per release.</p>
+      </article>
+      <article class="domain" style="--tint: rgba(61,220,132,0.18)">
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/><rect x="3" y="3" width="18" height="18" rx="4"/></svg></span>
+        <h3>Healthcare and life sciences</h3><p class="who">Digital teams around clinical and back-office work</p>
+        <ul class="tags"><li>Scheduling and intake</li><li>Staff dashboards</li><li>Study administration</li></ul>
+        <p class="why">Accessibility tested on every page, and separate data in each environment.</p>
+      </article>
+      <article class="domain">
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3c3 2 5 6 5 10l-3 3h-4l-3-3c0-4 2-8 5-10zM9 19l-2 2M15 19l2 2"/><circle cx="12" cy="10" r="1.6"/></svg></span>
+        <h3>Startups and founders</h3><p class="who">Small teams that need a real product</p>
+        <ul class="tags"><li>MVP from one paragraph</li><li>Dark launches</li><li>Analytics from day one</li></ul>
+        <p class="why">The interview turns a vague idea into a prioritised plan you own.</p>
+      </article>
+      <article class="domain" style="--tint: rgba(55,224,208,0.2)">
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M7 18a4 4 0 010-8 5 5 0 019.6-1.5A4.5 4.5 0 0117 18z"/></svg></span>
+        <h3>SaaS product teams</h3><p class="who">Product and engineering leads shipping continuously</p>
+        <ul class="tags"><li>Multi-tenant platforms</li><li>New modules</li><li>Gradual rollouts</li></ul>
+        <p class="why">Change requests join one backlog, and flagged features are tested on and off.</p>
+      </article>
+      <article class="domain" style="--tint: rgba(255,178,36,0.18)">
+        <span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="6" r="2.2"/><path d="M5 10h14M12 10v5M8 21l4-6 4 6"/></svg></span>
+        <h3>Public sector and education</h3><p class="who">Service owners with accessibility duties</p>
+        <ul class="tags"><li>Citizen portals</li><li>Applications and bookings</li><li>Case tracking</li></ul>
+        <p class="why">Automated WCAG 2.1 checks and plain-language guides ship with the product.</p>
+      </article>
+      <article class="domain" style="--tint: rgba(61,220,132,0.18)">
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg></span>
+        <h3>Platform and developer experience</h3><p class="who">Engineers who own how software gets built</p>
+        <ul class="tags"><li>A paved road</li><li>Standard health and metrics</li><li>One workflow everywhere</li></ul>
+        <p class="why">Environments, builds and dashboards are provisioned the same way every time.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="sec" style="padding-top:0" aria-labelledby="uc-h">
+  <div class="wrap stack">
+    <p class="eyebrow">Use cases</p>
+    <h2 id="uc-h">Type the request. <span class="grad">Get the system.</span></h2>
+    <div class="cases">
+      <div class="case"><p class="ask"><b>/factory</b> "Replace our leave-request spreadsheet with an approval app."</p><div class="got"><h3>Internal tool</h3><p>Roles and permissions, an audit trail and in-app help for staff.</p></div></div>
+      <div class="case"><p class="ask"><b>/factory</b> "Let clients see their orders and raise support tickets."</p><div class="got"><h3>Customer portal</h3><p>Accessible pages, sign-in and analytics on real journeys.</p></div></div>
+      <div class="case"><p class="ask"><b>/factory</b> "A platform where each customer manages their own connectors."</p><div class="got"><h3>Multi-tenant SaaS</h3><p>Tenant isolation called out in the spec, a risk register and flagged rollouts.</p></div></div>
+      <div class="case"><p class="ask"><b>/factory</b> "Route purchase requests by amount and department."</p><div class="got"><h3>Workflow and approvals</h3><p>State machines covered by unit tests, and browser tests for every story.</p></div></div>
+      <div class="case"><p class="ask"><b>/factory</b> "Patients pick a slot, staff manage the calendar."</p><div class="got"><h3>Booking and scheduling</h3><p>User flows designed first and a prototype approved before the build.</p></div></div>
+      <div class="case"><p class="ask"><b>/factory</b> "Show live results with export for managers."</p><div class="got"><h3>Dashboards and reporting</h3><p>Role-aware views, with export features sliced and prioritised.</p></div></div>
+      <div class="case"><p class="ask"><b>/factory</b> "One service that syncs our CRM and billing system."</p><div class="got"><h3>API and integration backend</h3><p>API contracts in the spec, API tests, and health and metrics endpoints.</p></div></div>
+      <div class="case"><p class="ask"><b>/factory</b> "Prove the idea, and keep what we build."</p><div class="got"><h3>MVP with a production path</h3><p>A Release 1 cut line, feature flags and four environments from day one.</p></div></div>
+      <div class="case"><p class="ask"><b>/factory</b> "Add CSV export to the results page."</p><div class="got"><h3>Change request</h3><p>New stories on the same backlog and a full regression run.</p></div></div>
+    </div>
+    <div class="scope">
+      <div><h3>Best fit today</h3><ul><li>Web applications and APIs that run in containers</li><li>New products, and new modules on factory-built projects</li><li>Teams on Jira, Confluence and Bitbucket, or happy to adopt them</li></ul></div>
+      <div class="no"><h3>Not what it is built for</h3><ul><li>Native mobile and desktop applications</li><li>Rewriting a large existing codebase in place</li><li>Data science, research notebooks and embedded software</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" style="padding-top:0" aria-labelledby="buyers-h">
+  <div class="wrap stack">
+    <p class="eyebrow">Who it speaks to</p>
+    <h2 id="buyers-h">One line. Five conversations.</h2>
+    <div class="roles">
+      <div class="role"><h3>CTO</h3><p class="q">"Can anyone vouch for this AI output?"</p><p class="a">Adversarial review, the coverage gate, build-once promotion.</p></div>
+      <div class="role"><h3>Head of Delivery</h3><p class="q">"Will it be predictable across projects?"</p><p class="a">One workflow, bugs before features, a portfolio console.</p></div>
+      <div class="role"><h3>Head of Product</h3><p class="q">"Are we building the right thing?"</p><p class="a">The interview, the product plan, the visual prototype.</p></div>
+      <div class="role"><h3>Security</h3><p class="q">"Where is the evidence?"</p><p class="a">Four scanners per wave, a risk register, a traceability matrix.</p></div>
+      <div class="role"><h3>Finance</h3><p class="q">"What will the AI spend be?"</p><p class="a">Token estimates per story and a live burn-up against actuals.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" style="padding-top:0" aria-labelledby="stack-h">
+  <div class="wrap stack center">
+    <p class="eyebrow">Works with what you run</p>
+    <h2 id="stack-h">Open source at the core. <span class="muted">No paid scanners.</span></h2>
+    <ul class="marquee">
+      <li>Jira<span>board</span></li><li>Confluence<span>documents</span></li><li>Bitbucket<span>pull requests</span></li><li>Slack<span>decisions</span></li>
+      <li>Kubernetes<span>environments</span></li><li>Tekton<span>builds</span></li><li>Flyway<span>migrations</span></li><li>Unleash<span>flags</span></li>
+      <li>Grafana<span>dashboards</span></li><li>PostHog<span>analytics</span></li><li>Penpot<span>design</span></li><li>Playwright<span>browser tests</span></li>
+      <li>axe-core<span>accessibility</span></li><li>Lighthouse<span>audits</span></li><li>Gitleaks<span>secrets</span></li><li>Semgrep<span>code</span></li><li>Trivy<span>dependencies</span></li><li>OWASP ZAP<span>running app</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec" style="padding-top:0" aria-labelledby="faq-h">
+  <div class="wrap stack center">
+    <p class="eyebrow">Questions buyers ask</p>
+    <h2 id="faq-h">Straight answers</h2>
+    <div class="faq" style="text-align:left">
+      <details open><summary>Is this fully autonomous?</summary><p>No, by design. The factory does the work between decisions and stops at each one. It cannot move a story into development, flip a production feature flag, or treat silence as a yes.</p></details>
+      <details><summary>How do we know the tests are real?</summary><p>Developers write unit tests, a separate QA agent writes browser and API tests, and the reviewer audits the tests themselves. Tests that cannot fail are rejected.</p></details>
+      <details><summary>What happens when something fails?</summary><p>It goes back to the agent that owns it, with two fix attempts. After that the story is parked and a person is asked. Rework comes before bugs, and bugs before new features.</p></details>
+      <details><summary>Who owns the output?</summary><p>You do. Each project is an ordinary git repository with standard Kubernetes manifests and no runtime dependency on the factory.</p></details>
+      <details><summary>Can we change scope after the build starts?</summary><p>Yes. A change request adds stories to the same backlog, the existing code is modified, and the full suite runs again.</p></details>
+      <details><summary>How is cost controlled?</summary><p>Each story carries a token estimate. Actual usage per agent is charted against it, so an overrun shows while the build is still running.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="sec" style="padding-top:0" aria-labelledby="kit-h">
+  <div class="wrap stack">
+    <p class="eyebrow">Messaging kit</p>
+    <h2 id="kit-h">Say it in one breath</h2>
+    <div class="kit">
+      <div><p class="eyebrow">Positioning line</p><p class="big">The delivery line for AI-built software.</p><p>For teams that need AI speed and a record they can stand behind.</p></div>
+      <div><p class="eyebrow">Thirty-second pitch</p><p>Software Factory turns a plain-English idea into a deployed, documented application. Twenty AI agents handle requirements, design, code, review, testing and security. People approve each stage, and every build is promoted through four environments with the evidence attached.</p></div>
+      <div><p class="eyebrow">Three proof points</p><ul><li>Six human gates, and silence never approves</li><li>90% coverage, zero accessibility violations, four security scanners</li><li>One artifact built once and promoted to production</li></ul></div>
+      <div><p class="eyebrow">Headlines to test</p><ul><li>From &ldquo;what if&rdquo; to &ldquo;it&rsquo;s live&rdquo;. AI builds it. You sign it.</li><li>&ldquo;What if&rdquo; in. &ldquo;It&rsquo;s live&rdquo; out.</li><li>Idea in. Live software out. Signed by you.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="cta-h">
+  <div class="wrap">
+    <div class="cta stack center">
+      <h2 id="cta-h">Start with <span class="grad">one sentence.</span></h2>
+      <p class="lede">The requirements interview does the rest.</p>
+      <div class="cmd"><b>/factory</b> "your idea here" <span class="caret" aria-hidden="true"></span></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Figures on this page describe the factory's configured gates and its in-progress internal reference build, Pulse. It makes no claim of regulatory certification. Product and company names are trademarks of their respective owners and are listed to describe integrations only.</p>
+</footer>
+
+<script>
+(function () {
+  var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // 15 stations; g = a human gate
+  var S = [
+    ['Requirements interview', 'requirements-researcher', 'Requirements document published', 1],
+    ['Tech direction', 'idea-analyzer', 'Stack and direction proposed', 1],
+    ['Risk register', 'risk-analyzer', 'Risks scored and traced', 0],
+    ['Product plan', 'product-manager', 'Priorities and Release 1 cut line', 1],
+    ['User stories', 'story-writer', '25 stories under 6 epics', 1],
+    ['Technical specification', 'spec-writer', 'Architecture and API contracts', 1],
+    ['Project bootstrap', 'project-bootstrapper', 'Repository and config created', 0],
+    ['UX design', 'ux-designer', 'Design system and prototype', 0],
+    ['Human review', 'you', 'Stories moved to In Development', 1],
+    ['Foundation slice', 'developer', 'Schema, sign-in and app shell', 0],
+    ['Delivery waves', 'reviewer', 'Code review, QA, product acceptance', 0],
+    ['Security and validation', 'security-scanner', 'Four scans and the full suite', 0],
+    ['User guide', 'technical-writer', 'Guide and in-app help written', 0],
+    ['Publish', 'bitbucket-publisher', 'Repository pushed with CI', 0],
+    ['Retrospective', 'retrospective', 'Lessons fed back to the agents', 0]
+  ];
+  var rail = document.getElementById('rail'), feed = document.getElementById('feed');
+  var stage = document.getElementById('stage'), count = document.getElementById('count');
+  S.forEach(function (s) { var i = document.createElement('i'); if (s[3]) i.className = 'gate'; rail.appendChild(i); });
+  var dots = rail.children;
+
+  function paint(at, waiting) {
+    for (var i = 0; i < dots.length; i++) {
+      var base = S[i][3] ? 'gate' : '';
+      dots[i].className = base + (i < at ? ' done' : i === at ? (waiting ? ' wait' : ' live') : '');
+    }
+    stage.textContent = S[at][0];
+    count.textContent = 'station ' + (at + 1) + ' of 15';
+  }
+  function row(who, what, chip, cls) {
+    var li = document.createElement('li');
+    [['who', who], ['what', what], ['chip ' + cls, chip]].forEach(function (p) {
+      var s = document.createElement('span'); s.className = p[0]; s.textContent = p[1]; li.appendChild(s);
+    });
+    feed.appendChild(li);
+    while (feed.children.length > 5) feed.removeChild(feed.firstChild);
+  }
+
+  paint(9, false); // the page rests on the real state of the reference build
+  if (!calm) {
+    var at = 9, phase = 1; // phase 0 = working, 1 = finished/waiting, 2 = approved
+    setInterval(function () {
+      var s = S[at];
+      if (phase === 0) { paint(at, false); row(s[1], s[2], 'Working', 'c-run'); phase = 1; return; }
+      if (phase === 1 && s[3]) { paint(at, true); row('factory', 'Waiting for your sign-off', 'Your call', 'c-gate'); phase = 2; return; }
+      row(s[3] ? 'you' : s[1], s[3] ? 'Approved: ' + s[0] : s[2], s[3] ? 'Approved' : 'Done', s[3] ? 'c-gate' : 'c-go');
+      at = (at + 1) % S.length; phase = 0;
+      if (at === 0) paint(0, false);
+    }, 1500);
+
+    // count the headline numbers up once
+    document.querySelectorAll('.stat b').forEach(function (el) {
+      var to = +el.dataset.n, suf = el.dataset.s || '', t0 = performance.now();
+      (function tick(now) {
+        var t = Math.min(1, (now - t0) / 900);
+        el.textContent = Math.round(to * (1 - Math.pow(1 - t, 3))) + suf;
+        if (t < 1) requestAnimationFrame(tick);
+      })(t0);
+    });
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+# Copy to config.local.ps1 and fill in. Never commit config.local.ps1.
+#
+# The factory uses a SELF-HOSTED Penpot (Penpot cloud blocks script API
+# access behind a Cloudflare bot challenge). Start it once with:
+#   docker compose -p penpot -f .claude/penpot/docker-compose.yaml up -d
+# then register the factory profile (see README.md, "Setup").
+#
+# Auth is by login credentials (Penpot's access-token header is not
+# honored on the self-hosted RPC endpoints; the login session cookie is).
+#
+# $env:PENPOT_URL      = "http://localhost:9001"
+# $env:PENPOT_EMAIL    = "factory@local.dev"
+# $env:PENPOT_PASSWORD = "<the password you registered>"

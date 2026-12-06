@@ -1,0 +1,5 @@
+# Copy to config.local.ps1 and fill in. `cicd.ps1 flags` prints both values
+# after installing the Unleash server into the minikube cluster.
+#
+# $env:UNLEASH_URL         = "http://127.0.0.1:30242"
+# $env:UNLEASH_ADMIN_TOKEN = "*:*.factory-admin-token"

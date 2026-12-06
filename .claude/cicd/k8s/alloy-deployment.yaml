@@ -1,0 +1,54 @@
+# Grafana Alloy - single-replica metrics collector for the factory
+# minikube cluster. Config from the alloy-config ConfigMap; Grafana
+# Cloud credentials from the grafana-cloud-metrics Secret (created by
+# cicd.ps1 monitor via stdin - never stored on disk).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: alloy
+  namespace: factory-monitoring
+  labels:
+    app: alloy
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: alloy
+  template:
+    metadata:
+      labels:
+        app: alloy
+    spec:
+      serviceAccountName: alloy
+      containers:
+        - name: alloy
+          image: grafana/alloy:v1.5.1
+          args:
+            - run
+            - /etc/alloy/config.alloy
+            - --server.http.listen-addr=0.0.0.0:12345
+            - --storage.path=/var/lib/alloy/data
+          envFrom:
+            - secretRef:
+                name: grafana-cloud-metrics
+          ports:
+            - containerPort: 12345
+              name: http
+          volumeMounts:
+            - name: config
+              mountPath: /etc/alloy
+            - name: data
+              mountPath: /var/lib/alloy/data
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+      volumes:
+        - name: config
+          configMap:
+            name: alloy-config
+        - name: data
+          emptyDir: {}

@@ -1,0 +1,7 @@
+# Copy to config.local.ps1 and fill in - OPTIONAL: when absent, the factory
+# reuses the Jira credentials from ../jira/config.local.ps1 (same Atlassian
+# site + API token work for Confluence if Confluence is enabled on the site).
+#
+# $env:CONFLUENCE_SITE      = "https://yourco.atlassian.net"   # no trailing slash
+# $env:CONFLUENCE_EMAIL     = "you@example.com"
+# $env:CONFLUENCE_API_TOKEN = "ATATT..."

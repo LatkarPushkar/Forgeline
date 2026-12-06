@@ -1,0 +1,219 @@
+# Factory Tekton Tasks. Three, matching the three things cicd.ps1 actually does:
+# build an image, apply manifests to an environment, prove the result is alive.
+#
+# Registry contract (minikube's `registry` addon):
+#   PUSH  from inside a pod -> registry.kube-system.svc.cluster.local:80
+#   PULL  by the kubelet    -> localhost:5000  (via the registry-proxy DaemonSet)
+# Same registry, two reachable names. Both are plain HTTP, hence --insecure.
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: factory-build
+  namespace: factory-cicd
+spec:
+  description: >-
+    Build the project image with kaniko and push it to the in-cluster registry.
+    Replaces `docker build` + `minikube image load` - the build now happens in
+    the cluster, so it no longer depends on a Docker daemon on the host.
+  params:
+    - name: project
+      type: string
+    - name: tag
+      type: string
+      description: Image tag - the git SHA. Built ONCE, then promoted unchanged.
+    - name: dockerfile
+      type: string
+      default: deploy/Dockerfile
+    - name: context
+      type: string
+      default: .
+  workspaces:
+    - name: source
+      description: The project working tree, copied in by cicd.ps1.
+  results:
+    - name: image
+      description: The fully-qualified image reference the kubelet should pull.
+  steps:
+    - name: build-and-push
+      image: gcr.io/kaniko-project/executor:v1.23.2
+      workingDir: $(workspaces.source.path)
+      args:
+        - --dockerfile=$(params.dockerfile)
+        - --context=$(workspaces.source.path)/$(params.context)
+        - --destination=registry.kube-system.svc.cluster.local:80/$(params.project):$(params.tag)
+        - --insecure
+        - --skip-tls-verify
+        # Next.js builds are layer-heavy; caching keeps repeat waves cheap.
+        - --cache=true
+        - --cache-repo=registry.kube-system.svc.cluster.local:80/$(params.project)-cache
+        # Memory, not speed, is what runs out (docs/decisions/0001-kaniko-build-memory.md): the
+        # pulse build was OOM-killed at 1500Mi while snapshotting node_modules. Do not compress
+        # cached layers in memory, and detect changes from file metadata instead of hashing
+        # every file. Slower builds, a less efficient cache, the same limit.
+        - --compressed-caching=false
+        - --snapshot-mode=redo
+      # SIZED FOR A 4GB NODE THAT IS ALREADY FULL. An earlier 3Gi limit let kaniko
+      # consume 3.97GB of the node's 4GB, starving the kube-apiserver until it
+      # stopped answering and the cluster had to be restarted. Building INSIDE the
+      # cluster competes with everything already running there (four app
+      # environments, their Postgres instances, Unleash, Alloy, Tekton itself) -
+      # which the old host-Docker build never did. Keep this modest; a slower
+      # build is vastly cheaper than a wedged cluster.
+      computeResources:
+        requests:
+          cpu: 250m
+          memory: 512Mi
+        limits:
+          cpu: "1"
+          memory: 1500Mi
+    - name: emit-ref
+      image: alpine:3.20
+      script: |
+        #!/bin/sh
+        # The kubelet pulls via the node-local proxy, not cluster DNS.
+        printf 'localhost:5000/%s:%s' "$(params.project)" "$(params.tag)" \
+          | tee "$(results.image.path)"
+        echo
+---
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: factory-deploy
+  namespace: factory-cicd
+spec:
+  description: >-
+    Render the project's k8s manifests for one environment and apply them.
+    Substitutes exactly the placeholders cicd.ps1 has always used, so the
+    manifests written by the cicd-deployer agent are unchanged.
+  params:
+    - name: project
+      type: string
+    - name: env
+      type: string
+      description: dev | qa | uat | prod
+    - name: tag
+      type: string
+    - name: manifests
+      type: string
+      default: deploy/k8s
+    - name: posthogKey
+      type: string
+      default: ""
+      description: Injected only for the analytics envs; empty disables analytics.
+    - name: imageRepo
+      type: string
+      default: ""
+      description: >-
+        Where the kubelet pulls this tag from, e.g. localhost:5000/<project> for an
+        image factory-build pushed to the in-cluster registry. Manifests name the
+        image as the bare <project>:__TAG__ (no registry host - that is what keeps
+        them portable), so the registry is applied here, in one place. Empty leaves
+        the bare name: an image loaded straight into the node by the docker engine.
+  workspaces:
+    - name: source
+  steps:
+    - name: apply
+      # kubectl + bash + sed. (bitnami/kubectl was withdrawn from Docker Hub, and
+      # registry.k8s.io/kubectl is distroless - no shell to run this script.)
+      image: alpine/k8s:1.31.3
+      workingDir: $(workspaces.source.path)
+      script: |
+        #!/bin/bash
+        set -euo pipefail
+        NS="$(params.project)-$(params.env)"
+
+        # __UNLEASH_ENV__: prod reads Unleash's production environment, so flag
+        # flips there stay human-only. __PROMJOB__: the bare slug in prod is a
+        # contract with the Grafana dashboards - do not "tidy" it.
+        if [ "$(params.env)" = "prod" ]; then
+          UNLEASH_ENV="production"; PROMJOB="$(params.project)"
+        else
+          UNLEASH_ENV="development"; PROMJOB="$(params.project)-$(params.env)"
+        fi
+
+        kubectl get namespace "$NS" >/dev/null 2>&1 || kubectl create namespace "$NS"
+
+        IMAGE_SED=()
+        if [ -n "$(params.imageRepo)" ]; then
+          IMAGE_SED=(-e "s|image: *$(params.project):|image: $(params.imageRepo):|")
+        fi
+
+        TMP=$(mktemp -d)
+        for f in $(params.manifests)/*.yaml; do
+          sed ${IMAGE_SED[@]+"${IMAGE_SED[@]}"} \
+              -e "s|__NS__|$NS|g" \
+              -e "s|__TAG__|$(params.tag)|g" \
+              -e "s|__UNLEASH_ENV__|$UNLEASH_ENV|g" \
+              -e "s|__PROMJOB__|$PROMJOB|g" \
+              -e "s|__POSTHOG_KEY__|$(params.posthogKey)|g" \
+              "$f" > "$TMP/$(basename "$f")"
+        done
+
+        kubectl apply -n "$NS" -f "$TMP"
+
+        # Wait for the rollout, but stop as soon as a pod of THIS image cannot pull it:
+        # Kubernetes knows within seconds, and a 300s wait only hides the cause
+        # (docs/decisions/0003-registry-persistence-and-promote.md).
+        if [ -n "$(params.imageRepo)" ]; then IMAGE="$(params.imageRepo):$(params.tag)"; else IMAGE="$(params.project):$(params.tag)"; fi
+        DEADLINE=$((SECONDS + 300))
+        until kubectl rollout status -n "$NS" deployment/$(params.project) --timeout=5s >/dev/null 2>&1; do
+          BAD=$(kubectl get pods -n "$NS" -o jsonpath='{range .items[*]}{.metadata.name}|{.spec.initContainers[*].image} {.spec.containers[*].image}|{.status.initContainerStatuses[*].state.waiting.reason} {.status.containerStatuses[*].state.waiting.reason}{"\n"}{end}' \
+            | awk -F'|' -v img="$IMAGE" 'index(" " $2 " ", " " img " ") && $3 ~ /ErrImagePull|ImagePullBackOff|InvalidImageName|ErrImageNeverPull/ {print $1 " (" $3 ")"; exit}')
+          if [ -n "$BAD" ]; then
+            echo "FAIL - pod $BAD cannot pull $IMAGE. The image is not where the deployment points."
+            kubectl get pods -n "$NS"
+            exit 1
+          fi
+          if [ "$SECONDS" -ge "$DEADLINE" ]; then echo "FAIL - rollout of $IMAGE did not finish within 300s"; kubectl get pods -n "$NS"; exit 1; fi
+          sleep 3
+        done
+        echo "OK - deployed $IMAGE to $NS"
+---
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: factory-smoke
+  namespace: factory-cicd
+spec:
+  description: >-
+    Prove the deployment actually serves. Asserts on RESPONSE BODIES, not status
+    codes: an app that 302s an unauthenticated probe to a login page still ends
+    at 200, and a k8s httpGet probe accepts any 2xx/3xx - which once reported a
+    broken deployment as healthy.
+  params:
+    - name: project
+      type: string
+    - name: env
+      type: string
+  steps:
+    - name: probe
+      image: curlimages/curl:8.10.1
+      script: |
+        #!/bin/sh
+        set -eu
+        BASE="http://$(params.project).$(params.project)-$(params.env).svc.cluster.local"
+
+        i=0
+        while [ $i -lt 30 ]; do
+          BODY=$(curl -s --max-time 5 "$BASE/health" || true)
+          case "$BODY" in
+            *'"status"'*) break ;;
+          esac
+          i=$((i + 1)); sleep 2
+        done
+
+        case "$BODY" in
+          *'<html'*|*'<!doctype'*|*'<!DOCTYPE'*)
+            echo "FAIL - /health returned HTML (a login/error page), not the health document:"
+            echo "$BODY" | head -c 200; exit 1 ;;
+          *'"status"'*) echo "OK - /health -> $BODY" ;;
+          *)
+            echo "FAIL - /health never returned a health document. Last body:"
+            echo "$BODY" | head -c 200; exit 1 ;;
+        esac
+
+        METRICS=$(curl -s --max-time 10 "$BASE/metrics" || true)
+        case "$METRICS" in
+          *http_requests_total*) echo "OK - /metrics exposes http_requests_total" ;;
+          *) echo "FAIL - /metrics missing or lacks http_requests_total"; exit 1 ;;
+        esac

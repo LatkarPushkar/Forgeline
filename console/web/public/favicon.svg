@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="112 112 800 800">
+  <!-- Forgeline mark (docs/brand), reversed on Forge Black: five Paper bars forming an F, the blue dot beside the middle bar. -->
+  <rect x="112" y="112" width="800" height="800" rx="160" fill="#0E1116"/>
+  <g fill="#F6F3EE">
+    <rect x="244" y="215" width="537" height="92" rx="26"/>
+    <rect x="244" y="341" width="204" height="92" rx="26"/>
+    <rect x="244" y="466" width="383" height="92" rx="26"/>
+    <rect x="244" y="591" width="204" height="92" rx="26"/>
+    <rect x="244" y="717" width="204" height="92" rx="26"/>
+  </g>
+  <circle cx="719" cy="511.5" r="51" fill="#4C9DF3"/>
+</svg>

@@ -1,0 +1,82 @@
+diff --git a/.claude/skills/factory/SKILL.md b/.claude/skills/factory/SKILL.md
+index 2cd101c..0252e6c 100644
+--- a/.claude/skills/factory/SKILL.md
++++ b/.claude/skills/factory/SKILL.md
+@@ -14,7 +14,7 @@ Transform any plain-English idea into a fully structured, working project using
+ | **Greenfield** | `/factory "<your idea>"` | The full pipeline below, from the requirements interview to prod |
+ | **Brownfield: adopt** | `/factory adopt <path-or-git-url> ["<change request>"]` | Onboard an existing codebase the factory did not build (see BROWNFIELD MODE), then, if a change request is given, run it through the normal change flow |
+ | **Change** | `/factory "<change to an existing factory project>"` | PHASE 0 detects the project and offers resume / change / new; works the same for adopted projects |
+-| **Tasks** | `/factory tasks <project> [--count N]` | Turn an adopted or factory-built project into validated coding tasks for evaluating AI (see TASK MODE) |
++| **Tasks** | `/factory tasks <project> [--count N]` | Turn an adopted or factory-built project into validated coding tasks for evaluating AI (see TASK MODE); `N` = how many seeded bug-fix tasks to plant (`mutate.mjs --count`, default 5) |
+ 
+ `$ARGUMENTS` contains the raw text after `/factory`. If it starts with `adopt` or `tasks`, follow that mode; if it is a local path to an existing repository or a git URL with no other text, treat it as `adopt`. Otherwise it is an idea (greenfield) or a change request (PHASE 0 decides).
+ 
+@@ -43,12 +43,13 @@ Reconcile edits exactly as at every checkpoint. On approval record `approvals.ba
+ - With a change request → run PHASE 0's **change** flow as written. It now works because `state.json` exists. Brownfield adjustments apply throughout that flow:
+   - **Knowledge graph**: every agent working on the change orients with `.factory/knowledge-graph.md`; the spec-writer lists a **BLAST RADIUS** (callers, tests and requirements of what it modifies) from it; the reviewer gets `node brownfield/graph.mjs impact <repo> <changed files>` for the diff; the graph is rebuilt after every merge (`node brownfield/graph.mjs build <repo>`).
+   - **No foundation slice and no scaffold**: the code already exists. Developers are told "You are MODIFYING an existing project you did not write: read the surrounding code first and follow the conventions in `.factory/spec.md`."
+-  - **Regression gate = the test baseline.** The full suite must stay at least as green as `test-baseline.json`; the pre-existing failures listed there are not blamed on slices (file them once as Jira Bugs labelled `factory-preexisting` so a human can schedule them).
+-  - **Coverage gate = no regression + new code ≥ 90%.** Legacy code is often under 90%, so the hard gate applies to the lines a slice adds or changes, and total coverage must not fall below the baseline.
++  - **Regression gate = the test baseline.** The full suite must stay at least as green as the baseline (`test-baseline.json` at adoption, re-run when each change is planned); tests that were already failing are not blamed on slices and never handed to their developer (file them once as Jira Bugs labelled `factory-preexisting` so a human can schedule them).
++  - **Red before green.** Every slice adds at least one test, and every new developer test must FAIL on a clean checkout of the pre-change code with only the tests copied in, and pass with the change (`redCheck` in `taskmode/lib.mjs`). A test that passes without the change cannot detect it: it goes back to the developer.
++  - **Coverage gate = changed lines ≥ 90% + no regression.** Legacy code is often under 90%, so the hard gate judges only the executable lines a slice adds or modifies (≥ 90%, `COVERAGE_MIN` overrides), and the total may not fall below the baseline (or below 90% when the baseline was above it). Coverage that cannot be measured FAILS the gate, unless the human recorded `"coverage": { "waived": "<reason>" }` in `.factory/project.json`; never write a waiver yourself.
+   - **Deploy**: if the project has no `deploy/` artifacts, the cicd-deployer writes them at the first deploy; a project that can't run in the cluster can `skip deploy` without blocking anything.
+   - **Design binding**: if there is no `design/` folder, the ux-designer documents the EXISTING UI as the design system (tokens and components read from the code) before any new UI work, so new screens match the old ones.
+-  - **Without Jira** (`skip jira`): use `brownfield/change.mjs` for the same flow with the same agents and gates, its state kept in `.factory/state.json`: `plan <slug> "<request>"` (story-writer stories + spec-writer delta spec, then **stop at Human Review**), `authorize <slug> <id>` (**only after the human approves in chat or the console - never on your own**), `build <slug> <id>` (developer → integration gate with baseline regression and changed-code coverage, 2 fix attempts → reviewer with one rework round → merge → cicd-deployer adapts deploy artifacts on the first deploy → dev → promote qa with the qa agent verifying live → promote uat with the product-manager in UAT_REVIEW → promote prod). A failed gate parks the change for the human.
+-- Without a change request → stop at `adopted` and tell the user how to continue (a change request, or task mode). `node brownfield/change.mjs approve-baseline <slug>` records Checkpoint B when the run is driven without Confluence; run it only after the human approves.
++  - **Without Jira** (`skip jira`): use `brownfield/change.mjs` for the same flow with the same agents and gates, its state kept in `.factory/state.json`: `plan <slug> "<request>"` (story-writer stories + spec-writer delta spec, then **stop at Human Review**), then `build <slug> <id>` once the human has authorized it (developer → integration gate: baseline regression, red-before-green, changed-line coverage, 2 fix attempts → reviewer with one rework round → merge → cicd-deployer adapts deploy artifacts on the first deploy → dev → promote qa with the qa agent verifying live → promote uat with the product-manager in UAT_REVIEW → promote prod; projects that don't deploy get local QA instead). A failed gate or a second CHANGES_REQUESTED parks the change for the human. **The human's moves are not yours to make**: `authorize` (Human Review → In Development), `rework` (one more round after the reviewer parked a change) and `deliver` (resume delivery of an approved change parked after merge) are refused to agents - `change.mjs` accepts them only from a person at a terminal who types the confirmation, or from the Factory Console's **Change requests** panel, and the pre-tool-use hook blocks you from running them. Tell the human which move is waiting and where to make it (the Console's **Change requests** on the project page, or `node brownfield/change.mjs <move> <slug> <id>` in their own terminal); a reply in chat is never the move. When the move is made (the console tells a waiting run), run `build <slug> <id>`: it carries on from the move (full build, extra rework round, or resumed delivery).
++- Without a change request → stop at `adopted` and tell the user how to continue (a change request, or task mode). `node brownfield/change.mjs approve-baseline <slug>` records Checkpoint B when the run is driven without Confluence; run it only after the human approves (Checkpoint B is an approval checkpoint like #1-#5; the human can also approve it under **Change requests** in the Console).
+ 
+ ---
+ 
+@@ -63,9 +64,9 @@ Reconcile edits exactly as at every checkpoint. On approval record `approvals.ba
+ | Bug-fix and rebuild tasks | `taskmode/mutate.mjs` (seeded, deterministic) and `taskmode/generate.mjs` (AI author) | starting states from existing code |
+ | Validate (no AI) | `taskmode/validate.mjs` | kept only if the hidden tests fail before and pass after, identically over 3 runs, with every pre-existing test green, no test edits and no leaks |
+ | Evaluate | `taskmode/solve.mjs --oracle`, then `--model <m>` | solver results from a leak-free sandbox |
+-| Evidence | `taskmode/report.mjs` | `evidence/REPORT.md` |
++| Evidence | `taskmode/report.mjs` | `output/{slug}-tasks/evidence/REPORT.md` |
+ 
+-**Wiring.** Point `taskmode/config.json` at the project: `repo` = `../output/{slug}`, `ref` = its current HEAD, and `featureTargets` = the unbuilt features from `.factory/analysis.md` / `requirements.md` ("Unbuilt" section) that can be built as a pure module with unit tests - each with `id`, `title`, `module` (the stub file), `testFile`, `area`, a one-paragraph binding `scope` (what is in, what is explicitly out), and optionally `context`. Show the human the list and the expected cost (about $1 per new-feature task, $0 for seeded tasks, a few cents per solver run with Haiku) and **wait for approval before any model call**. Then run, in order: `mine.mjs`, `newfeature.mjs --all`, `mutate.mjs --seed <n> --count <k>`, optionally `generate.mjs`, `validate.mjs all`, `solve.mjs --oracle` (must be 100%; anything less is a harness bug - stop and report), `solve.mjs --model haiku --skip-done` (and other models if the human asked), `report.mjs`. Publish `evidence/REPORT.md` to Confluence as "Task Factory Report". A task the reviewer agent does not approve is never published, even if the validator passes it.
++**Wiring.** Write a config for this project at `output/{slug}-tasks/taskmode.json` (never edit the shipped `taskmode/config.json`; one config per codebase): `repo` = `../{slug}`, `ref` = its current HEAD, `repoName` = `{slug}`, `tasksDir` = `tasks`, `runsDir` = `.runs`, `candidates` = `candidates.json`, and `featureTargets` = the unbuilt features from `.factory/analysis.md` / `requirements.md` ("Unbuilt" section) that can be built as a pure module with unit tests - each with `id`, `title`, `module` (the stub file), `testFile`, `area`, a one-paragraph binding `scope` (what is in, what is explicitly out), and optionally `context`. Show the human the list and the expected cost (about $1 per new-feature task, $0 for seeded tasks, a few cents per solver run with Haiku) and **wait for approval before any model call**. Then run every stage with `TASKMODE_CONFIG=output/{slug}-tasks/taskmode.json` set, in order: `mine.mjs`, `newfeature.mjs --all`, `mutate.mjs --seed <n> --count <N from the command, default 5>`, optionally `generate.mjs`, `validate.mjs all`, `solve.mjs --oracle` (must be 100%; anything less is a harness bug - stop and report), `solve.mjs --model haiku --skip-done` (and other models if the human asked), `report.mjs`. Publish `output/{slug}-tasks/evidence/REPORT.md` (the report goes next to the config) to Confluence as "Task Factory Report". A task the reviewer agent does not approve is never published, even if the validator passes it.
+ 
+ ---
+ 
+diff --git a/.claude/agents/codebase-analyst.md b/.claude/agents/codebase-analyst.md
+index e2b622e..696b3f5 100644
+--- a/.claude/agents/codebase-analyst.md
++++ b/.claude/agents/codebase-analyst.md
+@@ -115,12 +115,13 @@ Then a fenced ```json block:
+    "testFilePattern": "<regex matching test file paths>",
+    "sourceExtensions": [".ts"],
+    "test": {"runner": "vitest|jest|pytest|unittest|go|junit", "command": "<only for junit: a command that writes JUnit XML>", "reportPath": "<only for junit>"},
+-   "coverage": {"tool": "vitest|jest|pytest-cov|go|none"},
++   "coverage": {"tool": "vitest|jest|pytest-cov|coverage.py|go|none"},
+    "install": "<dependency install command>",
+    "deployable": true,
+-   "healthPath": "/health"
++   "healthPath": "/health",
++   "uatProbes": ["<extra GET paths a UAT smoke check should load, e.g. /login>"]
+  }}
+-The `profile` is how every later factory step (task generation, the integration gate, QA) runs this project: be exact. `runner` must be one of the listed values; use `junit` with a `command` for anything else. `deployable` is false for a library or CLI with no server.
++The `profile` is how every later factory step (task generation, the integration gate, QA) runs this project: be exact. `runner` must be one of the listed values; use `junit` with a `command` for anything else. `deployable` is false for a library or CLI with no server. For `coverage.tool`, name the tool the repo already declares (`coverage.py` for a Python project using `coverage` without pytest-cov); `none` only when nothing is installed or declared - then say so in section 6, because the brownfield coverage gate cannot pass until a tool is added or a human records a waiver. `uatProbes` lists pages or endpoints that must answer at UAT besides `healthPath` and `/` (omit for a non-deployable project).
+ 
+ ## 6. Risks and Tech Debt
+ | Risk | Evidence | Severity |
+diff --git a/.claude/hooks/pre-tool-use.ps1 b/.claude/hooks/pre-tool-use.ps1
+index 46ecc77..4b43e50 100644
+--- a/.claude/hooks/pre-tool-use.ps1
++++ b/.claude/hooks/pre-tool-use.ps1
+@@ -76,7 +76,12 @@ if ($shellTools -contains $toolName) {
+             @{ p = 'kubectl\s+delete\s+(ns|namespace)\b[^\r\n]*(factory-monitoring|factory-flags)\b'; r = 'deletes a SHARED factory-infra namespace' },
+             @{ p = 'kubectl\s+delete\b[^\r\n]*(--all-namespaces|\bnodes?\b|(^|\s)--all(\s|$))'; r = 'mass kubectl delete' },
+             # recursive permission change on root
+-            @{ p = 'chmod\s+-R\b[^\r\n]*\s/(\s|$)|chown\s+-R\b[^\r\n]*\s/(\s|$)';           r = 'recursive permission/owner change on /' }
++            @{ p = 'chmod\s+-R\b[^\r\n]*\s/(\s|$)|chown\s+-R\b[^\r\n]*\s/(\s|$)';           r = 'recursive permission/owner change on /' },
++            # a human's move on a brownfield change request: never made by an agent
++            # (brownfield/change.mjs also refuses without a terminal; the Factory Console
++            # makes these moves outside any tool call)
++            @{ p = 'change\.mjs\W+(authorize|rework|deliver)\b';                      r = 'authorize / rework / deliver on a change request is the human''s move: ask the human to make it in the Factory Console (Change requests) or in their own terminal' },
++            @{ p = 'FACTORY_HUMAN_MOVE';                                                    r = 'only the Factory Console may make a move on the human''s behalf' }
+         )
+         foreach ($rule in $rules) {
+             if ($cmd -imatch $rule.p) { Deny $rule.r }

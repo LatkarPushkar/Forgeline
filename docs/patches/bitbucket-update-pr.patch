@@ -1,0 +1,77 @@
+--- a/.claude/bitbucket/bitbucket.ps1
++++ b/.claude/bitbucket/bitbucket.ps1
+@@ -30,6 +30,9 @@
+ #   create-pr <slug> <src> <dest> <title> [desc]   Open (or reuse) a PR; prints "PR <id> <url>"
+ #   pr-for-branch <slug> <src>         Print the open PR id for a source branch (or NONE)
+ #   pr-info <slug> <prId>              Print "STATE <state> <url>"
++#   update-pr <slug> <prId> <desc|@file> [title]
++#                                      Replace the PR description (and title, if given);
++#                                      '@path' reads the description from a UTF-8 file
+ #   pr-diff <slug> <prId>              Print the PR's raw unified diff (what the reviewer reviews)
+ #   comment-pr <slug> <prId> <text>    Post a comment (the reviewer's remark)
+ #   approve-pr <slug> <prId>           Approve the PR
+@@ -118,7 +121,9 @@
+     try {
+         if ($Body) {
+             $json = $Body | ConvertTo-Json -Depth 10
+-            return Invoke-RestMethod -Uri $uri -Method $Method -Headers $headers -Body $json
++            # Send UTF-8 bytes: given a string, Windows PowerShell encodes the body
++            # as ISO-8859-1 and anything outside Latin-1 (arrows, emoji) arrives as '?'.
++            return Invoke-RestMethod -Uri $uri -Method $Method -Headers $headers -Body ([System.Text.Encoding]::UTF8.GetBytes($json))
+         }
+         else {
+             return Invoke-RestMethod -Uri $uri -Method $Method -Headers $headers
+@@ -376,6 +381,43 @@
+         Write-Host "STATE $($pr.state) $($pr.links.html.href)"
+     }
+ 
++    "update-pr" {
++        # update-pr <slug> <prId> <description | @file> [title]
++        # Replaces the description, and the title when one is given. A leading '@'
++        # reads the description from a UTF-8 file - the reliable way to pass
++        # multi-line markdown, which does not survive a command line intact.
++        $slug = Get-Slug $Args[0]
++        $prId = $Args[1]
++        $desc = $Args[2]
++        if (-not $prId -or -not $desc) {
++            Write-Error "Usage: update-pr <slug> <prId> <description | @file> [title]"
++            exit 1
++        }
++        if ($desc.StartsWith("@")) {
++            $file = $desc.Substring(1)
++            if (-not (Test-Path -LiteralPath $file)) { Write-Error "Description file not found: $file"; exit 1 }
++            $desc = [System.IO.File]::ReadAllText((Resolve-Path -LiteralPath $file).Path, [System.Text.Encoding]::UTF8)
++        }
++        $path = "/repositories/$Workspace/$slug/pullrequests/$prId"
++        $pr = Invoke-Bitbucket -Method GET -Path $path
++        # An update replaces the PR's editable fields, so resend what is not changing:
++        # Bitbucket rejects an update with no title, and drops reviewers left out of it.
++        $body = @{
++            title               = if ($Args[3]) { $Args[3] } else { $pr.title }
++            description         = $desc
++            reviewers           = @($pr.reviewers | Where-Object { $_ } | ForEach-Object { @{ uuid = $_.uuid } })
++            close_source_branch = [bool]$pr.close_source_branch
++        }
++        $res = Invoke-Bitbucket -Method PUT -Path $path -Body $body
++        # Compare what Bitbucket stored with what was sent (line endings aside), so
++        # an encoding problem is reported here instead of discovered on the page.
++        $norm = { param($s) ("$s" -replace "`r`n", "`n").Trim() }
++        if ((& $norm $res.description) -cne (& $norm $desc)) {
++            Write-Warning "PR $prId was updated, but the stored description differs from what was sent - check it on the page."
++        }
++        Write-Host "OK - updated PR $prId ($("$($res.description)".Length) chars) $($pr.links.html.href)"
++    }
++
+     "pr-diff" {
+         # pr-diff <slug> <prId> -> raw unified diff on stdout (what the reviewer
+         # reviews). Returned as text/plain, not JSON, so it bypasses Invoke-Bitbucket.
+--- a/.claude/bitbucket/README.md
++++ b/.claude/bitbucket/README.md
+@@ -93,6 +93,7 @@
+ | `bitbucket.ps1 create-pr <slug> <src> <dest> "<title>" ["<desc>"]` | Open (or reuse) a PR; prints `PR <id> <url>` |
+ | `bitbucket.ps1 pr-for-branch <slug> <src>` | Print the open PR id for a source branch (or `NONE`) |
+ | `bitbucket.ps1 pr-info <slug> <prId>` | Print `STATE <state> <url>` |
++| `bitbucket.ps1 update-pr <slug> <prId> "<desc>"\|@<file> ["<title>"]` | Replace the PR description (and the title, if given). `@path` reads the description from a UTF-8 file - use it for multi-line markdown. Reviewers and the close-branch setting are kept |
+ | `bitbucket.ps1 pr-diff <slug> <prId>` | Print the PR's raw unified diff (what the reviewer reviews) |
+ | `bitbucket.ps1 comment-pr <slug> <prId> "<text>"` | Post a comment (a reviewer remark) |
+ | `bitbucket.ps1 approve-pr <slug> <prId>` | Approve the PR |

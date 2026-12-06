@@ -1,0 +1,22 @@
+# ------------------------------------------------------------------------------
+# Jira credentials for the factory. (TEMPLATE - contains no real secrets)
+#
+# SETUP:
+#   1. Copy this file to  config.local.ps1  (same folder).
+#   2. Fill in your real values below.
+#   3. config.local.ps1 is gitignored - it will never be committed.
+#
+# jira.ps1 sources config.local.ps1 automatically, so once it exists you don't
+# need to export anything in your shell.
+#
+# Get an API token at: https://id.atlassian.com/manage-profile/security/api-tokens
+# ------------------------------------------------------------------------------
+
+$env:JIRA_SITE        = "https://YOURCOMPANY.atlassian.net"   # no trailing slash
+$env:JIRA_EMAIL       = "you@example.com"
+$env:JIRA_API_TOKEN   = "paste-your-api-token-here"
+$env:JIRA_PROJECT_KEY = "PROJ"
+
+# Optional - only set if your site names sub-tasks differently than "Sub-task"
+# (e.g. some sites use "Subtask"). Check Project settings -> Issue types.
+# $env:JIRA_SUBTASK_TYPE = "Subtask"

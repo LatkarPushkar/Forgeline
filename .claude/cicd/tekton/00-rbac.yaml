@@ -1,0 +1,67 @@
+# Tekton service account + permissions for the factory's build/deploy pipelines.
+# Namespace `factory-cicd` holds the Tasks, Pipelines and PipelineRuns; the deploy
+# Task needs to act on the per-project namespaces ({project}-dev/qa/uat/prod),
+# which is why the role is cluster-scoped.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: factory-cicd
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: factory-pipeline
+  namespace: factory-cicd
+---
+# Deliberately NOT cluster-admin. These are exactly the verbs the deploy + smoke
+# Tasks use: create/patch the app's own objects, read pods to wait for rollout,
+# and create the namespace on first deploy to an environment.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: factory-pipeline
+rules:
+  # patch: the project's own namespace.yaml is applied too, and `kubectl apply`
+  # patches an existing namespace (labels, last-applied annotation).
+  - apiGroups: [""]
+    resources: ["namespaces"]
+    verbs: ["get", "list", "create", "patch"]
+  - apiGroups: [""]
+    resources: ["services", "configmaps", "secrets", "persistentvolumeclaims", "serviceaccounts"]
+    verbs: ["get", "list", "create", "update", "patch", "delete"]
+  - apiGroups: [""]
+    resources: ["pods", "pods/log", "pods/portforward"]
+    verbs: ["get", "list", "watch", "create", "delete"]
+  - apiGroups: ["apps"]
+    resources: ["deployments", "statefulsets", "replicasets"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  - apiGroups: ["batch"]
+    resources: ["jobs"]
+    verbs: ["get", "list", "create", "delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: factory-pipeline
+subjects:
+  - kind: ServiceAccount
+    name: factory-pipeline
+    namespace: factory-cicd
+roleRef:
+  kind: ClusterRole
+  name: factory-pipeline
+  apiGroup: rbac.authorization.k8s.io
+---
+# Shared workspace for pipeline sources. cicd.ps1 copies the project's working
+# tree in here (rather than git-cloning), so builds match what is on disk and NO
+# Bitbucket credential ever enters the cluster.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: factory-source
+  namespace: factory-cicd
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 2Gi

@@ -1,0 +1,35 @@
+# Namespace + RBAC for the in-cluster Grafana Alloy collector.
+# Read-only discovery permissions - Alloy only lists/watches to find
+# scrape targets; it never modifies cluster state.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: factory-monitoring
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: alloy
+  namespace: factory-monitoring
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: factory-alloy
+rules:
+  - apiGroups: [""]
+    resources: ["pods", "services", "endpoints", "nodes", "namespaces"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: factory-alloy
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: factory-alloy
+subjects:
+  - kind: ServiceAccount
+    name: alloy
+    namespace: factory-monitoring

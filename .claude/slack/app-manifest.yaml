@@ -1,0 +1,38 @@
+# Slack app manifest for the Software Factory integration.
+#
+# Fastest setup path: https://api.slack.com/apps -> "Create New App"
+#   -> "From a manifest" -> pick your workspace -> paste this file -> Next -> Create.
+# It sets the app name and ALL required bot scopes in one step, so you never have
+# to add scopes by hand under OAuth & Permissions.
+#
+# (The manual equivalent is "Blank app" - what Slack used to call "From scratch" -
+# followed by adding the three scopes below yourself.)
+#
+# After creating: OAuth & Permissions -> "Install to Workspace" -> Allow, copy the
+# Bot User OAuth Token (xoxb-...), then in Slack run:  /invite @Software Factory
+# in the channel you want the factory to post to.
+
+display_information:
+  name: Software Factory
+  description: Human-in-the-loop notifications and approvals for the Software Factory pipeline
+  background_color: "#2c2d30"
+
+features:
+  bot_user:
+    display_name: Software Factory
+    always_online: false
+
+oauth_config:
+  scopes:
+    bot:
+      # Post messages (notifications and questions).
+      - chat:write
+      # Read replies in a PUBLIC channel - required for `slack.ps1 ask` to hear you.
+      - channels:history
+      # Same, for a PRIVATE channel. Harmless to keep both; you only use one.
+      - groups:history
+
+settings:
+  org_deploy_enabled: false
+  socket_mode_enabled: false
+  token_rotation_enabled: false

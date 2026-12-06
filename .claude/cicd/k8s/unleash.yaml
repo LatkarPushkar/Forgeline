@@ -1,0 +1,119 @@
+# Shared Unleash feature-flag server for all factory projects.
+# Installed by: cicd.ps1 flags   (idempotent)
+# Local-only cluster: the DB password and bootstrap tokens below are not real
+# secrets - the server is reachable only from the developer's machine/cluster.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: factory-flags
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: unleash-db-data
+  namespace: factory-flags
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: unleash-db
+  namespace: factory-flags
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: unleash-db }
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels: { app: unleash-db }
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          env:
+            - { name: POSTGRES_DB, value: unleash }
+            - { name: POSTGRES_USER, value: unleash }
+            - { name: POSTGRES_PASSWORD, value: unleash-local }
+          ports:
+            - containerPort: 5432
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "unleash"]
+            initialDelaySeconds: 5
+            periodSeconds: 5
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: unleash-db-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: unleash-db
+  namespace: factory-flags
+spec:
+  selector: { app: unleash-db }
+  ports:
+    - port: 5432
+      targetPort: 5432
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: unleash
+  namespace: factory-flags
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: unleash }
+  template:
+    metadata:
+      labels: { app: unleash }
+    spec:
+      containers:
+        - name: unleash
+          image: unleashorg/unleash-server:6
+          env:
+            - { name: DATABASE_HOST, value: unleash-db }
+            - { name: DATABASE_NAME, value: unleash }
+            - { name: DATABASE_USERNAME, value: unleash }
+            - { name: DATABASE_PASSWORD, value: unleash-local }
+            - { name: DATABASE_SSL, value: "false" }
+            # Bootstrap tokens so the factory client can talk to the Admin API
+            # and generated apps get a client token - local cluster only.
+            - { name: INIT_ADMIN_API_TOKENS, value: "*:*.factory-admin-token" }
+            - { name: INIT_CLIENT_API_TOKENS, value: "default:development.factory-client-token" }
+          ports:
+            - containerPort: 4242
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 4242
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            failureThreshold: 12
+          resources:
+            requests: { memory: "256Mi", cpu: "100m" }
+            limits: { memory: "512Mi" }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: unleash
+  namespace: factory-flags
+spec:
+  type: NodePort
+  selector: { app: unleash }
+  ports:
+    - port: 4242
+      targetPort: 4242
+      nodePort: 30242
