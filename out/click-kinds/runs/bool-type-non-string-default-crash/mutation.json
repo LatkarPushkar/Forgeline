@@ -1,0 +1,103 @@
+{
+  "mutants": 12,
+  "killed": 10,
+  "score": 0.833,
+  "results": [
+    {
+      "file": "src/click/types.py",
+      "line": 860,
+      "operator": "and-to-or",
+      "original": "``1`` and ``0`` are converted to ``True`` and ``False``. If the value is a",
+      "mutant": "``1`` or ``0`` are converted to ``True`` and ``False``. If the value is a",
+      "killed": false
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 860,
+      "operator": "true-false",
+      "original": "``1`` and ``0`` are converted to ``True`` and ``False``. If the value is a",
+      "mutant": "``1`` and ``0`` are converted to ``False`` and ``False``. If the value is a",
+      "killed": false
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 869,
+      "operator": "negate-if",
+      "original": "if isinstance(value, int):",
+      "mutant": "if not (isinstance(value, int)):",
+      "killed": true
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 870,
+      "operator": "negate-if",
+      "original": "if value == 1:",
+      "mutant": "if not (value == 1):",
+      "killed": true
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 870,
+      "operator": "eq-to-ne",
+      "original": "if value == 1:",
+      "mutant": "if value != 1:",
+      "killed": true
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 871,
+      "operator": "true-false",
+      "original": "return True",
+      "mutant": "return False",
+      "killed": true
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 871,
+      "operator": "return-none",
+      "original": "return True",
+      "mutant": "return None",
+      "killed": true
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 872,
+      "operator": "negate-if",
+      "original": "if value == 0:",
+      "mutant": "if not (value == 0):",
+      "killed": true
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 872,
+      "operator": "eq-to-ne",
+      "original": "if value == 0:",
+      "mutant": "if value != 0:",
+      "killed": true
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 873,
+      "operator": "false-true",
+      "original": "return False",
+      "mutant": "return True",
+      "killed": true
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 873,
+      "operator": "return-none",
+      "original": "return False",
+      "mutant": "return None",
+      "killed": true
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 875,
+      "operator": "negate-if",
+      "original": "if not isinstance(value, str):",
+      "mutant": "if not (not isinstance(value, str)):",
+      "killed": true
+    }
+  ]
+}

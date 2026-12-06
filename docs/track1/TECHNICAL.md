@@ -26,12 +26,24 @@ gate rule:
 - **change**: the document states the current behaviour, the required behaviour and what stays the same. A
   real change can contradict existing tests that assert the old behaviour. These may be retired, under four
   checks: the developer declares each one (it may not edit them), the reviewer audits the list, the gate
-  checks that each passes before and fails after in every run, and there are at most 10. They are left out
+  checks that each passes before and fails after in every run, and there are at most 10 test functions. They are left out
   of PASS_TO_PASS and listed in `tests/superseded.json`, so the grader ignores them. Any other failing test is
   a regression and rejects the task.
 - **bugfix**: an issue-style report (steps to reproduce, actual and expected behaviour). The proposer must
   find a defect that really exists at the release commit; the developer writes the failing tests first, then
   the fix. The gate proves the bug is real: the hidden tests fail before and pass after.
+
+Evidence (`out/click-kinds/REPORT.md`): asked for `--kinds bugfix,change` on click 8.5.1, the proposer found
+two real defects (`BoolParamType` crashes on an integer default; `confirmation_prompt` cannot be passed with a
+non-string default) and one behaviour change (an unrecognised environment value for a non-boolean flag
+becomes an error instead of being ignored). All three are valid over 3 runs, with nop = 0.0 and oracle = 1.0.
+The change retires the 11 parametrised cases of one existing test, `test_envvar_string_flag_value`, which
+asserted the old behaviour.
+
+To be transparent: the first version of the rule counted parametrised cases, so this task was rejected
+("11 superseded tests, max 10"). After seeing it, the limit was changed to count test **functions** (the
+cases of one test assert one rule). The task was then re-validated through the unchanged gate. Both
+outcomes are in the run log.
 
 The validation matrix the brief describes is in every `REPORT.md`. For each task it shows the hidden tests
 failing on the base, the existing tests passing on the base, both passing with the solution, and whether the

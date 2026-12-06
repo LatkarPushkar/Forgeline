@@ -1,0 +1,104 @@
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+.................FF.F.......F.FF................x....................... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 26%]
+........................................................................ [ 29%]
+........................................................................ [ 32%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+....................................................ssssssssssssssssssss [ 64%]
+s..................ss................................................... [ 66%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+.......................s................................................ [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 98%]
+...........................                                              [100%]
+=================================== FAILURES ===================================
+_____________________ test_ac1_string_default_enter_enter ______________________
+
+    def test_ac1_string_default_enter_enter():
+        r = run("\n\n")
+>       assert r.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = <Result SystemExit(1)>.exit_code
+
+tests/test_bugfix_confirmation_prompt_with_default.py:22: AssertionError
+_________________ test_ac2_int_default_enter_and_typed_default _________________
+
+    def test_ac2_int_default_enter_and_typed_default():
+        r = run("\n5\n", default=5, type=int)
+>       assert r.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = <Result SystemExit(1)>.exit_code
+
+tests/test_bugfix_confirmation_prompt_with_default.py:28: AssertionError
+___________________ test_ac4_default_used_mismatch_restarts ____________________
+
+    def test_ac4_default_used_mismatch_restarts():
+        r = run("\nalice\n\n\n")
+>       assert r.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = <Result SystemExit(1)>.exit_code
+
+tests/test_bugfix_confirmation_prompt_with_default.py:43: AssertionError
+_____________________________ test_ac9_hide_input ______________________________
+
+    def test_ac9_hide_input():
+        r = run("\n\n", hide_input=True)
+>       assert r.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = <Result SystemExit(1)>.exit_code
+
+tests/test_bugfix_confirmation_prompt_with_default.py:104: AssertionError
+______________________ test_ac11_custom_confirmation_text ______________________
+
+    def test_ac11_custom_confirmation_text():
+        r = run("\n\n", cp="Again")
+>       assert r.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = <Result SystemExit(1)>.exit_code
+
+tests/test_bugfix_confirmation_prompt_with_default.py:121: AssertionError
+_______________________________ test_ac12_option _______________________________
+
+    def test_ac12_option():
+        @click.command()
+        @click.option("--name", prompt=True, default="bob", confirmation_prompt=True)
+        def hello(name):
+            click.echo(f"Hello {name}")
+    
+        r = CliRunner().invoke(hello, input="\n\n")
+>       assert r.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = <Result SystemExit(1)>.exit_code
+
+tests/test_bugfix_confirmation_prompt_with_default.py:132: AssertionError
+-------------- generated xml file: /task/validation/run2-base.xml --------------
+=========================== short test summary info ============================
+FAILED tests/test_bugfix_confirmation_prompt_with_default.py::test_ac1_string_default_enter_enter
+FAILED tests/test_bugfix_confirmation_prompt_with_default.py::test_ac2_int_default_enter_and_typed_default
+FAILED tests/test_bugfix_confirmation_prompt_with_default.py::test_ac4_default_used_mismatch_restarts
+FAILED tests/test_bugfix_confirmation_prompt_with_default.py::test_ac9_hide_input
+FAILED tests/test_bugfix_confirmation_prompt_with_default.py::test_ac11_custom_confirmation_text
+FAILED tests/test_bugfix_confirmation_prompt_with_default.py::test_ac12_option
+6 failed, 2444 passed, 24 skipped, 31000 deselected, 1 xfailed in 13.63s

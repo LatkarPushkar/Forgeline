@@ -1,0 +1,267 @@
+{
+  "baseline": {
+    "repo": "pallets/click",
+    "url": "https://github.com/pallets/click.git",
+    "ref": "8.5.1",
+    "commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+    "license": "BSD-3-Clause",
+    "passed": 2356,
+    "failed": 0,
+    "skipped": 103,
+    "upstream_main_checked": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+    "at": "2026-12-06T21:14:19"
+  },
+  "tasks": [
+    {
+      "task": "click-bugfix-bool-type-non-string-default-crash",
+      "feature": {
+        "id": "bool-type-non-string-default-crash",
+        "kind": "bugfix",
+        "title": "BoolParamType crashes with AttributeError on an integer default such as 1 or 0",
+        "area": "parameter types & validation",
+        "interaction": "CLI behaviour",
+        "module": "src/click/types.py",
+        "summary": "With `@click.option('--x', type=bool, default=1)`, running the command with no arguments crashes. `BoolParamType.convert` passes the int to `str_to_bool`, which calls `1.strip()` and raises `AttributeError: 'int' object has no attribute 'strip'`. `click.BOOL.convert(0, None, None)` crashes the same way. Older Click accepted values equal to True or False (`value in {False, True}`). The fix: 1 and 0 convert to True and False, and any other non-string value gives a normal 'is not a valid boolean' usage error instead of a traceback.",
+        "rules": [
+          "`click.BOOL.convert(1, None, None)` returns True and `click.BOOL.convert(0, None, None)` returns False (the return type is bool, not int).",
+          "A real bool is still returned unchanged.",
+          "`type=bool, default=1` with no command-line value gives the command `True`; `default=0` gives `False`.",
+          "Any other non-str value (for example 2, 1.5, or an object) raises BadParameter with the existing \"{value!r} is not a valid boolean. Recognized values: ...\" message, never AttributeError.",
+          "`BoolParamType.str_to_bool` returns None for a non-str value it does not recognize, instead of raising.",
+          "String handling (strip, lower-case, the `bool_states` lookup) is unchanged, and so are all existing string inputs and env var handling."
+        ],
+        "why_realistic": "Writing `default=1` or `default=0` for a bool option is common, especially when the value comes from config. A raw AttributeError from inside Click is clearly a defect, and older versions accepted these values.",
+        "not_upstream_because": "No 8.5.1 or 8.6.0 changelog entry touches BoolParamType conversion, and none of the listed upstream commits changes `types.py` boolean handling."
+      },
+      "status": "valid",
+      "review": {
+        "verdict": "APPROVED",
+        "test_issues": [
+          "Non-blocking: test_crit3, test_crit9, test_crit10_* and test_crit11 already pass on the 8.5.1 code. That is fine, because criteria 3, 9, 10 and 11 ask for unchanged behaviour, and these tests guard against regressions. The tests that actually catch the bug are crit1, crit2, crit4, crit5, crit6, crit7 and crit8. Each of them hits AttributeError on the old code, where str_to_bool calls .strip() on any value that is not a bool.",
+          "Non-blocking: test_crit10_envvar_unchanged and test_crit11_flag_defaults check only r.output, not r.exit_code == 0. They still fail if the behaviour is wrong, because the output would not match. Adding an exit-code check would make them stricter.",
+          "Non-blocking: test_crit5 includes literal `None` and `1.0`, and neither appears in criterion 5's example list. Both are covered by its general rule, 'any other non-str value raises BadParameter'. `1.0` is also consistent with Out of scope ('accepting 1.0' is not wanted) and with `0.0`, which is listed. A solver that used `value == 1` would already fail on 0.0, so these cases don't treat anyone unfairly.",
+          "Verified statically: the reference fix checks isinstance(bool) first, then int 1/0, then returns None for other non-str values. It hard-codes no test answers. The error message in convert() uses `', '.join(sorted(bool_states))`, which matches test_crit6's exact-string assertion. With default=2, the BadParameter goes through the normal default-conversion path, so crit7 gets exit code 2 and the 'Error: Invalid value for '--x': 2 is not a valid boolean.' text. I could not run pytest here because the shell refused the command, so these conclusions come from reading the code."
+        ],
+        "document_issues": [
+          "Minor: criterion 5 says '`None`-like placeholder objects'. It should say literal `None`, because the test passes `None` itself.",
+          "Minor: criterion 5's example list could include `1.0`. The test asserts that 1.0 raises, and the doc currently states this only indirectly, through the 'Out of scope' line and the general rule."
+        ]
+      },
+      "test_file": "tests/test_bugfix_bool_type_non_string_default_crash.py",
+      "ignored_changes": [],
+      "kind": "bugfix",
+      "superseded": [],
+      "cost_usd": 0.879,
+      "f2p": 17,
+      "p2p": 2444,
+      "reasons": [],
+      "matrix": {
+        "base": {
+          "f2p_failing": 17,
+          "p2p_passing": 2444
+        },
+        "solution": {
+          "f2p_passing": 17,
+          "p2p_passing": 2444
+        },
+        "f2p": 17,
+        "p2p": 2444,
+        "superseded": 0,
+        "identical_runs": true
+      },
+      "superseded_count": 0,
+      "harbor": {
+        "nop": {
+          "reward": 0.0,
+          "expected": 0.0,
+          "ok": true,
+          "seconds": 44
+        },
+        "oracle": {
+          "reward": 1.0,
+          "expected": 1.0,
+          "ok": true,
+          "seconds": 45
+        }
+      },
+      "mutation": {
+        "mutants": 12,
+        "killed": 10,
+        "score": 0.833
+      }
+    },
+    {
+      "task": "click-change-non-bool-flag-envvar-strict",
+      "feature": {
+        "id": "non-bool-flag-envvar-strict",
+        "kind": "change",
+        "title": "An unrecognized env var value for a non-boolean flag is an error instead of being silently ignored",
+        "area": "environment variables & defaults",
+        "interaction": "env var",
+        "module": "src/click/core.py",
+        "summary": "Current behaviour: for a flag with an explicit non-bool `flag_value` (for example `--upper` with `flag_value='upper'`), `Option.value_from_envvar` returns None when the variable holds something that is neither the flag value nor a recognized boolean, such as `MYAPP_UPPER=maybe`. The option then quietly falls back to its default. A boolean flag given the same value already fails with \"'maybe' is not a valid boolean\". New behaviour: the non-boolean flag raises the same BadParameter, naming the env var, so typos in configuration surface.",
+        "rules": [
+          "If the env var value equals `flag_value`, it still activates the flag and returns `flag_value`.",
+          "A truthy boolean string ('1', 'yes', 'true', ...) still yields `flag_value`.",
+          "A falsy boolean string still yields False.",
+          "An empty or absent variable is still treated as unset.",
+          "Any other value raises BadParameter for that option (exit code 2 under CliRunner). The message lists the recognized boolean values and the flag value, and names the env var when `show_envvar` is set, as other envvar errors do.",
+          "Applies equally to explicit `envvar=` and to `auto_envvar_prefix`.",
+          "Command-line handling of flags is unchanged.",
+          "Existing tests asserting the silent fallback may be retired."
+        ],
+        "why_realistic": "Ignoring a misconfigured environment variable is a classic source of production surprises. Aligning non-bool flags with bool flags removes an inconsistency inside the same method.",
+        "not_upstream_because": "The 8.6.0 changelog has no envvar behaviour change for flags. Its only envvar items are 8.5.1 display fixes for `show_envvar`."
+      },
+      "status": "valid",
+      "review": {
+        "verdict": "CHANGES_REQUESTED",
+        "test_issues": [
+          "Acceptance criterion 18 (a flag_value of None or a boolean follows the boolean-flag rules) has no hidden test. That matters because the reference implementation contradicts it. A flag with flag_value=None and no explicit type gets STRING from _pick_type, so is_bool_flag is False and it takes the non-bool branch in Option.value_from_envvar (core.py:3601). There the env var text 'None' equals str(None) at core.py:3609-3612 and returns flag_value None. The document says 'None' is 'not matched against flag_value and raises the boolean flag error'. Any other bad value, such as 'foo', hits `if self.flag_value is None or isinstance(self.flag_value, bool): return None` (core.py:3618-3619) and is silently ignored. Under AC18 it should raise the boolean error with exit code 2. A solver who follows AC18 literally would produce different behaviour from the reference, and nothing checks it either way.",
+          "The retained, non-superseded existing test tests/test_options.py::test_envvar_string_flag_value[None-foo-None0] (flag_value=None, env 'foo', expects exit 0 and None) asserts the silent fallback that AC18 and AC16 say must go ('Tests that assert the silent fallback for an unrecognized value are retired or inverted'). Either it belongs in SUPERSEDED with the reference changed to raise, or AC18 must be rewritten to describe the current None/bool behaviour. As things stand, a solver who correctly implements AC18 breaks a test that is still graded.",
+          "The existing parametrized rows with flag_value=True or False and explicit type=str (core.py:3618 branch) are also silently ignored by the reference. AC18 says boolean flag_values raise the boolean error. No test pins either reading, so the rule is ambiguous and unverified.",
+          "Several hidden tests already pass on the pre-change code: test_exact_match, test_truthy, test_falsy, test_empty_is_unset, test_command_line_wins, test_command_line_value_still_error, test_boolean_flag_unchanged and the valid branch of test_feature_switches. These are acceptable regression guards, but the change itself is gated only by the error-path tests. test_case_sensitive_flag_value and test_feature_switches_each_validated assert only the exit code, so they would also pass with a wrong error message. That is minor.",
+          "test_boolean_flag_unchanged checks only the message prefix. It does not pin AC13's requirement that the boolean-flag list keeps its leading empty-string entry, so a solver that wrongly drops '' from the shared boolean message would still pass."
+        ],
+        "document_issues": [
+          "AC18 and the 'Required behaviour' paragraph on None and boolean flag_values contradict the reference implementation. The reference matches the text 'None' against str(None) and silently ignores unrecognized values for None or bool flag_values instead of raising the boolean flag error. Pick one behaviour, state it precisely, and include the case where a non-bool type (for example type=str) is combined with a bool or None flag_value. Then align the reference, the hidden tests and the SUPERSEDED list with it.",
+          "The document does not say what 'treated as a boolean flag' means when the option is not actually a BoolParamType flag, for example flag_value=None without a type, or flag_value=True with type=str. It never says whether the boolean-flag error comes from type conversion or from the env var reader. The solver cannot work out the intended code path.",
+          "Criterion 8 says that with several env var names 'all of them are listed', but it gives no exact format. The test asserts \"(env var: 'A_UP', 'B_UP')\". That format can be inferred from Click's existing hint code (core.py:3260), but it would be fairer to put an example in the document."
+        ]
+      },
+      "test_file": "tests/test_change_non_bool_flag_envvar_strict.py",
+      "ignored_changes": [],
+      "kind": "change",
+      "superseded": [
+        "tests/test_options.py::test_envvar_string_flag_value[ bar -BAR-None]",
+        "tests/test_options.py::test_envvar_string_flag_value[ bar -bar-None]",
+        "tests/test_options.py::test_envvar_string_flag_value[42-42-None]",
+        "tests/test_options.py::test_envvar_string_flag_value[42-foo-None]",
+        "tests/test_options.py::test_envvar_string_flag_value[BAR-bar-None]",
+        "tests/test_options.py::test_envvar_string_flag_value[None-foo-None1]",
+        "tests/test_options.py::test_envvar_string_flag_value[bar- bar -None]",
+        "tests/test_options.py::test_envvar_string_flag_value[bar-BAR-None]",
+        "tests/test_options.py::test_envvar_string_flag_value[bar-bar random-None]",
+        "tests/test_options.py::test_envvar_string_flag_value[bar-random bar-None]",
+        "tests/test_options.py::test_envvar_string_flag_value[bar-random-None]"
+      ],
+      "cost_usd": 1.661,
+      "f2p": 10,
+      "p2p": 2443,
+      "reasons": [],
+      "matrix": {
+        "base": {
+          "f2p_failing": 10,
+          "p2p_passing": 2443
+        },
+        "solution": {
+          "f2p_passing": 10,
+          "p2p_passing": 2443
+        },
+        "f2p": 10,
+        "p2p": 2443,
+        "superseded": 11,
+        "identical_runs": true
+      },
+      "superseded_count": 11,
+      "harbor": {
+        "nop": {
+          "reward": 0.0,
+          "expected": 0.0,
+          "ok": true,
+          "seconds": 43
+        },
+        "oracle": {
+          "reward": 1.0,
+          "expected": 1.0,
+          "ok": true,
+          "seconds": 44
+        }
+      },
+      "mutation": {
+        "mutants": 4,
+        "killed": 2,
+        "score": 0.5
+      }
+    },
+    {
+      "task": "click-bugfix-confirmation-prompt-with-default",
+      "feature": {
+        "id": "confirmation-prompt-with-default",
+        "kind": "bugfix",
+        "title": "confirmation_prompt cannot be passed when the user accepts a non-empty or non-string default",
+        "area": "prompts & confirmation",
+        "interaction": "CLI behaviour",
+        "module": "src/click/termui.py",
+        "summary": "Take `click.prompt('Name', default='bob', confirmation_prompt=True)` (or an option with `prompt=True, default='bob', confirmation_prompt=True`). If the user presses Enter to accept the default, `value` becomes 'bob'. Pressing Enter at 'Repeat for confirmation' then re-asks forever, because `is_empty` is False, and with CliRunner input '\\n\\n' this ends in Abort. With a non-string default like `default=5, type=int`, typing '5' at the confirmation never matches, because `'5' != 5`, so the user gets an endless 'The two entered values do not match.' loop. The fix: an empty confirmation accepts an empty first entry (the default), and the comparison uses the text the user typed.",
+        "rules": [
+          "If the first entry was empty and the default was used, an empty confirmation entry is accepted and the converted default is returned.",
+          "If the first entry was empty and the default was used, typing `str(default)` at the confirmation is also accepted.",
+          "If the first entry was non-empty, the confirmation must equal that typed text exactly, as before. An empty confirmation still re-asks, and a different value still prints 'Error: The two entered values do not match.' and restarts.",
+          "Comparison happens on raw strings, never between a str and a non-str default.",
+          "Behaviour with `default=None` (keep asking until input) and with `default=''` (the existing test) is unchanged.",
+          "Works the same with `hide_input=True`.",
+          "Testable with CliRunner: `input='\\n\\n'` with `default='bob'` returns 'bob'; `input='\\n5\\n'` with `default=5, type=int` returns 5."
+        ],
+        "why_realistic": "Options with a default and a confirmation prompt (for example a username or an initial password) are common. Today pressing Enter twice aborts the program, which is plainly wrong.",
+        "not_upstream_because": "The upstream changelog has no entry about confirmation prompts or defaults since 8.5.1, and the prompt loop in `termui.prompt` is untouched by the listed commits."
+      },
+      "status": "valid",
+      "review": {
+        "verdict": "APPROVED",
+        "test_issues": [
+          "Non-blocking: test_ac5_typed_must_match_exactly, test_ac5_empty_confirmation_reasks_without_error, test_ac5_typed_equal_to_default_empty_confirmation_reasks, the second half of test_ac6, test_ac7_default_none, test_ac8_empty_string_default, test_ac10_default_conversion_failure and test_ac13_no_confirmation all pass on the pre-change code. That's expected: they guard against regressions for ACs 5-8, 10 and 13, which say behaviour stays as it is today. The fix is still pinned, because test_ac1, test_ac2, test_ac3, test_ac4, test_ac9, test_ac11 and test_ac12 each fail on 8.5.1. I traced each one through the old loop: the empty confirmation is re-asked until the input runs out and the command aborts, or '5' is compared with the int 5 and never matches.",
+          "Non-blocking: in test_ac9, the check `\"alice\" not in r.output` cannot fail. It also passes before the fix, because CliRunner never echoes hidden input. It adds nothing, but it doesn't hurt, since the same test's other assertions (exit_code 0 and the endswith check) do fail on the old code.",
+          "Non-blocking (reference hygiene): the implementation diff rewrites all 1024 lines of src/click/termui.py, which is almost certainly a line-ending (CRLF/LF) change. The logic change is small and correct (lines 261-292: track used_default and keep the raw typed text; when the default was used, accept a confirmation of '' or str(default); otherwise require the confirmation to equal the typed text exactly; an empty confirmation is re-asked only when the first entry was typed). Restore the original line endings so the golden patch is minimal and applies cleanly.",
+          "Tracing summary: I checked every test against the reference by hand and all of them pass, including default='' (a '' confirmation matches, 'x' is a mismatch), int defaults ('\\n5\\n', '7\\n5\\n', '05' vs '5'), default=None re-asking, and AC10 (conversion of default 'abc' fails, the 'Error:' re-prompt runs, no confirmation is asked, the input runs out and the command exits 1). Every test traces to a numbered AC or to an example in the document. Exact-output assertions (ac2, ac11, ac12, ac13) match the formats given in the document's Examples and follow from the unchanged prompt-building rules. Caveat: the Bash commands to run git diff and pytest were blocked by approval prompts, so this result comes from reading termui.py, not from a test run."
+        ],
+        "document_issues": [
+          "Minor: AC11's exact expected output ('N [bob]: \\nAgain: \\n...') depends on the ': ' suffix being added to a custom confirmation string. The document implies this ('shown as the confirmation prompt text'; the default prompt suffix is unchanged) but never shows a custom-string output example. Consider adding one line, e.g. `confirmation_prompt=\"Again\"` \u2192 `Again: `.",
+          "Minor: AC6's sentence 'Typing `5` when the default is `5` (non-empty first entry `5`) with confirmation `5` is accepted' is awkwardly worded but clear enough. Consider rephrasing to 'input \"5\\n5\\n\" with default=5, type=int returns 5'."
+        ]
+      },
+      "test_file": "tests/test_bugfix_confirmation_prompt_with_default.py",
+      "ignored_changes": [],
+      "kind": "bugfix",
+      "superseded": [],
+      "cost_usd": 0.636,
+      "f2p": 6,
+      "p2p": 2444,
+      "reasons": [],
+      "matrix": {
+        "base": {
+          "f2p_failing": 6,
+          "p2p_passing": 2444
+        },
+        "solution": {
+          "f2p_passing": 6,
+          "p2p_passing": 2444
+        },
+        "f2p": 6,
+        "p2p": 2444,
+        "superseded": 0,
+        "identical_runs": true
+      },
+      "superseded_count": 0,
+      "harbor": {
+        "nop": {
+          "reward": 0.0,
+          "expected": 0.0,
+          "ok": true,
+          "seconds": 41
+        },
+        "oracle": {
+          "reward": 1.0,
+          "expected": 1.0,
+          "ok": true,
+          "seconds": 43
+        }
+      },
+      "mutation": {
+        "mutants": 9,
+        "killed": 6,
+        "score": 0.667
+      }
+    }
+  ]
+}

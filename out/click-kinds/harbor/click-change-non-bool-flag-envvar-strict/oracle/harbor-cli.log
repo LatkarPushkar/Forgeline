@@ -1,0 +1,28 @@
+  1/1 Mean: 1.000 ---------------------------------------- 0:00:36 0:00:00
+adhoc � oracle
++-----------------------------+
+| Trials | Exceptions |  Mean |
+|--------+------------+-------|
+|      1 |          0 | 1.000 |
++-----------------------------+
+
++----------------+
+| Reward | Count |
+|--------+-------|
+| 1.0    |     1 |
++----------------+
+
+Job Info
+Total runtime: 36s
+Results written to 
+C:\Users\PushKar\Desktop\forgeline-click\out\click-kinds\harbor\click-change-no
+n-bool-flag-envvar-strict\oracle\2026-12-06__21-40-15\result.json
+Inspect results by running `harbor view 
+C:\Users\PushKar\Desktop\forgeline-click\out\click-kinds\harbor\click-change-no
+n-bool-flag-envvar-strict\oracle`
+Share results by running `harbor upload 
+C:\Users\PushKar\Desktop\forgeline-click\out\click-kinds\harbor\click-change-no
+n-bool-flag-envvar-strict\oracle\2026-12-06__21-40-15`
+
+
+--- stderr ---

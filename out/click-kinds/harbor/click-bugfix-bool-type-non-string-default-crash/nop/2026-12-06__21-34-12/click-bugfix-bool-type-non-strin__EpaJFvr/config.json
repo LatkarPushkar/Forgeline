@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "C:\\Users\\PushKar\\Desktop\\forgeline-click\\out\\click-kinds\\tasks\\click-bugfix-bool-type-non-string-default-crash"
+    },
+    "trial_name": "click-bugfix-bool-type-non-strin__EpaJFvr",
+    "trials_dir": "C:\\Users\\PushKar\\Desktop\\forgeline-click\\out\\click-kinds\\harbor\\click-bugfix-bool-type-non-string-default-crash\\nop\\2026-12-06__21-34-12",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "90b674fe-ef40-446e-9393-fa533b54f82d"
+}

@@ -104,7 +104,7 @@ def source_roots() -> list[str]:
 MODELS = {"proposer": "opus", "story-writer": "sonnet", "developer": "sonnet", "reviewer": "opus"}
 VALIDATION_RUNS = 3
 MIN_F2P = 3
-MAX_SUPERSEDED = 10  # a "change" task may retire at most this many existing tests that assert the old behaviour
+MAX_SUPERSEDED = 10  # a "change" task may retire at most this many existing test functions (old behaviour)
 
 # The three kinds of task the factory makes (the hackathon brief: "a new feature, a change of feature, or a bug fix").
 KINDS = {
@@ -776,8 +776,10 @@ def validate_one(fid: str, runs: int) -> dict:
                         and any(k == d or k.endswith("::" + d.split("::")[-1]) and k.split("::")[0] == d.split("::")[0]
                                 for d in declared)
                         and all(aft.get(k) == "failed" for _, aft in runs_out))
-    if len(superseded) > MAX_SUPERSEDED:
-        reasons.append(f"{len(superseded)} superseded tests (max {MAX_SUPERSEDED})")
+    # the limit counts test FUNCTIONS: the parametrised cases of one test assert one rule and count once
+    superseded_funcs = sorted({k.split("[")[0] for k in superseded})
+    if len(superseded_funcs) > MAX_SUPERSEDED:
+        reasons.append(f"{len(superseded_funcs)} superseded test functions (max {MAX_SUPERSEDED})")
     if declared and not superseded:
         reasons.append(f"declared superseded tests do not fail with the change: {sorted(declared)[:5]}")
     p2p = sorted(k for k, v in old(before0).items() if v == "passed" and k not in superseded) + moved

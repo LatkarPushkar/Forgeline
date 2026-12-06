@@ -1,0 +1,12 @@
+{
+    "jobs_dir": "C:\\Users\\PushKar\\Desktop\\forgeline-click\\out\\click-kinds\\harbor\\click-change-non-bool-flag-envvar-strict\\oracle",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "C:\\Users\\PushKar\\Desktop\\forgeline-click\\out\\click-kinds\\tasks\\click-change-non-bool-flag-envvar-strict"
+        }
+    ]
+}

@@ -1,0 +1,182 @@
+{
+  "prompt": "TASK-FACTORY MODE (not a factory run: no Jira, no Confluence, no files to write).\n    The repository in your working directory is pallets/click at release 8.5.1. A developer will\n    make the behaviour change below (task kind: change); another engineer must be able to do it from your document alone.\n\n    TASK: {\n  \"id\": \"non-bool-flag-envvar-strict\",\n  \"kind\": \"change\",\n  \"title\": \"An unrecognized env var value for a non-boolean flag is an error instead of being silently ignored\",\n  \"area\": \"environment variables & defaults\",\n  \"interaction\": \"env var\",\n  \"module\": \"src/click/core.py\",\n  \"summary\": \"Current behaviour: for a flag with an explicit non-bool `flag_value` (for example `--upper` with `flag_value='upper'`), `Option.value_from_envvar` returns None when the variable holds something that is neither the flag value nor a recognized boolean, such as `MYAPP_UPPER=maybe`. The option then quietly falls back to its default. A boolean flag given the same value already fails with \\\"'maybe' is not a valid boolean\\\". New behaviour: the non-boolean flag raises the same BadParameter, naming the env var, so typos in configuration surface.\",\n  \"rules\": [\n    \"If the env var value equals `flag_value`, it still activates the flag and returns `flag_value`.\",\n    \"A truthy boolean string ('1', 'yes', 'true', ...) still yields `flag_value`.\",\n    \"A falsy boolean string still yields False.\",\n    \"An empty or absent variable is still treated as unset.\",\n    \"Any other value raises BadParameter for that option (exit code 2 under CliRunner). The message lists the recognized boolean values and the flag value, and names the env var when `show_envvar` is set, as other envvar errors do.\",\n    \"Applies equally to explicit `envvar=` and to `auto_envvar_prefix`.\",\n    \"Command-line handling of flags is unchanged.\",\n    \"Existing tests asserting the silent fallback may be retired.\"\n  ],\n  \"why_realistic\": \"Ignoring a misconfigured environment variable is a classic source of production surprises. Aligning non-bool flags with bool flags removes an inconsistency inside the same method.\",\n  \"not_upstream_because\": \"The 8.6.0 changelog has no envvar behaviour change for flags. Its only envvar items are 8.5.1 display fixes for `show_envvar`.\"\n}\n\n    Read the relevant code first.\n    Then write the requirement document as Markdown, in this order:\n    # <title>\n    ## Background            (why the current behaviour should change, 2-4 sentences)\n    ## Current behaviour     (what the library does today, with a concrete example)\n    ## Required behaviour    (what it must do instead)\n    ## Acceptance criteria   (numbered, observable and testable: inputs -> exact new outputs, messages,\n                              exceptions; state explicitly which old behaviour is replaced and what stays)\n    ## Public interface      (affected names and signatures; any new parameter with type and default)\n    ## Examples              (small CLI programs and the exact output, using click.testing.CliRunner semantics)\n    ## Out of scope\n    Rules: describe behaviour, never implementation (no code for the body, no private helper names);\n    every rule the tests could check must be stated; keep existing behaviour unchanged unless a criterion\n    says otherwise; never paste code from the fix. Reply with ONLY the Markdown document.",
+  "duration_api_ms": 34045,
+  "stop_reason": "end_turn",
+  "session_id": "d5c17b40-cdfc-4d2b-ad81-3e79ea4c3959",
+  "total_cost_usd": 0.1385004,
+  "usage": {
+    "input_tokens": 10,
+    "cache_creation_input_tokens": 18226,
+    "cache_read_input_tokens": 191364,
+    "output_tokens": 4644,
+    "output_tokens_details": {
+      "thinking_tokens": 191
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 18226,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 3220,
+        "cache_read_input_tokens": 44294,
+        "cache_creation_input_tokens": 1198,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1198
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 10,
+      "outputTokens": 4644,
+      "cacheReadInputTokens": 191364,
+      "cacheCreationInputTokens": 18226,
+      "webSearchRequests": 0,
+      "costUSD": 0.1385004,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 191,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 18226,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 8,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "# An unrecognized env var value for a non-boolean flag is an error instead of being silently ignored\n\n## Background\nA flag with an explicit non-boolean `flag_value` (for example `--upper` with `flag_value=\"upper\"`) can be switched on from an environment variable. Today a misspelled or nonsensical value is dropped without notice, and the option uses its default. A boolean flag given the same bad value already fails with a usage error. Ignoring a misconfigured variable is a common cause of surprises in production, so non-boolean flags should reject bad values the way boolean flags do.\n\n## Current behaviour\nFor a non-boolean flag, the env var value is read in this order:\n\n- A value exactly equal to `flag_value` activates the flag. The option receives `flag_value`.\n- A truthy boolean string activates the flag. The option receives `flag_value`.\n- A falsy boolean string yields `False`.\n- Anything else, such as `maybe`, is treated as if the variable were unset. The option takes its default and no error is shown.\n\nBoolean strings are matched after stripping whitespace and ignoring case.\n\nExample: `--upper` is declared with `envvar=\"MYAPP_UPPER\"`, `flag_value=\"upper\"` and `default=False`. Running with `MYAPP_UPPER=maybe` exits 0 and the option's value is `False`.\n\nA boolean flag (`is_flag=True`, no explicit `flag_value`) with `MYAPP_X=maybe` fails today with exit code 2 and the message `'maybe' is not a valid boolean. Recognized values: ...`.\n\n## Required behaviour\nWhen the env var supplies a non-empty value for a non-boolean flag, the value is handled as follows:\n\n1. If it equals `flag_value` exactly, the flag is activated and the option receives `flag_value`.\n2. Otherwise, if it is a recognized truthy boolean string, the option receives `flag_value`.\n3. Otherwise, if it is a recognized falsy boolean string, the option receives `False`.\n4. Otherwise, a usage error (`BadParameter`) is raised for that option. The command does not run, and the value does not fall back to the default.\n\nThe error message says the value is invalid. It lists the recognized boolean values, using the same list and wording style as the boolean flag error. It also names the flag value.\n\nThe error identifies the option the same way other option errors do. When the option has `show_envvar=True` and an `envvar`, the hint includes the env var name, for example `Invalid value for '--upper' (env var: 'MYAPP_UPPER'): ...`.\n\nThe same rules apply whether the variable comes from an explicit `envvar=` or from `auto_envvar_prefix`.\n\n## Acceptance criteria\n1. **Exact match.** With `flag_value=\"upper\"` and `MYAPP_UPPER=upper`, the option value is `\"upper\"`, the exit code is 0, and the parameter source is the environment. This is unchanged.\n2. **Truthy strings.** Each of `1`, `true`, `yes`, `on`, `t` and `y` (any case, with surrounding whitespace allowed) yields `\"upper\"`. This is unchanged.\n3. **Falsy strings.** Each of `0`, `false`, `no`, `off`, `f` and `n` (any case) yields `False`. This is unchanged. The recognized set is the one used by boolean flags.\n4. **Unset or empty.** An absent variable, or one set to the empty string, is treated as unset. The default applies and there is no error. This is unchanged.\n5. **Replaced behaviour.** `MYAPP_UPPER=maybe` (or any other non-empty value that is not `flag_value` and not a boolean string) now exits with code 2. Previously it exited 0 with the default. The output contains `Error: Invalid value for '--upper': ` followed by the message, and the message contains `'maybe'`. The message also lists the recognized boolean values (`0, 1, f, false, n, no, off, on, t, true, y, yes`) and states that the flag value `upper` is also accepted. The usage line and `Try 'cmd --help'` line are printed as for other `BadParameter` errors.\n6. **Whitespace-only value.** A value such as `\"   \"` is not empty and is not a boolean string, so it now raises the error. It was previously ignored.\n7. **Case.** Boolean strings are matched case-insensitively. Comparison against `flag_value` stays exact, so `MYAPP_UPPER=UPPER` is neither the flag value nor a boolean string and raises the error.\n8. **show_envvar.** With `show_envvar=True` and an explicit `envvar`, the error hint reads `'--upper' (env var: 'MYAPP_UPPER')`. With several env var names, all of them are listed. Without `show_envvar`, the env var name is not added to the hint.\n9. **auto_envvar_prefix.** With `auto_envvar_prefix=\"MYAPP\"` and no explicit `envvar`, `MYAPP_UPPER=maybe` raises the same error with exit code 2. Valid values behave as in criteria 1 to 3.\n10. **Multiple env var names.** When `envvar` is a list, the first non-empty variable is the one validated. Later variables are not consulted.\n11. **Precedence.** The error is raised only when the env var is the value source. If the flag is given on the command line, the command-line value wins and an invalid env var value is not evaluated. This holds for both the flag and its default, as it does today.\n12. **Command line unchanged.** Parsing of `--upper` and of any secondary or negative flags on the command line is unchanged, and `--upper=maybe` is still a usage error as before.\n13. **Boolean flags unchanged.** Boolean flags and their error message are unchanged.\n14. **Other options unchanged.** Options that are not flags, `count` options, and flags with `multiple=True` are unaffected by this change.\n15. **Feature switches.** Several flags can share one destination (feature switches). Each flag's env var is validated independently, and an invalid value on any of them raises the error.\n16. **Existing tests.** Tests that assert the silent fallback for an unrecognized value are retired or inverted to expect exit code 2. Tests for criteria 1 to 4 must keep passing.\n\n## Public interface\nNo new parameters and no signature changes.\n\nAffected behaviour:\n\n- `click.Option` with `is_flag=True` and a non-boolean `flag_value`. The env var is read through `envvar=` or `auto_envvar_prefix`.\n- The error raised is `click.BadParameter`, which is a `click.UsageError`, with exit code 2.\n- The error text is user-facing and goes through Click's translation mechanism. Wording is specified only as far as criterion 5.\n\n## Examples\n\n```python\nimport click\nfrom click.testing import CliRunner\n\n@click.command()\n@click.option(\"--upper\", \"mode\", flag_value=\"upper\", envvar=\"MYAPP_UPPER\",\n              show_envvar=True, default=\"plain\")\ndef cli(mode):\n    click.echo(mode)\n\nr = CliRunner()\n```\n\n**Exact flag value**\n```\nr.invoke(cli, env={\"MYAPP_UPPER\": \"upper\"})\n-> exit_code 0, output \"upper\\n\"\n```\n\n**Truthy**\n```\nr.invoke(cli, env={\"MYAPP_UPPER\": \"YES\"})\n-> exit_code 0, output \"upper\\n\"\n```\n\n**Falsy**\n```\nr.invoke(cli, env={\"MYAPP_UPPER\": \"0\"})\n-> exit_code 0, output \"False\\n\"\n```\n\n**Empty**\n```\nr.invoke(cli, env={\"MYAPP_UPPER\": \"\"})\n-> exit_code 0, output \"plain\\n\"\n```\n\n**Unrecognized (new behaviour)**\n```\nr.invoke(cli, env={\"MYAPP_UPPER\": \"maybe\"})\n-> exit_code 2\n-> output contains:\n   Usage: cli [OPTIONS]\n   Try 'cli --help' for help.\n\n   Error: Invalid value for '--upper' (env var: 'MYAPP_UPPER'): 'maybe' is not a valid boolean. ...\n```\nThe message lists `0, 1, f, false, n, no, off, on, t, true, y, yes` and says that `upper` is also accepted. The command body does not run.\n\n**Command line wins**\n```\nr.invoke(cli, [\"--upper\"], env={\"MYAPP_UPPER\": \"maybe\"})\n-> exit_code 0, output \"upper\\n\"\n```\n\n**auto_envvar_prefix**\n```python\n@click.command()\n@click.option(\"--upper\", \"mode\", flag_value=\"upper\", default=\"plain\")\ndef cli2(mode):\n    click.echo(mode)\n\nCliRunner().invoke(cli2, auto_envvar_prefix=\"MYAPP\", env={\"MYAPP_MODE\": \"maybe\"})\n```\nThe auto-generated variable name is built from the option's parameter name (`MODE`), so this input hits `MYAPP_MODE`, not `MYAPP_UPPER`. The result is exit code 2, with no env var name shown because `show_envvar` is not set. A value of `upper` or `true` gives output `upper`.\n\n## Out of scope\n- Command-line parsing of flags.\n- Boolean flag behaviour and its message.\n- Non-flag options, `count` options and `multiple` flags.\n- Making the set of recognized boolean strings configurable.\n- Changing how empty variables are treated.\n- Prompt and default-value handling.\n- Help output and `show_envvar` display.\n- Reading `default_map` and `context.default_map` values.\n- A new parameter to opt out of the strict check.",
+  "ttft_ms": 2766,
+  "type": "result",
+  "duration_ms": 35127,
+  "uuid": "7d1b199a-4736-4b14-a51f-7c698cdf32bd",
+  "ttft_stream_ms": 2036,
+  "time_to_request_ms": 542,
+  "time_to_request_phases_ms": {
+    "other": 21,
+    "system_prompt": 334,
+    "resume_other": 0,
+    "process_user_input": 4,
+    "input_attachments": 21,
+    "input_hooks": 2,
+    "conversation_append": 0,
+    "tool_pool_refresh": 9,
+    "init_message": 20,
+    "init_frame_send": 11,
+    "engine_pickup": 1,
+    "loop_entry": 14,
+    "message_prep": 10,
+    "model_config_wait": 2,
+    "autocompact": 6,
+    "request_announcements": 17,
+    "query_setup": 2,
+    "model_gates": 1,
+    "tool_schema_build": 46,
+    "message_normalization": 3,
+    "client_creation": 5,
+    "request_build": 13
+  },
+  "turn_start_resume_kind": "none",
+  "process_turn_index": 0,
+  "time_to_request_loop_lag_ms": 131,
+  "time_to_request_cpu_ms": 906,
+  "time_to_request_major_faults": 9543,
+  "input_attachments_detail": {
+    "slowest_producer": "skill_listing",
+    "slowest_producer_ms": 14,
+    "cpu_ms": 63,
+    "major_faults": 384,
+    "setup_ms": 0,
+    "prompt_producers_ms": 0,
+    "ambient_start_ms": 4,
+    "ambient_wait_ms": 13,
+    "render_ms": 1,
+    "producers": 42,
+    "token_counts": 0
+  },
+  "tool_schema_build_detail": {
+    "betas_ms": 1,
+    "waits_ms": 16,
+    "placement_ms": 3,
+    "render_ms": 25,
+    "after_ms": 1,
+    "other_ms": 0,
+    "tools": 13,
+    "new_schemas": 13
+  },
+  "message_normalization_detail": {
+    "before_ms": 0,
+    "normalize_ms": 2,
+    "images_ms": 0,
+    "post_process_ms": 0,
+    "after_ms": 0,
+    "other_ms": 1,
+    "messages": 11,
+    "wire_messages": 2
+  },
+  "request_build_detail": {
+    "records_ms": 0,
+    "system_ms": 2,
+    "headers_ms": 1,
+    "cache_break_record_ms": 2,
+    "plans_ms": 2,
+    "retry_setup_ms": 1,
+    "sent_build_ms": 4,
+    "record_attempt_ms": 1,
+    "other_ms": 0,
+    "sent_build_safety_context_ms": 0,
+    "sent_build_cache_breakpoints_ms": 1,
+    "sent_build_surrogate_scan_ms": 0
+  },
+  "first_content_frame_ms": 2038,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2026-12-29T23:12:45.354Z",
+  "_agent": "story-writer",
+  "_model": "sonnet",
+  "_seconds": 37
+}

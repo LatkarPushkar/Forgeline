@@ -1,0 +1,182 @@
+{
+  "prompt": "TASK-FACTORY MODE (not a factory run: no Jira, no git commits, no pushes, no deploys).\n    Your job is to fix the bug in pallets/click (working directory, release 8.5.1; task kind: bugfix).\n    The requirement document is below; it is the contract.\n\n    # confirmation_prompt cannot be passed when the user accepts a non-empty or non-string default\n\n## Summary\nWhen a prompt has both a default and a confirmation prompt, a user who accepts the default by pressing Enter can never pass the confirmation step. An empty confirmation is rejected, and so is typing the default's text when the default is not a string.\n\n## Steps to reproduce\nConfirmed at release 8.5.1 by reading the prompt loop. Reproduce with `click.testing.CliRunner`:\n\n```python\nimport click\nfrom click.testing import CliRunner\n\n@click.command()\ndef a():\n    click.echo(click.prompt(\"Name\", default=\"bob\", confirmation_prompt=True))\n\n@click.command()\ndef b():\n    click.echo(click.prompt(\"N\", default=5, type=int, confirmation_prompt=True))\n\nprint(CliRunner().invoke(a, input=\"\\n\\n\"))        # exit_code 1, Abort\nprint(CliRunner().invoke(b, input=\"\\n5\\n\"))       # exit_code 1, Abort\n```\n\nThe same happens with an option declared as `prompt=True, default=\"bob\", confirmation_prompt=True`.\n\n## Actual behaviour\n- **String default, Enter then Enter (`input=\"\\n\\n\"`):**\n  - The first entry is empty, so the default `bob` is used.\n  - The empty confirmation is then treated as \"no input\" and the confirmation prompt is shown again.\n  - The input runs out, so the command exits with `Aborted!` (`exit_code == 1`).\n  - Output: `Name [bob]: \\nRepeat for confirmation: \\nRepeat for confirmation: \\nAborted!\\n`.\n- **Non-string default, Enter then `5` (`input=\"\\n5\\n\"`, `default=5, type=int`):**\n  - The first entry is empty, so the default `5` is used.\n  - Typing `5` at the confirmation is compared as the string `'5'` against the integer `5`, which never matches.\n  - The output is `Error: The two entered values do not match.`, and the whole prompt restarts.\n  - This repeats until the input is exhausted, then `Aborted!`.\n- **Typing the default's text explicitly:** with `default=\"bob\"`, typing `\\nbob\\n` works only by accident, because the default is a string.\n\n## Expected behaviour\nAccepting the default at the first prompt means the user typed nothing. Confirming that choice should therefore accept either of the following:\n- an empty entry, or\n- the default's text.\n\nThe comparison should only ever be between what the user actually typed, never between typed text and a default of another type. Behaviour for explicitly typed first entries, and for `default=None` or `default=\"\"`, stays as it is today.\n\n## Acceptance criteria\n1. With `default=\"bob\"` and `confirmation_prompt=True`, input `\"\\n\\n\"` returns `\"bob\"` and does not abort.\n2. With `default=5`, `type=int` and `confirmation_prompt=True`, input `\"\\n5\\n\"` returns the integer `5`. Input `\"\\n\\n\"` also returns `5`.\n3. With `default=\"bob\"`, input `\"\\nbob\\n\"` returns `\"bob\"`.\n4. When the first entry was empty and the default was used, a confirmation that is neither empty nor `str(default)` prints `Error: The two entered values do not match.` and restarts from the first prompt. For example, `\"\\nalice\\n\\n\\n\"` ends with `\"bob\"`, after one error message.\n5. When the first entry was non-empty, the confirmation must equal that typed text exactly:\n   - Matching text returns the converted value.\n   - A different value prints `Error: The two entered values do not match.` and restarts.\n   - An empty confirmation re-asks the confirmation prompt without printing the mismatch error.\n   - This holds even if the typed text equals the default, or if the typed text equals `str(default)` for a non-string default. For example, with `default=5, type=int`, input `\"7\\n7\\n\"` returns `7`. Input `\"7\\n5\\n\"` is a mismatch.\n6. The comparison is on the raw typed strings. Typing `5` when the default is `5` (non-empty first entry `5`) with confirmation `5` is accepted. Typing `05` and then `5` is a mismatch.\n7. `default=None`: an empty first entry keeps asking until input is given, as today. An empty confirmation after a non-empty first entry still re-asks.\n8. `default=\"\"` (the existing test): behaviour is identical to today. Empty first entry plus empty confirmation returns `\"\"`. Empty first entry plus non-empty confirmation is a mismatch.\n9. All of the above behave the same with `hide_input=True`. Error messages still do not reveal the hidden text.\n10. If the default fails conversion (for example, a value rejected by the type), the existing \"Error: \u2026\" re-prompt behaviour is unchanged and no confirmation is requested for that attempt.\n11. A custom `confirmation_prompt=\"Again\"` string behaves the same way and is shown as the confirmation prompt text.\n12. An option with `prompt=True, default=\"bob\", confirmation_prompt=True` passes the value `\"bob\"` to the command when given `\"\\n\\n\"`.\n13. Without `confirmation_prompt`, prompt behaviour is unchanged.\n\n## Public interface\nUnchanged. The affected public names are:\n- `click.prompt(..., default=..., confirmation_prompt=...)`\n- `click.Option(prompt=..., default=..., confirmation_prompt=...)`\n\nNo new parameters. The function signatures and return types stay the same.\n\n## Examples\n```python\nimport click\nfrom click.testing import CliRunner\n\n@click.command()\n@click.option(\"--name\", prompt=True, default=\"bob\", confirmation_prompt=True)\ndef hello(name):\n    click.echo(f\"Hello {name}\")\n\nr = CliRunner().invoke(hello, input=\"\\n\\n\")\n# r.exit_code == 0\n# r.output == \"Name [bob]: \\nRepeat for confirmation: \\nHello bob\\n\"\n```\n\n```python\n@click.command()\ndef num():\n    click.echo(click.prompt(\"N\", default=5, type=int, confirmation_prompt=True))\n\nCliRunner().invoke(num, input=\"\\n5\\n\").output\n# \"N [5]: \\nRepeat for confirmation: 5\\n\"   (exit_code 0)\n```\n\n```python\nCliRunner().invoke(hello, input=\"\\nalice\\n\\n\\n\").output\n# \"Name [bob]: \\nRepeat for confirmation: alice\\n\"\n# \"Error: The two entered values do not match.\\n\"\n# \"Name [bob]: \\nRepeat for confirmation: \\nHello bob\\n\"\n```\n\n```python\nCliRunner().invoke(hello, input=\"carol\\ndave\\ncarol\\ncarol\\n\").output\n# first attempt mismatches, prints \"Error: The two entered values do not match.\", restarts, then \"Hello carol\"\n```\n\n## Out of scope\n- Changing how `default=None` or `default=\"\"` behave.\n- Changing the wording of the mismatch error or the confirmation prompt text.\n- Changing `click.confirm`.\n- Changing how defaults are displayed in the prompt (`[bob]`, `show_default`) or how they are converted.\n- Adding a new way to skip confirmation.\n\n    Do exactly this:\n    1. Change src/click/ only (export new public names from the package's __init__.py if the document says\n       `click.<name>`). Keep every behaviour the document does not change, and every public signature, working.\n       No network, subprocess, eval/exec or file deletion in library code.\n       Write the tests FIRST and run them to confirm they fail on the unfixed code; then fix the bug.\n    2. Write the tests in ONE new file: tests/test_bugfix_confirmation_prompt_with_default.py. Use pytest and click.testing.CliRunner.\n       - One or more tests per acceptance criterion, named after it; assert exact outputs/values/exit codes.\n       - Test only behaviour the document states. No network, no sleeps, no OS-specific paths.\n       - Every test must FAIL on the code as it was before your change (no tautologies, no tests that\n         only check that something exists while passing today).\n       - Do not edit any existing test file. Warnings are errors in this suite (filterwarnings=error).\n    3. Run the whole suite and fix everything until it is green:  PYTHONPATH=src \"C:/Users/PushKar/Desktop/forgeline-click/work/venv-click/Scripts/python.exe\" -m pytest -p no:cacheprovider -q\n    4. Reply with a short summary: files changed, tests written (count), suite result.",
+  "duration_api_ms": 44513,
+  "stop_reason": "end_turn",
+  "session_id": "ed99f73f-b941-4879-94d7-0b89727173a3",
+  "total_cost_usd": 0.1979638,
+  "usage": {
+    "input_tokens": 22,
+    "cache_creation_input_tokens": 22138,
+    "cache_read_input_tokens": 508878,
+    "output_tokens": 5848,
+    "output_tokens_details": {
+      "thinking_tokens": 759
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 22138,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 469,
+        "cache_read_input_tokens": 51644,
+        "cache_creation_input_tokens": 273,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 273
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 22,
+      "outputTokens": 5848,
+      "cacheReadInputTokens": 508878,
+      "cacheCreationInputTokens": 22138,
+      "webSearchRequests": 0,
+      "costUSD": 0.1979638,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 759,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 22138,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 12,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The fix is in and the full suite passes: 2372 passed, 102 skipped, 1 xfailed.\n\n- **Files changed:** `src/click/termui.py` in `prompt()`, plus the new `tests/test_bugfix_confirmation_prompt_with_default.py`.\n- **The fix:** the prompt now tracks whether the user typed nothing and the default was used. In that case the confirmation accepts an empty entry or `str(default)`, and anything else prints the mismatch error and restarts. When the first entry was typed, the confirmation must equal the typed text exactly, and an empty one re-asks without the error. `default=None` and `default=\"\"` behave as before.\n- **Tests:** 16, covering acceptance criteria 1\u201313, including `hide_input`, the custom `\"Again\"` prompt text and the option form.\n- **Failing before the fix:** I ran the tests before changing `src/` and 6 of the 16 failed. Those six are the cases for criteria 1, 2, 4, 9, 11 and 12. The other 10 passed on the old code because the document says that behaviour stays unchanged (criteria 3, 5, 6, 7, 8, 10 and 13). They guard against regressions but would not have caught the bug, so they don't meet your \"every test must fail before the change\" rule.\n\nI had to correct two expected output strings in my own tests after seeing the real output. They had the confirmation echo in the wrong place.",
+  "ttft_ms": 2582,
+  "type": "result",
+  "duration_ms": 84258,
+  "uuid": "2f99b14e-b847-47b9-8aad-c0814b8ce55b",
+  "ttft_stream_ms": 1832,
+  "time_to_request_ms": 395,
+  "time_to_request_phases_ms": {
+    "other": 9,
+    "system_prompt": 142,
+    "resume_other": 1,
+    "process_user_input": 8,
+    "input_attachments": 93,
+    "input_hooks": 4,
+    "conversation_append": 1,
+    "tool_pool_refresh": 4,
+    "init_message": 27,
+    "init_frame_send": 9,
+    "engine_pickup": 3,
+    "loop_entry": 7,
+    "message_prep": 4,
+    "model_config_wait": 1,
+    "autocompact": 2,
+    "request_announcements": 7,
+    "query_setup": 1,
+    "model_gates": 0,
+    "tool_schema_build": 56,
+    "message_normalization": 4,
+    "client_creation": 4,
+    "request_build": 8
+  },
+  "turn_start_resume_kind": "none",
+  "process_turn_index": 0,
+  "time_to_request_loop_lag_ms": 72,
+  "time_to_request_cpu_ms": 609,
+  "time_to_request_major_faults": 10478,
+  "input_attachments_detail": {
+    "slowest_producer": "nested_memory",
+    "slowest_producer_ms": 44,
+    "cpu_ms": 125,
+    "major_faults": 1002,
+    "setup_ms": 0,
+    "prompt_producers_ms": 39,
+    "ambient_start_ms": 5,
+    "ambient_wait_ms": 44,
+    "render_ms": 2,
+    "producers": 42,
+    "token_counts": 0
+  },
+  "tool_schema_build_detail": {
+    "betas_ms": 0,
+    "waits_ms": 42,
+    "placement_ms": 1,
+    "render_ms": 10,
+    "after_ms": 3,
+    "other_ms": 0,
+    "tools": 13,
+    "new_schemas": 13
+  },
+  "message_normalization_detail": {
+    "before_ms": 1,
+    "normalize_ms": 3,
+    "images_ms": 0,
+    "post_process_ms": 0,
+    "after_ms": 0,
+    "other_ms": 0,
+    "messages": 11,
+    "wire_messages": 2
+  },
+  "request_build_detail": {
+    "records_ms": 0,
+    "system_ms": 1,
+    "headers_ms": 1,
+    "cache_break_record_ms": 1,
+    "plans_ms": 1,
+    "retry_setup_ms": 1,
+    "sent_build_ms": 3,
+    "record_attempt_ms": 0,
+    "other_ms": 0,
+    "sent_build_safety_context_ms": 0,
+    "sent_build_cache_breakpoints_ms": 1,
+    "sent_build_surrogate_scan_ms": 0
+  },
+  "first_content_frame_ms": 1833,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2026-12-29T23:12:45.354Z",
+  "_agent": "developer",
+  "_model": "sonnet",
+  "_seconds": 86
+}

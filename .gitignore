@@ -37,3 +37,4 @@ out/*/docker-context/
 out/*/harbor/**/agent/
 video/
 out/verify-jobs/
+__pycache__/

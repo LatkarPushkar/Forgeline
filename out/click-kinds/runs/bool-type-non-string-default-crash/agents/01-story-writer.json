@@ -1,0 +1,190 @@
+{
+  "prompt": "TASK-FACTORY MODE (not a factory run: no Jira, no Confluence, no files to write).\n    The repository in your working directory is pallets/click at release 8.5.1. A developer will\n    fix the bug below (task kind: bugfix); another engineer must be able to do it from your document alone.\n\n    TASK: {\n  \"id\": \"bool-type-non-string-default-crash\",\n  \"kind\": \"bugfix\",\n  \"title\": \"BoolParamType crashes with AttributeError on an integer default such as 1 or 0\",\n  \"area\": \"parameter types & validation\",\n  \"interaction\": \"CLI behaviour\",\n  \"module\": \"src/click/types.py\",\n  \"summary\": \"With `@click.option('--x', type=bool, default=1)`, running the command with no arguments crashes. `BoolParamType.convert` passes the int to `str_to_bool`, which calls `1.strip()` and raises `AttributeError: 'int' object has no attribute 'strip'`. `click.BOOL.convert(0, None, None)` crashes the same way. Older Click accepted values equal to True or False (`value in {False, True}`). The fix: 1 and 0 convert to True and False, and any other non-string value gives a normal 'is not a valid boolean' usage error instead of a traceback.\",\n  \"rules\": [\n    \"`click.BOOL.convert(1, None, None)` returns True and `click.BOOL.convert(0, None, None)` returns False (the return type is bool, not int).\",\n    \"A real bool is still returned unchanged.\",\n    \"`type=bool, default=1` with no command-line value gives the command `True`; `default=0` gives `False`.\",\n    \"Any other non-str value (for example 2, 1.5, or an object) raises BadParameter with the existing \\\"{value!r} is not a valid boolean. Recognized values: ...\\\" message, never AttributeError.\",\n    \"`BoolParamType.str_to_bool` returns None for a non-str value it does not recognize, instead of raising.\",\n    \"String handling (strip, lower-case, the `bool_states` lookup) is unchanged, and so are all existing string inputs and env var handling.\"\n  ],\n  \"why_realistic\": \"Writing `default=1` or `default=0` for a bool option is common, especially when the value comes from config. A raw AttributeError from inside Click is clearly a defect, and older versions accepted these values.\",\n  \"not_upstream_because\": \"No 8.5.1 or 8.6.0 changelog entry touches BoolParamType conversion, and none of the listed upstream commits changes `types.py` boolean handling.\"\n}\n\n    Read the relevant code first and confirm the bug really happens at this commit.\n    Then write the requirement document as Markdown, in this order:\n    # <title>\n    ## Summary               (one sentence: what is wrong)\n    ## Steps to reproduce    (the smallest call or command that shows the bug)\n    ## Actual behaviour      (the wrong output / exception today, exactly)\n    ## Expected behaviour    (the correct output, and why: docs, docstring, consistency with similar inputs)\n    ## Acceptance criteria   (numbered, observable and testable, including the neighbouring inputs that\n                              must keep working; never hint at where or how to fix it)\n    ## Public interface      (the affected public names; usually unchanged)\n    ## Examples              (small CLI programs and the exact output, using click.testing.CliRunner semantics)\n    ## Out of scope\n    Rules: describe behaviour, never implementation (no code for the body, no private helper names);\n    every rule the tests could check must be stated; keep existing behaviour unchanged unless a criterion\n    says otherwise; never paste code from the fix. Reply with ONLY the Markdown document.",
+  "duration_api_ms": 22621,
+  "stop_reason": "end_turn",
+  "session_id": "2ec8a866-27ae-499f-a153-f7515bdd66a8",
+  "total_cost_usd": 0.21994109999999997,
+  "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 44994,
+    "cache_read_input_tokens": 77131,
+    "output_tokens": 3224,
+    "output_tokens_details": {
+      "thinking_tokens": 32
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 44994,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2381,
+        "cache_read_input_tokens": 39924,
+        "cache_creation_input_tokens": 5070,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 5070
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 6,
+      "outputTokens": 3224,
+      "cacheReadInputTokens": 77131,
+      "cacheCreationInputTokens": 44994,
+      "webSearchRequests": 0,
+      "costUSD": 0.21994109999999997,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 32,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 44994,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01WYGuVEhxoyUjA4pMEUywkx",
+      "tool_input": {
+        "command": "cd C:/Users/PushKar/Desktop/forgeline-click/out/click-kinds/runs/bool-type-non-string-default-crash/repo && PYTHONPATH=src python -c \"\nimport click\nfrom click.testing import CliRunner\ntry: click.BOOL.convert(1,None,None)\nexcept Exception as e: print(repr(e))\n@click.command()\n@click.option('--x',type=bool,default=1)\ndef c(x): print(repr(x))\nr=CliRunner().invoke(c,[]);print(r.exit_code,repr(r.exception))\n\""
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 4,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "# BoolParamType crashes with AttributeError on an integer default such as 1 or 0\n\n## Summary\nConverting a non-string value that is not a real `bool`, such as the integer `1` or `0`, with the boolean parameter type raises a raw `AttributeError` instead of returning a boolean or reporting a normal usage error.\n\n## Steps to reproduce\nI confirmed this by reading the code at release 8.5.1. I did not run it, because the sandbox refused the run command. In that code, the boolean conversion passes any non-`bool` value to a helper that calls `.strip()` on it.\n\nSmallest call:\n\n```python\nimport click\nclick.BOOL.convert(1, None, None)\n```\n\nSmallest command:\n\n```python\nimport click\nfrom click.testing import CliRunner\n\n@click.command()\n@click.option(\"--x\", type=bool, default=1)\ndef cli(x):\n    click.echo(repr(x))\n\nresult = CliRunner().invoke(cli, [])\nprint(result.exit_code, repr(result.exception))\n```\n\n## Actual behaviour\n- `click.BOOL.convert(1, None, None)` raises `AttributeError: 'int' object has no attribute 'strip'`.\n- `click.BOOL.convert(0, None, None)` raises the same error.\n- The `cli` command above, run with no arguments, ends with exit code 1. `result.exception` is that `AttributeError`. Nothing is printed and no usage error is shown.\n- Any other non-string value, such as `2`, `1.5` or `object()`, produces the same `AttributeError`.\n- Calling the string-to-boolean helper directly with a non-string value that is not a `bool` raises the same error.\n\n## Expected behaviour\n- Integer `1` and `0` mean true and false, as older Click versions accepted (they accepted values equal to `True` or `False`). Writing `default=1` or `default=0` on a boolean option is a common pattern, so it should work.\n- Other non-string values are invalid input. They should get the same \"is not a valid boolean\" usage error as an unrecognized string such as `\"maybe\"`. A raw traceback from inside Click is always a defect.\n\n## Acceptance criteria\n1. `click.BOOL.convert(1, None, None)` returns `True`, and the result `is True` (a real `bool`, not an `int`).\n2. `click.BOOL.convert(0, None, None)` returns `False`, and the result `is False`.\n3. `click.BOOL.convert(True, None, None)` returns `True` and `click.BOOL.convert(False, None, None)` returns `False`, unchanged from today.\n4. A command with `type=bool, default=1` and no value on the command line receives `True`. With `default=0` it receives `False`. The same holds when the option is declared as `type=click.BOOL`.\n5. For any other non-`str` value, `click.BOOL.convert` raises `click.BadParameter`, never `AttributeError`. Examples: `2`, `-1`, `1.5`, `0.0`, `None`-like placeholder objects, `object()`, `[1]`.\n6. The `BadParameter` message from criterion 5 is the existing text: `{value!r} is not a valid boolean. Recognized values: ...`. The recognized-values list is unchanged, and `value!r` is the repr of the offending value, for example `2 is not a valid boolean.`\n7. When such a value reaches a command as a default, the command exits with code 2 and prints the usual usage error. For a default of `2` the output has the form `Error: Invalid value for '--x': 2 is not a valid boolean. Recognized values: ...`. There is no traceback and `result.exception` is only a `SystemExit` with code 2.\n8. The string-to-boolean helper `BoolParamType.str_to_bool` returns `None` for a non-`str` value it does not recognize, instead of raising. A real `bool` is still returned unchanged. It returns `True` for `1` and `False` for `0`, as in criteria 1 and 2.\n9. String handling is unchanged:\n   - Surrounding whitespace is stripped and the text is lower-cased before lookup, so `\" YES \"` gives `True` and `\"Off\"` gives `False`.\n   - Every key in `bool_states` still maps to its current value, including `\"1\"`, `\"0\"` and the empty string (`False`).\n   - An unrecognized string such as `\"maybe\"` still gives the same \"not a valid boolean\" error.\n10. Command-line values (`--x 1`, `--x 0`, `--x true`, `--x no`, `--x banana`) behave exactly as before. Values from environment variables (`auto_envvar_prefix` or `envvar=`) are also unchanged.\n11. Flag options (`is_flag=True`, `--flag/--no-flag`) behave as before, including flag defaults of `True` and `False`.\n\n## Public interface\n- `click.BOOL` and `click.types.BoolParamType`, specifically `convert(value, param, ctx)` and the static `str_to_bool(value)`.\n- `BoolParamType.bool_states` is unchanged.\n- No new public names and no signature changes. The return type of `convert` stays `bool`.\n\n## Examples\n```python\nimport click\nfrom click.testing import CliRunner\n\n@click.command()\n@click.option(\"--x\", type=bool, default=1)\ndef cli(x):\n    click.echo(repr(x))\n\nr = CliRunner().invoke(cli, [])\n# r.exit_code == 0, r.output == \"True\\n\"\n```\n\n```python\n@click.command()\n@click.option(\"--x\", type=bool, default=0)\ndef cli(x):\n    click.echo(repr(x))\n\nr = CliRunner().invoke(cli, [])\n# r.exit_code == 0, r.output == \"False\\n\"\n```\n\n```python\n@click.command()\n@click.option(\"--x\", type=bool, default=2)\ndef cli(x):\n    click.echo(repr(x))\n\nr = CliRunner().invoke(cli, [])\n# r.exit_code == 2\n# \"Invalid value for '--x': 2 is not a valid boolean.\" appears in r.output\n# r.exception is SystemExit(2), not AttributeError\n```\n\nAn explicit command-line value still overrides the default:\n\n```python\nr = CliRunner().invoke(cli_with_default_1, [\"--x\", \"no\"])\n# r.exit_code == 0, r.output == \"False\\n\"\n```\n\nDirect calls:\n\n```python\nclick.BOOL.convert(1, None, None)      # True\nclick.BOOL.convert(0, None, None)      # False\nclick.BOOL.convert(True, None, None)   # True\nclick.BOOL.convert(1.5, None, None)    # raises click.BadParameter\nclick.BoolParamType.str_to_bool(2)     # None\nclick.BoolParamType.str_to_bool(1.5)   # None\n```\n\n## Out of scope\n- Accepting other non-string values as booleans, such as `1.0`, `\"2\"`, or any other number.\n- Changing, extending or making configurable the set of recognized strings in `bool_states`.\n- Changing the error message wording or translations.\n- Changes to flag-option handling, prompts, or other parameter types.\n- Any change to how defaults are chosen or processed other than boolean conversion.",
+  "ttft_ms": 2953,
+  "type": "result",
+  "duration_ms": 23398,
+  "uuid": "a6c4afb1-056b-471e-92fc-a208acd33c20",
+  "ttft_stream_ms": 2248,
+  "time_to_request_ms": 538,
+  "time_to_request_phases_ms": {
+    "other": 16,
+    "system_prompt": 299,
+    "resume_other": 1,
+    "process_user_input": 6,
+    "input_attachments": 26,
+    "input_hooks": 3,
+    "conversation_append": 1,
+    "tool_pool_refresh": 5,
+    "init_message": 26,
+    "init_frame_send": 12,
+    "engine_pickup": 2,
+    "loop_entry": 18,
+    "message_prep": 9,
+    "model_config_wait": 2,
+    "autocompact": 4,
+    "request_announcements": 25,
+    "query_setup": 3,
+    "model_gates": 0,
+    "tool_schema_build": 51,
+    "message_normalization": 3,
+    "client_creation": 7,
+    "request_build": 19
+  },
+  "turn_start_resume_kind": "none",
+  "process_turn_index": 0,
+  "time_to_request_loop_lag_ms": 163,
+  "time_to_request_cpu_ms": 923,
+  "time_to_request_major_faults": 10223,
+  "input_attachments_detail": {
+    "slowest_producer": "skill_listing",
+    "slowest_producer_ms": 15,
+    "cpu_ms": 31,
+    "major_faults": 340,
+    "setup_ms": 0,
+    "prompt_producers_ms": 0,
+    "ambient_start_ms": 4,
+    "ambient_wait_ms": 15,
+    "render_ms": 4,
+    "producers": 42,
+    "token_counts": 0
+  },
+  "tool_schema_build_detail": {
+    "betas_ms": 1,
+    "waits_ms": 30,
+    "placement_ms": 3,
+    "render_ms": 15,
+    "after_ms": 1,
+    "other_ms": 1,
+    "tools": 13,
+    "new_schemas": 13
+  },
+  "message_normalization_detail": {
+    "before_ms": 0,
+    "normalize_ms": 3,
+    "images_ms": 0,
+    "post_process_ms": 0,
+    "after_ms": 0,
+    "other_ms": 0,
+    "messages": 11,
+    "wire_messages": 2
+  },
+  "request_build_detail": {
+    "records_ms": 0,
+    "system_ms": 1,
+    "headers_ms": 1,
+    "cache_break_record_ms": 5,
+    "plans_ms": 5,
+    "retry_setup_ms": 0,
+    "sent_build_ms": 6,
+    "record_attempt_ms": 1,
+    "other_ms": 0,
+    "sent_build_safety_context_ms": 0,
+    "sent_build_cache_breakpoints_ms": 1,
+    "sent_build_surrogate_scan_ms": 0
+  },
+  "first_content_frame_ms": 2249,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2026-12-29T23:12:45.354Z",
+  "_agent": "story-writer",
+  "_model": "sonnet",
+  "_seconds": 25
+}

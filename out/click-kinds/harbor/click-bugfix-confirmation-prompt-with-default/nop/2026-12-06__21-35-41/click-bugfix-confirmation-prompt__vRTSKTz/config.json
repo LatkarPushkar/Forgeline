@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "C:\\Users\\PushKar\\Desktop\\forgeline-click\\out\\click-kinds\\tasks\\click-bugfix-confirmation-prompt-with-default"
+    },
+    "trial_name": "click-bugfix-confirmation-prompt__vRTSKTz",
+    "trials_dir": "C:\\Users\\PushKar\\Desktop\\forgeline-click\\out\\click-kinds\\harbor\\click-bugfix-confirmation-prompt-with-default\\nop\\2026-12-06__21-35-41",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "5b423c7e-8f7d-464a-a6be-ed6c43a3f908"
+}

@@ -1,0 +1,79 @@
+{
+  "mutants": 9,
+  "killed": 6,
+  "score": 0.667,
+  "results": [
+    {
+      "file": "src/click/termui.py",
+      "line": 261,
+      "operator": "false-true",
+      "original": "used_default = False",
+      "mutant": "used_default = True",
+      "killed": false
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 268,
+      "operator": "true-false",
+      "original": "used_default = True",
+      "mutant": "used_default = False",
+      "killed": true
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 284,
+      "operator": "negate-if",
+      "original": "if value2 or not typed:",
+      "mutant": "if not (value2 or not typed):",
+      "killed": true
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 284,
+      "operator": "or-to-and",
+      "original": "if value2 or not typed:",
+      "mutant": "if value2 and not typed:",
+      "killed": true
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 286,
+      "operator": "negate-if",
+      "original": "if used_default:",
+      "mutant": "if not (used_default):",
+      "killed": true
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 288,
+      "operator": "negate-if",
+      "original": "if value2 in (\"\", str(default)):",
+      "mutant": "if not (value2 in (\"\", str(default))):",
+      "killed": true
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 289,
+      "operator": "return-none",
+      "original": "return result",
+      "mutant": "return None",
+      "killed": true
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 290,
+      "operator": "negate-if",
+      "original": "elif typed == value2:",
+      "mutant": "elif not (typed == value2):",
+      "killed": false
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 290,
+      "operator": "eq-to-ne",
+      "original": "elif typed == value2:",
+      "mutant": "elif typed != value2:",
+      "killed": false
+    }
+  ]
+}

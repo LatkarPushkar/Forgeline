@@ -1,0 +1,81 @@
+{
+  "status": "valid",
+  "review": {
+    "verdict": "APPROVED",
+    "test_issues": [
+      "Non-blocking: test_crit3, test_crit9, test_crit10_* and test_crit11 already pass on the 8.5.1 code. That is fine, because criteria 3, 9, 10 and 11 ask for unchanged behaviour, and these tests guard against regressions. The tests that actually catch the bug are crit1, crit2, crit4, crit5, crit6, crit7 and crit8. Each of them hits AttributeError on the old code, where str_to_bool calls .strip() on any value that is not a bool.",
+      "Non-blocking: test_crit10_envvar_unchanged and test_crit11_flag_defaults check only r.output, not r.exit_code == 0. They still fail if the behaviour is wrong, because the output would not match. Adding an exit-code check would make them stricter.",
+      "Non-blocking: test_crit5 includes literal `None` and `1.0`, and neither appears in criterion 5's example list. Both are covered by its general rule, 'any other non-str value raises BadParameter'. `1.0` is also consistent with Out of scope ('accepting 1.0' is not wanted) and with `0.0`, which is listed. A solver that used `value == 1` would already fail on 0.0, so these cases don't treat anyone unfairly.",
+      "Verified statically: the reference fix checks isinstance(bool) first, then int 1/0, then returns None for other non-str values. It hard-codes no test answers. The error message in convert() uses `', '.join(sorted(bool_states))`, which matches test_crit6's exact-string assertion. With default=2, the BadParameter goes through the normal default-conversion path, so crit7 gets exit code 2 and the 'Error: Invalid value for '--x': 2 is not a valid boolean.' text. I could not run pytest here because the shell refused the command, so these conclusions come from reading the code."
+    ],
+    "document_issues": [
+      "Minor: criterion 5 says '`None`-like placeholder objects'. It should say literal `None`, because the test passes `None` itself.",
+      "Minor: criterion 5's example list could include `1.0`. The test asserts that 1.0 raises, and the doc currently states this only indirectly, through the 'Out of scope' line and the general rule."
+    ]
+  },
+  "test_file": "tests/test_bugfix_bool_type_non_string_default_crash.py",
+  "ignored_changes": [],
+  "kind": "bugfix",
+  "superseded": [],
+  "agents": [
+    {
+      "agent": "story-writer",
+      "model": "sonnet",
+      "cost_usd": 0.21994109999999997,
+      "turns": 4,
+      "seconds": 25
+    },
+    {
+      "agent": "developer",
+      "model": "sonnet",
+      "cost_usd": 0.1765609,
+      "turns": 8,
+      "seconds": 52
+    },
+    {
+      "agent": "reviewer",
+      "model": "opus",
+      "cost_usd": 0.48239540000000003,
+      "turns": 5,
+      "seconds": 42
+    }
+  ],
+  "cost_usd": 0.879,
+  "f2p": 17,
+  "p2p": 2444,
+  "reasons": [],
+  "matrix": {
+    "base": {
+      "f2p_failing": 17,
+      "p2p_passing": 2444
+    },
+    "solution": {
+      "f2p_passing": 17,
+      "p2p_passing": 2444
+    },
+    "f2p": 17,
+    "p2p": 2444,
+    "superseded": 0,
+    "identical_runs": true
+  },
+  "superseded_count": 0,
+  "harbor": {
+    "nop": {
+      "reward": 0.0,
+      "expected": 0.0,
+      "ok": true,
+      "seconds": 44
+    },
+    "oracle": {
+      "reward": 1.0,
+      "expected": 1.0,
+      "ok": true,
+      "seconds": 45
+    }
+  },
+  "mutation": {
+    "mutants": 12,
+    "killed": 10,
+    "score": 0.833
+  }
+}

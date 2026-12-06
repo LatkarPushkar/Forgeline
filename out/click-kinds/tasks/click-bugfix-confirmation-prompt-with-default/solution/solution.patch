@@ -1,0 +1,36 @@
+diff --git a/src/click/termui.py b/src/click/termui.py
+index 8fe0085..a1e9748 100644
+--- a/src/click/termui.py
++++ b/src/click/termui.py
+@@ -258,11 +258,14 @@ def prompt(
+         confirmation_prompt = _build_prompt(confirmation_prompt, prompt_suffix)
+ 
+     while True:
++        used_default = False
+         while True:
+             value = prompt_func(prompt)
++            typed = value
+             if value:
+                 break
+             elif default is not None:
++                used_default = True
+                 # Defaults of any type are accepted and round trip through
+                 # value_proc like typed input, so the annotation is only
+                 # accurate for typed input.
+@@ -278,10 +281,13 @@ def prompt(
+             return result
+         while True:
+             value2 = prompt_func(confirmation_prompt)
+-            is_empty = not value and not value2
+-            if value2 or is_empty:
++            if value2 or not typed:
+                 break
+-        if value == value2:
++        if used_default:
++            # Nothing was typed, so confirm with nothing or the default's text.
++            if value2 in ("", str(default)):
++                return result
++        elif typed == value2:
+             return result
+         echo(_("Error: The two entered values do not match."), err=err)
+ 

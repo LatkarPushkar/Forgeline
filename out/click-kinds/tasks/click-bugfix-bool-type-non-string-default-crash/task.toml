@@ -1,0 +1,47 @@
+schema_version = "1.4"
+artifacts = []
+
+[task]
+name = "forgeline/click-bugfix-bool-type-non-string-default-crash"
+version = "1.0.0"
+description = "With `@click.option('--x', type=bool, default=1)`, running the command with no arguments crashes. `BoolParamType.convert` passes the int to `str_to_bool`, which calls `1.strip()` and raises `AttributeError: 'int' object has no attribute 'strip'`. `click.BOOL.convert(0, None, None)` crashes the same way. Older Click accepted values equal to True or False (`value in {False, True}`). The fix: 1 and 0 convert to True and False, and any other non-string value gives a normal 'is not a valid boolean' usage error instead of a traceback."
+authors = [{ name = "Forgeline Task Factory" }]
+keywords = ["click", "python", "bugfix", "parameter"]
+
+[metadata]
+repo = "pallets/click"
+repo_url = "https://github.com/pallets/click"
+base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+base_ref = "8.5.1"
+license = "BSD-3-Clause"
+language = "python"
+test_runner = "pytest"
+task_type = "bugfix"
+feature_area = "parameter types & validation"
+interaction = "CLI behaviour"
+fail_to_pass_count = 17
+pass_to_pass_count = 2444
+superseded_count = 0
+generator = "forgeline-task-factory"
+upstream_main_checked = "08b803cf32ceb2ae6a772c62d5da42757a897d44"
+source = "proposer"
+
+[verifier]
+timeout_sec = 900.0
+environment_mode = "shared"
+collect = []
+
+[verifier.env]
+
+[agent]
+timeout_sec = 3600.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 1200.0
+os = "linux"
+mcp_servers = []
+
+[environment.env]
+
+[solution.env]

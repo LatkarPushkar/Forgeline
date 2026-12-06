@@ -1,0 +1,15 @@
+pytest exit code: 1
+FAILED tests/test_options.py::test_envvar_string_flag_value[ bar -BAR-None]
+FAILED tests/test_options.py::test_envvar_string_flag_value[42-42-None] - ass...
+FAILED tests/test_options.py::test_envvar_string_flag_value[42-foo-None] - as...
+FAILED tests/test_options.py::test_envvar_string_flag_value[None-foo-None1]
+11 failed, 2453 passed, 24 skipped, 31000 deselected, 1 xfailed in 5.81s
+{
+  "reward": 1.0,
+  "fail_to_pass_passing": 10,
+  "fail_to_pass_total": 10,
+  "pass_to_pass_failing": 0,
+  "pass_to_pass_total": 2443,
+  "first_regressions": [],
+  "feature_tests_not_passing": []
+}

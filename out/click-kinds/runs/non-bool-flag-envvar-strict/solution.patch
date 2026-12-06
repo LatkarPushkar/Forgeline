@@ -1,0 +1,43 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..64f8456 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -3603,14 +3603,34 @@ class Option(Parameter):
+             # explicitly set) returns it directly. Otherwise the value is analyzed as a
+             # boolean: a truthy reading activates the flag and the function receives
+             # ``flag_value``; a falsy reading produces ``False``; an unrecognized
+-            # reading falls through as ``None``. Folding the substitution here means
++            # reading is a usage error. Folding the substitution here means
+             # :meth:`consume_value` no longer has to repeat it in a source-checked
+             # branch.
+-            if rv == self.flag_value:
++            if rv == (
++                self.flag_value if isinstance(self.flag_value, str) else str(self.flag_value)
++            ):
+                 return self.flag_value
+-            parsed = types.BoolParamType.str_to_bool(rv)
++            # A whitespace-only value is not a recognized boolean string.
++            parsed = types.BoolParamType.str_to_bool(rv) if rv.strip() else None
+             if parsed is None:
+-                return None
++                # A ``None`` or boolean flag_value is treated as a boolean flag,
++                # whose unrecognized values keep being ignored here.
++                if self.flag_value is None or isinstance(self.flag_value, bool):
++                    return None
++                raise BadParameter(
++                    _(
++                        "{value!r} is not a valid boolean. Recognized values:"
++                        " {states}. The flag value {flag_value!r} is also accepted."
++                    ).format(
++                        value=rv,
++                        states=", ".join(
++                            sorted(k for k in types.BoolParamType.bool_states if k)
++                        ),
++                        flag_value=self.flag_value,
++                    ),
++                    ctx=ctx,
++                    param=self,
++                )
+             return self.flag_value if parsed else False
+ 
+         # Split the envvar value if it is allowed to be repeated.

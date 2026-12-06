@@ -1,0 +1,1219 @@
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+................................x....................................... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 26%]
+........................................................................ [ 28%]
+........................................................................ [ 31%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+.......................................FFFFFFFFFF.F..................... [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+..................................................................ssssss [ 63%]
+sssssssssssssss..................ss..................................... [ 66%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+.....................................s.................................. [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 95%]
+........................................................................ [ 98%]
+.........................................                                [100%]
+=================================== FAILURES ===================================
+________________ test_envvar_string_flag_value[bar- bar -None] _________________
+
+runner = <click.testing.CliRunner object at 0x7d5b32936990>, flag_value = 'bar'
+envvar_value = ' bar ', expected = None
+
+    @pytest.mark.parametrize(
+        ("flag_value", "envvar_value", "expected"),
+        [
+            # The envvar match exactly the flag value and is case-sensitive.
+            ("bar", "bar", "bar"),
+            ("BAR", "BAR", "BAR"),
+            (" bar ", " bar ", " bar "),
+            ("42", "42", "42"),
+            ("None", "None", "None"),
+            ("True", "True", "True"),
+            ("False", "False", "False"),
+            ("true", "true", "true"),
+            ("false", "false", "false"),
+            ("A B", "A B", "A B"),
+            (" 1 2 ", " 1 2 ", " 1 2 "),
+            ("9.3", "9.3", "9.3"),
+            ("a;n", "a;n", "a;n"),
+            ("x:y", "x:y", "x:y"),
+            ("i/o", "i/o", "i/o"),
+            # Empty or absent envvar is consider unset, so the flag default value is
+            # returned, which is None in this case.
+            ("bar", "", None),
+            ("bar", None, None),
+            ("BAR", "", None),
+            ("BAR", None, None),
+            (" bar ", "", None),
+            (" bar ", None, None),
+            (42, "", None),
+            (42, None, None),
+            ("42", "", None),
+            ("42", None, None),
+            (None, "", None),
+            (None, None, None),
+            ("None", "", None),
+            ("None", None, None),
+            (True, "", None),
+            (True, None, None),
+            ("True", "", None),
+            ("True", None, None),
+            ("true", "", None),
+            ("true", None, None),
+            (False, "", None),
+            (False, None, None),
+            ("False", "", None),
+            ("False", None, None),
+            ("false", "", None),
+            ("false", None, None),
+            # Activate the flag with a value recognized as True by the envvar, which
+            # returns the flag_value.
+            ("bar", "True", "bar"),
+            ("bar", "true", "bar"),
+            ("bar", "trUe", "bar"),
+            ("bar", "  TRUE  ", "bar"),
+            ("bar", "1", "bar"),
+            ("bar", "yes", "bar"),
+            ("bar", "on", "bar"),
+            ("bar", "t", "bar"),
+            ("bar", "y", "bar"),
+            # Deactivating the flag with a value recognized as False by the envvar, which
+            # explicitly return the 'False' as the option is explicitly declared as a
+            # string.
+            ("bar", "False", "False"),
+            ("bar", "false", "False"),
+            ("bar", "faLse", "False"),
+            ("bar", "  FALSE  ", "False"),
+            ("bar", "0", "False"),
+            ("bar", "no", "False"),
+            ("bar", "off", "False"),
+            ("bar", "f", "False"),
+            ("bar", "n", "False"),
+            # Any other value than the flag_value, or a recogned True or False value, fails
+            # to explicitly activate or deactivate the flag. So the flag default value is
+            # returned, which is None in this case.
+            ("bar", " bar ", None),
+            ("bar", "BAR", None),
+            ("bar", "random", None),
+            ("bar", "bar random", None),
+            ("bar", "random bar", None),
+            ("BAR", "bar", None),
+            (" bar ", "bar", None),
+            (" bar ", "BAR", None),
+            (42, "42", None),
+            (42, "foo", None),
+            (None, "foo", None),
+            ("None", "foo", None),
+        ],
+    )
+    def test_envvar_string_flag_value(runner, flag_value, envvar_value, expected):
+        """Ensure that flag_value is recognized by the envvar."""
+    
+        @click.command()
+        @click.option("--upper", type=str, flag_value=flag_value, envvar="UPPER")
+        def cmd(upper):
+            click.echo(repr(upper), nl=False)
+    
+        result = runner.invoke(cmd, env={"UPPER": envvar_value})
+>       assert result.exit_code == 0
+E       assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests/test_options.py:1833: AssertionError
+_________________ test_envvar_string_flag_value[bar-BAR-None] __________________
+
+runner = <click.testing.CliRunner object at 0x7d5b3294ecf0>, flag_value = 'bar'
+envvar_value = 'BAR', expected = None
+
+    @pytest.mark.parametrize(
+        ("flag_value", "envvar_value", "expected"),
+        [
+            # The envvar match exactly the flag value and is case-sensitive.
+            ("bar", "bar", "bar"),
+            ("BAR", "BAR", "BAR"),
+            (" bar ", " bar ", " bar "),
+            ("42", "42", "42"),
+            ("None", "None", "None"),
+            ("True", "True", "True"),
+            ("False", "False", "False"),
+            ("true", "true", "true"),
+            ("false", "false", "false"),
+            ("A B", "A B", "A B"),
+            (" 1 2 ", " 1 2 ", " 1 2 "),
+            ("9.3", "9.3", "9.3"),
+            ("a;n", "a;n", "a;n"),
+            ("x:y", "x:y", "x:y"),
+            ("i/o", "i/o", "i/o"),
+            # Empty or absent envvar is consider unset, so the flag default value is
+            # returned, which is None in this case.
+            ("bar", "", None),
+            ("bar", None, None),
+            ("BAR", "", None),
+            ("BAR", None, None),
+            (" bar ", "", None),
+            (" bar ", None, None),
+            (42, "", None),
+            (42, None, None),
+            ("42", "", None),
+            ("42", None, None),
+            (None, "", None),
+            (None, None, None),
+            ("None", "", None),
+            ("None", None, None),
+            (True, "", None),
+            (True, None, None),
+            ("True", "", None),
+            ("True", None, None),
+            ("true", "", None),
+            ("true", None, None),
+            (False, "", None),
+            (False, None, None),
+            ("False", "", None),
+            ("False", None, None),
+            ("false", "", None),
+            ("false", None, None),
+            # Activate the flag with a value recognized as True by the envvar, which
+            # returns the flag_value.
+            ("bar", "True", "bar"),
+            ("bar", "true", "bar"),
+            ("bar", "trUe", "bar"),
+            ("bar", "  TRUE  ", "bar"),
+            ("bar", "1", "bar"),
+            ("bar", "yes", "bar"),
+            ("bar", "on", "bar"),
+            ("bar", "t", "bar"),
+            ("bar", "y", "bar"),
+            # Deactivating the flag with a value recognized as False by the envvar, which
+            # explicitly return the 'False' as the option is explicitly declared as a
+            # string.
+            ("bar", "False", "False"),
+            ("bar", "false", "False"),
+            ("bar", "faLse", "False"),
+            ("bar", "  FALSE  ", "False"),
+            ("bar", "0", "False"),
+            ("bar", "no", "False"),
+            ("bar", "off", "False"),
+            ("bar", "f", "False"),
+            ("bar", "n", "False"),
+            # Any other value than the flag_value, or a recogned True or False value, fails
+            # to explicitly activate or deactivate the flag. So the flag default value is
+            # returned, which is None in this case.
+            ("bar", " bar ", None),
+            ("bar", "BAR", None),
+            ("bar", "random", None),
+            ("bar", "bar random", None),
+            ("bar", "random bar", None),
+            ("BAR", "bar", None),
+            (" bar ", "bar", None),
+            (" bar ", "BAR", None),
+            (42, "42", None),
+            (42, "foo", None),
+            (None, "foo", None),
+            ("None", "foo", None),
+        ],
+    )
+    def test_envvar_string_flag_value(runner, flag_value, envvar_value, expected):
+        """Ensure that flag_value is recognized by the envvar."""
+    
+        @click.command()
+        @click.option("--upper", type=str, flag_value=flag_value, envvar="UPPER")
+        def cmd(upper):
+            click.echo(repr(upper), nl=False)
+    
+        result = runner.invoke(cmd, env={"UPPER": envvar_value})
+>       assert result.exit_code == 0
+E       assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests/test_options.py:1833: AssertionError
+________________ test_envvar_string_flag_value[bar-random-None] ________________
+
+runner = <click.testing.CliRunner object at 0x7d5b3294f6e0>, flag_value = 'bar'
+envvar_value = 'random', expected = None
+
+    @pytest.mark.parametrize(
+        ("flag_value", "envvar_value", "expected"),
+        [
+            # The envvar match exactly the flag value and is case-sensitive.
+            ("bar", "bar", "bar"),
+            ("BAR", "BAR", "BAR"),
+            (" bar ", " bar ", " bar "),
+            ("42", "42", "42"),
+            ("None", "None", "None"),
+            ("True", "True", "True"),
+            ("False", "False", "False"),
+            ("true", "true", "true"),
+            ("false", "false", "false"),
+            ("A B", "A B", "A B"),
+            (" 1 2 ", " 1 2 ", " 1 2 "),
+            ("9.3", "9.3", "9.3"),
+            ("a;n", "a;n", "a;n"),
+            ("x:y", "x:y", "x:y"),
+            ("i/o", "i/o", "i/o"),
+            # Empty or absent envvar is consider unset, so the flag default value is
+            # returned, which is None in this case.
+            ("bar", "", None),
+            ("bar", None, None),
+            ("BAR", "", None),
+            ("BAR", None, None),
+            (" bar ", "", None),
+            (" bar ", None, None),
+            (42, "", None),
+            (42, None, None),
+            ("42", "", None),
+            ("42", None, None),
+            (None, "", None),
+            (None, None, None),
+            ("None", "", None),
+            ("None", None, None),
+            (True, "", None),
+            (True, None, None),
+            ("True", "", None),
+            ("True", None, None),
+            ("true", "", None),
+            ("true", None, None),
+            (False, "", None),
+            (False, None, None),
+            ("False", "", None),
+            ("False", None, None),
+            ("false", "", None),
+            ("false", None, None),
+            # Activate the flag with a value recognized as True by the envvar, which
+            # returns the flag_value.
+            ("bar", "True", "bar"),
+            ("bar", "true", "bar"),
+            ("bar", "trUe", "bar"),
+            ("bar", "  TRUE  ", "bar"),
+            ("bar", "1", "bar"),
+            ("bar", "yes", "bar"),
+            ("bar", "on", "bar"),
+            ("bar", "t", "bar"),
+            ("bar", "y", "bar"),
+            # Deactivating the flag with a value recognized as False by the envvar, which
+            # explicitly return the 'False' as the option is explicitly declared as a
+            # string.
+            ("bar", "False", "False"),
+            ("bar", "false", "False"),
+            ("bar", "faLse", "False"),
+            ("bar", "  FALSE  ", "False"),
+            ("bar", "0", "False"),
+            ("bar", "no", "False"),
+            ("bar", "off", "False"),
+            ("bar", "f", "False"),
+            ("bar", "n", "False"),
+            # Any other value than the flag_value, or a recogned True or False value, fails
+            # to explicitly activate or deactivate the flag. So the flag default value is
+            # returned, which is None in this case.
+            ("bar", " bar ", None),
+            ("bar", "BAR", None),
+            ("bar", "random", None),
+            ("bar", "bar random", None),
+            ("bar", "random bar", None),
+            ("BAR", "bar", None),
+            (" bar ", "bar", None),
+            (" bar ", "BAR", None),
+            (42, "42", None),
+            (42, "foo", None),
+            (None, "foo", None),
+            ("None", "foo", None),
+        ],
+    )
+    def test_envvar_string_flag_value(runner, flag_value, envvar_value, expected):
+        """Ensure that flag_value is recognized by the envvar."""
+    
+        @click.command()
+        @click.option("--upper", type=str, flag_value=flag_value, envvar="UPPER")
+        def cmd(upper):
+            click.echo(repr(upper), nl=False)
+    
+        result = runner.invoke(cmd, env={"UPPER": envvar_value})
+>       assert result.exit_code == 0
+E       assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests/test_options.py:1833: AssertionError
+______________ test_envvar_string_flag_value[bar-bar random-None] ______________
+
+runner = <click.testing.CliRunner object at 0x7d5b329be630>, flag_value = 'bar'
+envvar_value = 'bar random', expected = None
+
+    @pytest.mark.parametrize(
+        ("flag_value", "envvar_value", "expected"),
+        [
+            # The envvar match exactly the flag value and is case-sensitive.
+            ("bar", "bar", "bar"),
+            ("BAR", "BAR", "BAR"),
+            (" bar ", " bar ", " bar "),
+            ("42", "42", "42"),
+            ("None", "None", "None"),
+            ("True", "True", "True"),
+            ("False", "False", "False"),
+            ("true", "true", "true"),
+            ("false", "false", "false"),
+            ("A B", "A B", "A B"),
+            (" 1 2 ", " 1 2 ", " 1 2 "),
+            ("9.3", "9.3", "9.3"),
+            ("a;n", "a;n", "a;n"),
+            ("x:y", "x:y", "x:y"),
+            ("i/o", "i/o", "i/o"),
+            # Empty or absent envvar is consider unset, so the flag default value is
+            # returned, which is None in this case.
+            ("bar", "", None),
+            ("bar", None, None),
+            ("BAR", "", None),
+            ("BAR", None, None),
+            (" bar ", "", None),
+            (" bar ", None, None),
+            (42, "", None),
+            (42, None, None),
+            ("42", "", None),
+            ("42", None, None),
+            (None, "", None),
+            (None, None, None),
+            ("None", "", None),
+            ("None", None, None),
+            (True, "", None),
+            (True, None, None),
+            ("True", "", None),
+            ("True", None, None),
+            ("true", "", None),
+            ("true", None, None),
+            (False, "", None),
+            (False, None, None),
+            ("False", "", None),
+            ("False", None, None),
+            ("false", "", None),
+            ("false", None, None),
+            # Activate the flag with a value recognized as True by the envvar, which
+            # returns the flag_value.
+            ("bar", "True", "bar"),
+            ("bar", "true", "bar"),
+            ("bar", "trUe", "bar"),
+            ("bar", "  TRUE  ", "bar"),
+            ("bar", "1", "bar"),
+            ("bar", "yes", "bar"),
+            ("bar", "on", "bar"),
+            ("bar", "t", "bar"),
+            ("bar", "y", "bar"),
+            # Deactivating the flag with a value recognized as False by the envvar, which
+            # explicitly return the 'False' as the option is explicitly declared as a
+            # string.
+            ("bar", "False", "False"),
+            ("bar", "false", "False"),
+            ("bar", "faLse", "False"),
+            ("bar", "  FALSE  ", "False"),
+            ("bar", "0", "False"),
+            ("bar", "no", "False"),
+            ("bar", "off", "False"),
+            ("bar", "f", "False"),
+            ("bar", "n", "False"),
+            # Any other value than the flag_value, or a recogned True or False value, fails
+            # to explicitly activate or deactivate the flag. So the flag default value is
+            # returned, which is None in this case.
+            ("bar", " bar ", None),
+            ("bar", "BAR", None),
+            ("bar", "random", None),
+            ("bar", "bar random", None),
+            ("bar", "random bar", None),
+            ("BAR", "bar", None),
+            (" bar ", "bar", None),
+            (" bar ", "BAR", None),
+            (42, "42", None),
+            (42, "foo", None),
+            (None, "foo", None),
+            ("None", "foo", None),
+        ],
+    )
+    def test_envvar_string_flag_value(runner, flag_value, envvar_value, expected):
+        """Ensure that flag_value is recognized by the envvar."""
+    
+        @click.command()
+        @click.option("--upper", type=str, flag_value=flag_value, envvar="UPPER")
+        def cmd(upper):
+            click.echo(repr(upper), nl=False)
+    
+        result = runner.invoke(cmd, env={"UPPER": envvar_value})
+>       assert result.exit_code == 0
+E       assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests/test_options.py:1833: AssertionError
+______________ test_envvar_string_flag_value[bar-random bar-None] ______________
+
+runner = <click.testing.CliRunner object at 0x7d5b38fbdaf0>, flag_value = 'bar'
+envvar_value = 'random bar', expected = None
+
+    @pytest.mark.parametrize(
+        ("flag_value", "envvar_value", "expected"),
+        [
+            # The envvar match exactly the flag value and is case-sensitive.
+            ("bar", "bar", "bar"),
+            ("BAR", "BAR", "BAR"),
+            (" bar ", " bar ", " bar "),
+            ("42", "42", "42"),
+            ("None", "None", "None"),
+            ("True", "True", "True"),
+            ("False", "False", "False"),
+            ("true", "true", "true"),
+            ("false", "false", "false"),
+            ("A B", "A B", "A B"),
+            (" 1 2 ", " 1 2 ", " 1 2 "),
+            ("9.3", "9.3", "9.3"),
+            ("a;n", "a;n", "a;n"),
+            ("x:y", "x:y", "x:y"),
+            ("i/o", "i/o", "i/o"),
+            # Empty or absent envvar is consider unset, so the flag default value is
+            # returned, which is None in this case.
+            ("bar", "", None),
+            ("bar", None, None),
+            ("BAR", "", None),
+            ("BAR", None, None),
+            (" bar ", "", None),
+            (" bar ", None, None),
+            (42, "", None),
+            (42, None, None),
+            ("42", "", None),
+            ("42", None, None),
+            (None, "", None),
+            (None, None, None),
+            ("None", "", None),
+            ("None", None, None),
+            (True, "", None),
+            (True, None, None),
+            ("True", "", None),
+            ("True", None, None),
+            ("true", "", None),
+            ("true", None, None),
+            (False, "", None),
+            (False, None, None),
+            ("False", "", None),
+            ("False", None, None),
+            ("false", "", None),
+            ("false", None, None),
+            # Activate the flag with a value recognized as True by the envvar, which
+            # returns the flag_value.
+            ("bar", "True", "bar"),
+            ("bar", "true", "bar"),
+            ("bar", "trUe", "bar"),
+            ("bar", "  TRUE  ", "bar"),
+            ("bar", "1", "bar"),
+            ("bar", "yes", "bar"),
+            ("bar", "on", "bar"),
+            ("bar", "t", "bar"),
+            ("bar", "y", "bar"),
+            # Deactivating the flag with a value recognized as False by the envvar, which
+            # explicitly return the 'False' as the option is explicitly declared as a
+            # string.
+            ("bar", "False", "False"),
+            ("bar", "false", "False"),
+            ("bar", "faLse", "False"),
+            ("bar", "  FALSE  ", "False"),
+            ("bar", "0", "False"),
+            ("bar", "no", "False"),
+            ("bar", "off", "False"),
+            ("bar", "f", "False"),
+            ("bar", "n", "False"),
+            # Any other value than the flag_value, or a recogned True or False value, fails
+            # to explicitly activate or deactivate the flag. So the flag default value is
+            # returned, which is None in this case.
+            ("bar", " bar ", None),
+            ("bar", "BAR", None),
+            ("bar", "random", None),
+            ("bar", "bar random", None),
+            ("bar", "random bar", None),
+            ("BAR", "bar", None),
+            (" bar ", "bar", None),
+            (" bar ", "BAR", None),
+            (42, "42", None),
+            (42, "foo", None),
+            (None, "foo", None),
+            ("None", "foo", None),
+        ],
+    )
+    def test_envvar_string_flag_value(runner, flag_value, envvar_value, expected):
+        """Ensure that flag_value is recognized by the envvar."""
+    
+        @click.command()
+        @click.option("--upper", type=str, flag_value=flag_value, envvar="UPPER")
+        def cmd(upper):
+            click.echo(repr(upper), nl=False)
+    
+        result = runner.invoke(cmd, env={"UPPER": envvar_value})
+>       assert result.exit_code == 0
+E       assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests/test_options.py:1833: AssertionError
+_________________ test_envvar_string_flag_value[BAR-bar-None] __________________
+
+runner = <click.testing.CliRunner object at 0x7d5b329355e0>, flag_value = 'BAR'
+envvar_value = 'bar', expected = None
+
+    @pytest.mark.parametrize(
+        ("flag_value", "envvar_value", "expected"),
+        [
+            # The envvar match exactly the flag value and is case-sensitive.
+            ("bar", "bar", "bar"),
+            ("BAR", "BAR", "BAR"),
+            (" bar ", " bar ", " bar "),
+            ("42", "42", "42"),
+            ("None", "None", "None"),
+            ("True", "True", "True"),
+            ("False", "False", "False"),
+            ("true", "true", "true"),
+            ("false", "false", "false"),
+            ("A B", "A B", "A B"),
+            (" 1 2 ", " 1 2 ", " 1 2 "),
+            ("9.3", "9.3", "9.3"),
+            ("a;n", "a;n", "a;n"),
+            ("x:y", "x:y", "x:y"),
+            ("i/o", "i/o", "i/o"),
+            # Empty or absent envvar is consider unset, so the flag default value is
+            # returned, which is None in this case.
+            ("bar", "", None),
+            ("bar", None, None),
+            ("BAR", "", None),
+            ("BAR", None, None),
+            (" bar ", "", None),
+            (" bar ", None, None),
+            (42, "", None),
+            (42, None, None),
+            ("42", "", None),
+            ("42", None, None),
+            (None, "", None),
+            (None, None, None),
+            ("None", "", None),
+            ("None", None, None),
+            (True, "", None),
+            (True, None, None),
+            ("True", "", None),
+            ("True", None, None),
+            ("true", "", None),
+            ("true", None, None),
+            (False, "", None),
+            (False, None, None),
+            ("False", "", None),
+            ("False", None, None),
+            ("false", "", None),
+            ("false", None, None),
+            # Activate the flag with a value recognized as True by the envvar, which
+            # returns the flag_value.
+            ("bar", "True", "bar"),
+            ("bar", "true", "bar"),
+            ("bar", "trUe", "bar"),
+            ("bar", "  TRUE  ", "bar"),
+            ("bar", "1", "bar"),
+            ("bar", "yes", "bar"),
+            ("bar", "on", "bar"),
+            ("bar", "t", "bar"),
+            ("bar", "y", "bar"),
+            # Deactivating the flag with a value recognized as False by the envvar, which
+            # explicitly return the 'False' as the option is explicitly declared as a
+            # string.
+            ("bar", "False", "False"),
+            ("bar", "false", "False"),
+            ("bar", "faLse", "False"),
+            ("bar", "  FALSE  ", "False"),
+            ("bar", "0", "False"),
+            ("bar", "no", "False"),
+            ("bar", "off", "False"),
+            ("bar", "f", "False"),
+            ("bar", "n", "False"),
+            # Any other value than the flag_value, or a recogned True or False value, fails
+            # to explicitly activate or deactivate the flag. So the flag default value is
+            # returned, which is None in this case.
+            ("bar", " bar ", None),
+            ("bar", "BAR", None),
+            ("bar", "random", None),
+            ("bar", "bar random", None),
+            ("bar", "random bar", None),
+            ("BAR", "bar", None),
+            (" bar ", "bar", None),
+            (" bar ", "BAR", None),
+            (42, "42", None),
+            (42, "foo", None),
+            (None, "foo", None),
+            ("None", "foo", None),
+        ],
+    )
+    def test_envvar_string_flag_value(runner, flag_value, envvar_value, expected):
+        """Ensure that flag_value is recognized by the envvar."""
+    
+        @click.command()
+        @click.option("--upper", type=str, flag_value=flag_value, envvar="UPPER")
+        def cmd(upper):
+            click.echo(repr(upper), nl=False)
+    
+        result = runner.invoke(cmd, env={"UPPER": envvar_value})
+>       assert result.exit_code == 0
+E       assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests/test_options.py:1833: AssertionError
+________________ test_envvar_string_flag_value[ bar -bar-None] _________________
+
+runner = <click.testing.CliRunner object at 0x7d5b32781f40>
+flag_value = ' bar ', envvar_value = 'bar', expected = None
+
+    @pytest.mark.parametrize(
+        ("flag_value", "envvar_value", "expected"),
+        [
+            # The envvar match exactly the flag value and is case-sensitive.
+            ("bar", "bar", "bar"),
+            ("BAR", "BAR", "BAR"),
+            (" bar ", " bar ", " bar "),
+            ("42", "42", "42"),
+            ("None", "None", "None"),
+            ("True", "True", "True"),
+            ("False", "False", "False"),
+            ("true", "true", "true"),
+            ("false", "false", "false"),
+            ("A B", "A B", "A B"),
+            (" 1 2 ", " 1 2 ", " 1 2 "),
+            ("9.3", "9.3", "9.3"),
+            ("a;n", "a;n", "a;n"),
+            ("x:y", "x:y", "x:y"),
+            ("i/o", "i/o", "i/o"),
+            # Empty or absent envvar is consider unset, so the flag default value is
+            # returned, which is None in this case.
+            ("bar", "", None),
+            ("bar", None, None),
+            ("BAR", "", None),
+            ("BAR", None, None),
+            (" bar ", "", None),
+            (" bar ", None, None),
+            (42, "", None),
+            (42, None, None),
+            ("42", "", None),
+            ("42", None, None),
+            (None, "", None),
+            (None, None, None),
+            ("None", "", None),
+            ("None", None, None),
+            (True, "", None),
+            (True, None, None),
+            ("True", "", None),
+            ("True", None, None),
+            ("true", "", None),
+            ("true", None, None),
+            (False, "", None),
+            (False, None, None),
+            ("False", "", None),
+            ("False", None, None),
+            ("false", "", None),
+            ("false", None, None),
+            # Activate the flag with a value recognized as True by the envvar, which
+            # returns the flag_value.
+            ("bar", "True", "bar"),
+            ("bar", "true", "bar"),
+            ("bar", "trUe", "bar"),
+            ("bar", "  TRUE  ", "bar"),
+            ("bar", "1", "bar"),
+            ("bar", "yes", "bar"),
+            ("bar", "on", "bar"),
+            ("bar", "t", "bar"),
+            ("bar", "y", "bar"),
+            # Deactivating the flag with a value recognized as False by the envvar, which
+            # explicitly return the 'False' as the option is explicitly declared as a
+            # string.
+            ("bar", "False", "False"),
+            ("bar", "false", "False"),
+            ("bar", "faLse", "False"),
+            ("bar", "  FALSE  ", "False"),
+            ("bar", "0", "False"),
+            ("bar", "no", "False"),
+            ("bar", "off", "False"),
+            ("bar", "f", "False"),
+            ("bar", "n", "False"),
+            # Any other value than the flag_value, or a recogned True or False value, fails
+            # to explicitly activate or deactivate the flag. So the flag default value is
+            # returned, which is None in this case.
+            ("bar", " bar ", None),
+            ("bar", "BAR", None),
+            ("bar", "random", None),
+            ("bar", "bar random", None),
+            ("bar", "random bar", None),
+            ("BAR", "bar", None),
+            (" bar ", "bar", None),
+            (" bar ", "BAR", None),
+            (42, "42", None),
+            (42, "foo", None),
+            (None, "foo", None),
+            ("None", "foo", None),
+        ],
+    )
+    def test_envvar_string_flag_value(runner, flag_value, envvar_value, expected):
+        """Ensure that flag_value is recognized by the envvar."""
+    
+        @click.command()
+        @click.option("--upper", type=str, flag_value=flag_value, envvar="UPPER")
+        def cmd(upper):
+            click.echo(repr(upper), nl=False)
+    
+        result = runner.invoke(cmd, env={"UPPER": envvar_value})
+>       assert result.exit_code == 0
+E       assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests/test_options.py:1833: AssertionError
+________________ test_envvar_string_flag_value[ bar -BAR-None] _________________
+
+runner = <click.testing.CliRunner object at 0x7d5b3294f710>
+flag_value = ' bar ', envvar_value = 'BAR', expected = None
+
+    @pytest.mark.parametrize(
+        ("flag_value", "envvar_value", "expected"),
+        [
+            # The envvar match exactly the flag value and is case-sensitive.
+            ("bar", "bar", "bar"),
+            ("BAR", "BAR", "BAR"),
+            (" bar ", " bar ", " bar "),
+            ("42", "42", "42"),
+            ("None", "None", "None"),
+            ("True", "True", "True"),
+            ("False", "False", "False"),
+            ("true", "true", "true"),
+            ("false", "false", "false"),
+            ("A B", "A B", "A B"),
+            (" 1 2 ", " 1 2 ", " 1 2 "),
+            ("9.3", "9.3", "9.3"),
+            ("a;n", "a;n", "a;n"),
+            ("x:y", "x:y", "x:y"),
+            ("i/o", "i/o", "i/o"),
+            # Empty or absent envvar is consider unset, so the flag default value is
+            # returned, which is None in this case.
+            ("bar", "", None),
+            ("bar", None, None),
+            ("BAR", "", None),
+            ("BAR", None, None),
+            (" bar ", "", None),
+            (" bar ", None, None),
+            (42, "", None),
+            (42, None, None),
+            ("42", "", None),
+            ("42", None, None),
+            (None, "", None),
+            (None, None, None),
+            ("None", "", None),
+            ("None", None, None),
+            (True, "", None),
+            (True, None, None),
+            ("True", "", None),
+            ("True", None, None),
+            ("true", "", None),
+            ("true", None, None),
+            (False, "", None),
+            (False, None, None),
+            ("False", "", None),
+            ("False", None, None),
+            ("false", "", None),
+            ("false", None, None),
+            # Activate the flag with a value recognized as True by the envvar, which
+            # returns the flag_value.
+            ("bar", "True", "bar"),
+            ("bar", "true", "bar"),
+            ("bar", "trUe", "bar"),
+            ("bar", "  TRUE  ", "bar"),
+            ("bar", "1", "bar"),
+            ("bar", "yes", "bar"),
+            ("bar", "on", "bar"),
+            ("bar", "t", "bar"),
+            ("bar", "y", "bar"),
+            # Deactivating the flag with a value recognized as False by the envvar, which
+            # explicitly return the 'False' as the option is explicitly declared as a
+            # string.
+            ("bar", "False", "False"),
+            ("bar", "false", "False"),
+            ("bar", "faLse", "False"),
+            ("bar", "  FALSE  ", "False"),
+            ("bar", "0", "False"),
+            ("bar", "no", "False"),
+            ("bar", "off", "False"),
+            ("bar", "f", "False"),
+            ("bar", "n", "False"),
+            # Any other value than the flag_value, or a recogned True or False value, fails
+            # to explicitly activate or deactivate the flag. So the flag default value is
+            # returned, which is None in this case.
+            ("bar", " bar ", None),
+            ("bar", "BAR", None),
+            ("bar", "random", None),
+            ("bar", "bar random", None),
+            ("bar", "random bar", None),
+            ("BAR", "bar", None),
+            (" bar ", "bar", None),
+            (" bar ", "BAR", None),
+            (42, "42", None),
+            (42, "foo", None),
+            (None, "foo", None),
+            ("None", "foo", None),
+        ],
+    )
+    def test_envvar_string_flag_value(runner, flag_value, envvar_value, expected):
+        """Ensure that flag_value is recognized by the envvar."""
+    
+        @click.command()
+        @click.option("--upper", type=str, flag_value=flag_value, envvar="UPPER")
+        def cmd(upper):
+            click.echo(repr(upper), nl=False)
+    
+        result = runner.invoke(cmd, env={"UPPER": envvar_value})
+>       assert result.exit_code == 0
+E       assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests/test_options.py:1833: AssertionError
+__________________ test_envvar_string_flag_value[42-42-None] ___________________
+
+runner = <click.testing.CliRunner object at 0x7d5b329be540>, flag_value = 42
+envvar_value = '42', expected = None
+
+    @pytest.mark.parametrize(
+        ("flag_value", "envvar_value", "expected"),
+        [
+            # The envvar match exactly the flag value and is case-sensitive.
+            ("bar", "bar", "bar"),
+            ("BAR", "BAR", "BAR"),
+            (" bar ", " bar ", " bar "),
+            ("42", "42", "42"),
+            ("None", "None", "None"),
+            ("True", "True", "True"),
+            ("False", "False", "False"),
+            ("true", "true", "true"),
+            ("false", "false", "false"),
+            ("A B", "A B", "A B"),
+            (" 1 2 ", " 1 2 ", " 1 2 "),
+            ("9.3", "9.3", "9.3"),
+            ("a;n", "a;n", "a;n"),
+            ("x:y", "x:y", "x:y"),
+            ("i/o", "i/o", "i/o"),
+            # Empty or absent envvar is consider unset, so the flag default value is
+            # returned, which is None in this case.
+            ("bar", "", None),
+            ("bar", None, None),
+            ("BAR", "", None),
+            ("BAR", None, None),
+            (" bar ", "", None),
+            (" bar ", None, None),
+            (42, "", None),
+            (42, None, None),
+            ("42", "", None),
+            ("42", None, None),
+            (None, "", None),
+            (None, None, None),
+            ("None", "", None),
+            ("None", None, None),
+            (True, "", None),
+            (True, None, None),
+            ("True", "", None),
+            ("True", None, None),
+            ("true", "", None),
+            ("true", None, None),
+            (False, "", None),
+            (False, None, None),
+            ("False", "", None),
+            ("False", None, None),
+            ("false", "", None),
+            ("false", None, None),
+            # Activate the flag with a value recognized as True by the envvar, which
+            # returns the flag_value.
+            ("bar", "True", "bar"),
+            ("bar", "true", "bar"),
+            ("bar", "trUe", "bar"),
+            ("bar", "  TRUE  ", "bar"),
+            ("bar", "1", "bar"),
+            ("bar", "yes", "bar"),
+            ("bar", "on", "bar"),
+            ("bar", "t", "bar"),
+            ("bar", "y", "bar"),
+            # Deactivating the flag with a value recognized as False by the envvar, which
+            # explicitly return the 'False' as the option is explicitly declared as a
+            # string.
+            ("bar", "False", "False"),
+            ("bar", "false", "False"),
+            ("bar", "faLse", "False"),
+            ("bar", "  FALSE  ", "False"),
+            ("bar", "0", "False"),
+            ("bar", "no", "False"),
+            ("bar", "off", "False"),
+            ("bar", "f", "False"),
+            ("bar", "n", "False"),
+            # Any other value than the flag_value, or a recogned True or False value, fails
+            # to explicitly activate or deactivate the flag. So the flag default value is
+            # returned, which is None in this case.
+            ("bar", " bar ", None),
+            ("bar", "BAR", None),
+            ("bar", "random", None),
+            ("bar", "bar random", None),
+            ("bar", "random bar", None),
+            ("BAR", "bar", None),
+            (" bar ", "bar", None),
+            (" bar ", "BAR", None),
+            (42, "42", None),
+            (42, "foo", None),
+            (None, "foo", None),
+            ("None", "foo", None),
+        ],
+    )
+    def test_envvar_string_flag_value(runner, flag_value, envvar_value, expected):
+        """Ensure that flag_value is recognized by the envvar."""
+    
+        @click.command()
+        @click.option("--upper", type=str, flag_value=flag_value, envvar="UPPER")
+        def cmd(upper):
+            click.echo(repr(upper), nl=False)
+    
+        result = runner.invoke(cmd, env={"UPPER": envvar_value})
+        assert result.exit_code == 0
+>       assert result.output == repr(expected)
+E       assert "'42'" == 'None'
+E         
+E         - None
+E         + '42'
+
+tests/test_options.py:1834: AssertionError
+__________________ test_envvar_string_flag_value[42-foo-None] __________________
+
+runner = <click.testing.CliRunner object at 0x7d5b329bdee0>, flag_value = 42
+envvar_value = 'foo', expected = None
+
+    @pytest.mark.parametrize(
+        ("flag_value", "envvar_value", "expected"),
+        [
+            # The envvar match exactly the flag value and is case-sensitive.
+            ("bar", "bar", "bar"),
+            ("BAR", "BAR", "BAR"),
+            (" bar ", " bar ", " bar "),
+            ("42", "42", "42"),
+            ("None", "None", "None"),
+            ("True", "True", "True"),
+            ("False", "False", "False"),
+            ("true", "true", "true"),
+            ("false", "false", "false"),
+            ("A B", "A B", "A B"),
+            (" 1 2 ", " 1 2 ", " 1 2 "),
+            ("9.3", "9.3", "9.3"),
+            ("a;n", "a;n", "a;n"),
+            ("x:y", "x:y", "x:y"),
+            ("i/o", "i/o", "i/o"),
+            # Empty or absent envvar is consider unset, so the flag default value is
+            # returned, which is None in this case.
+            ("bar", "", None),
+            ("bar", None, None),
+            ("BAR", "", None),
+            ("BAR", None, None),
+            (" bar ", "", None),
+            (" bar ", None, None),
+            (42, "", None),
+            (42, None, None),
+            ("42", "", None),
+            ("42", None, None),
+            (None, "", None),
+            (None, None, None),
+            ("None", "", None),
+            ("None", None, None),
+            (True, "", None),
+            (True, None, None),
+            ("True", "", None),
+            ("True", None, None),
+            ("true", "", None),
+            ("true", None, None),
+            (False, "", None),
+            (False, None, None),
+            ("False", "", None),
+            ("False", None, None),
+            ("false", "", None),
+            ("false", None, None),
+            # Activate the flag with a value recognized as True by the envvar, which
+            # returns the flag_value.
+            ("bar", "True", "bar"),
+            ("bar", "true", "bar"),
+            ("bar", "trUe", "bar"),
+            ("bar", "  TRUE  ", "bar"),
+            ("bar", "1", "bar"),
+            ("bar", "yes", "bar"),
+            ("bar", "on", "bar"),
+            ("bar", "t", "bar"),
+            ("bar", "y", "bar"),
+            # Deactivating the flag with a value recognized as False by the envvar, which
+            # explicitly return the 'False' as the option is explicitly declared as a
+            # string.
+            ("bar", "False", "False"),
+            ("bar", "false", "False"),
+            ("bar", "faLse", "False"),
+            ("bar", "  FALSE  ", "False"),
+            ("bar", "0", "False"),
+            ("bar", "no", "False"),
+            ("bar", "off", "False"),
+            ("bar", "f", "False"),
+            ("bar", "n", "False"),
+            # Any other value than the flag_value, or a recogned True or False value, fails
+            # to explicitly activate or deactivate the flag. So the flag default value is
+            # returned, which is None in this case.
+            ("bar", " bar ", None),
+            ("bar", "BAR", None),
+            ("bar", "random", None),
+            ("bar", "bar random", None),
+            ("bar", "random bar", None),
+            ("BAR", "bar", None),
+            (" bar ", "bar", None),
+            (" bar ", "BAR", None),
+            (42, "42", None),
+            (42, "foo", None),
+            (None, "foo", None),
+            ("None", "foo", None),
+        ],
+    )
+    def test_envvar_string_flag_value(runner, flag_value, envvar_value, expected):
+        """Ensure that flag_value is recognized by the envvar."""
+    
+        @click.command()
+        @click.option("--upper", type=str, flag_value=flag_value, envvar="UPPER")
+        def cmd(upper):
+            click.echo(repr(upper), nl=False)
+    
+        result = runner.invoke(cmd, env={"UPPER": envvar_value})
+>       assert result.exit_code == 0
+E       assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests/test_options.py:1833: AssertionError
+________________ test_envvar_string_flag_value[None-foo-None1] _________________
+
+runner = <click.testing.CliRunner object at 0x7d5b329bcfe0>, flag_value = 'None'
+envvar_value = 'foo', expected = None
+
+    @pytest.mark.parametrize(
+        ("flag_value", "envvar_value", "expected"),
+        [
+            # The envvar match exactly the flag value and is case-sensitive.
+            ("bar", "bar", "bar"),
+            ("BAR", "BAR", "BAR"),
+            (" bar ", " bar ", " bar "),
+            ("42", "42", "42"),
+            ("None", "None", "None"),
+            ("True", "True", "True"),
+            ("False", "False", "False"),
+            ("true", "true", "true"),
+            ("false", "false", "false"),
+            ("A B", "A B", "A B"),
+            (" 1 2 ", " 1 2 ", " 1 2 "),
+            ("9.3", "9.3", "9.3"),
+            ("a;n", "a;n", "a;n"),
+            ("x:y", "x:y", "x:y"),
+            ("i/o", "i/o", "i/o"),
+            # Empty or absent envvar is consider unset, so the flag default value is
+            # returned, which is None in this case.
+            ("bar", "", None),
+            ("bar", None, None),
+            ("BAR", "", None),
+            ("BAR", None, None),
+            (" bar ", "", None),
+            (" bar ", None, None),
+            (42, "", None),
+            (42, None, None),
+            ("42", "", None),
+            ("42", None, None),
+            (None, "", None),
+            (None, None, None),
+            ("None", "", None),
+            ("None", None, None),
+            (True, "", None),
+            (True, None, None),
+            ("True", "", None),
+            ("True", None, None),
+            ("true", "", None),
+            ("true", None, None),
+            (False, "", None),
+            (False, None, None),
+            ("False", "", None),
+            ("False", None, None),
+            ("false", "", None),
+            ("false", None, None),
+            # Activate the flag with a value recognized as True by the envvar, which
+            # returns the flag_value.
+            ("bar", "True", "bar"),
+            ("bar", "true", "bar"),
+            ("bar", "trUe", "bar"),
+            ("bar", "  TRUE  ", "bar"),
+            ("bar", "1", "bar"),
+            ("bar", "yes", "bar"),
+            ("bar", "on", "bar"),
+            ("bar", "t", "bar"),
+            ("bar", "y", "bar"),
+            # Deactivating the flag with a value recognized as False by the envvar, which
+            # explicitly return the 'False' as the option is explicitly declared as a
+            # string.
+            ("bar", "False", "False"),
+            ("bar", "false", "False"),
+            ("bar", "faLse", "False"),
+            ("bar", "  FALSE  ", "False"),
+            ("bar", "0", "False"),
+            ("bar", "no", "False"),
+            ("bar", "off", "False"),
+            ("bar", "f", "False"),
+            ("bar", "n", "False"),
+            # Any other value than the flag_value, or a recogned True or False value, fails
+            # to explicitly activate or deactivate the flag. So the flag default value is
+            # returned, which is None in this case.
+            ("bar", " bar ", None),
+            ("bar", "BAR", None),
+            ("bar", "random", None),
+            ("bar", "bar random", None),
+            ("bar", "random bar", None),
+            ("BAR", "bar", None),
+            (" bar ", "bar", None),
+            (" bar ", "BAR", None),
+            (42, "42", None),
+            (42, "foo", None),
+            (None, "foo", None),
+            ("None", "foo", None),
+        ],
+    )
+    def test_envvar_string_flag_value(runner, flag_value, envvar_value, expected):
+        """Ensure that flag_value is recognized by the envvar."""
+    
+        @click.command()
+        @click.option("--upper", type=str, flag_value=flag_value, envvar="UPPER")
+        def cmd(upper):
+            click.echo(repr(upper), nl=False)
+    
+        result = runner.invoke(cmd, env={"UPPER": envvar_value})
+>       assert result.exit_code == 0
+E       assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests/test_options.py:1833: AssertionError
+----------------- generated xml file: /logs/verifier/junit.xml -----------------
+=========================== short test summary info ============================
+FAILED tests/test_options.py::test_envvar_string_flag_value[bar- bar -None]
+FAILED tests/test_options.py::test_envvar_string_flag_value[bar-BAR-None] - a...
+FAILED tests/test_options.py::test_envvar_string_flag_value[bar-random-None]
+FAILED tests/test_options.py::test_envvar_string_flag_value[bar-bar random-None]
+FAILED tests/test_options.py::test_envvar_string_flag_value[bar-random bar-None]
+FAILED tests/test_options.py::test_envvar_string_flag_value[BAR-bar-None] - a...
+FAILED tests/test_options.py::test_envvar_string_flag_value[ bar -bar-None]
+FAILED tests/test_options.py::test_envvar_string_flag_value[ bar -BAR-None]
+FAILED tests/test_options.py::test_envvar_string_flag_value[42-42-None] - ass...
+FAILED tests/test_options.py::test_envvar_string_flag_value[42-foo-None] - as...
+FAILED tests/test_options.py::test_envvar_string_flag_value[None-foo-None1]
+11 failed, 2453 passed, 24 skipped, 31000 deselected, 1 xfailed in 5.81s

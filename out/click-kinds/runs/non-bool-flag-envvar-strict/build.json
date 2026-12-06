@@ -1,0 +1,116 @@
+{
+  "status": "valid",
+  "review": {
+    "verdict": "CHANGES_REQUESTED",
+    "test_issues": [
+      "Acceptance criterion 18 (a flag_value of None or a boolean follows the boolean-flag rules) has no hidden test. That matters because the reference implementation contradicts it. A flag with flag_value=None and no explicit type gets STRING from _pick_type, so is_bool_flag is False and it takes the non-bool branch in Option.value_from_envvar (core.py:3601). There the env var text 'None' equals str(None) at core.py:3609-3612 and returns flag_value None. The document says 'None' is 'not matched against flag_value and raises the boolean flag error'. Any other bad value, such as 'foo', hits `if self.flag_value is None or isinstance(self.flag_value, bool): return None` (core.py:3618-3619) and is silently ignored. Under AC18 it should raise the boolean error with exit code 2. A solver who follows AC18 literally would produce different behaviour from the reference, and nothing checks it either way.",
+      "The retained, non-superseded existing test tests/test_options.py::test_envvar_string_flag_value[None-foo-None0] (flag_value=None, env 'foo', expects exit 0 and None) asserts the silent fallback that AC18 and AC16 say must go ('Tests that assert the silent fallback for an unrecognized value are retired or inverted'). Either it belongs in SUPERSEDED with the reference changed to raise, or AC18 must be rewritten to describe the current None/bool behaviour. As things stand, a solver who correctly implements AC18 breaks a test that is still graded.",
+      "The existing parametrized rows with flag_value=True or False and explicit type=str (core.py:3618 branch) are also silently ignored by the reference. AC18 says boolean flag_values raise the boolean error. No test pins either reading, so the rule is ambiguous and unverified.",
+      "Several hidden tests already pass on the pre-change code: test_exact_match, test_truthy, test_falsy, test_empty_is_unset, test_command_line_wins, test_command_line_value_still_error, test_boolean_flag_unchanged and the valid branch of test_feature_switches. These are acceptable regression guards, but the change itself is gated only by the error-path tests. test_case_sensitive_flag_value and test_feature_switches_each_validated assert only the exit code, so they would also pass with a wrong error message. That is minor.",
+      "test_boolean_flag_unchanged checks only the message prefix. It does not pin AC13's requirement that the boolean-flag list keeps its leading empty-string entry, so a solver that wrongly drops '' from the shared boolean message would still pass."
+    ],
+    "document_issues": [
+      "AC18 and the 'Required behaviour' paragraph on None and boolean flag_values contradict the reference implementation. The reference matches the text 'None' against str(None) and silently ignores unrecognized values for None or bool flag_values instead of raising the boolean flag error. Pick one behaviour, state it precisely, and include the case where a non-bool type (for example type=str) is combined with a bool or None flag_value. Then align the reference, the hidden tests and the SUPERSEDED list with it.",
+      "The document does not say what 'treated as a boolean flag' means when the option is not actually a BoolParamType flag, for example flag_value=None without a type, or flag_value=True with type=str. It never says whether the boolean-flag error comes from type conversion or from the env var reader. The solver cannot work out the intended code path.",
+      "Criterion 8 says that with several env var names 'all of them are listed', but it gives no exact format. The test asserts \"(env var: 'A_UP', 'B_UP')\". That format can be inferred from Click's existing hint code (core.py:3260), but it would be fairer to put an example in the document."
+    ]
+  },
+  "test_file": "tests/test_change_non_bool_flag_envvar_strict.py",
+  "ignored_changes": [],
+  "kind": "change",
+  "superseded": [
+    "tests/test_options.py::test_envvar_string_flag_value[ bar -BAR-None]",
+    "tests/test_options.py::test_envvar_string_flag_value[ bar -bar-None]",
+    "tests/test_options.py::test_envvar_string_flag_value[42-42-None]",
+    "tests/test_options.py::test_envvar_string_flag_value[42-foo-None]",
+    "tests/test_options.py::test_envvar_string_flag_value[BAR-bar-None]",
+    "tests/test_options.py::test_envvar_string_flag_value[None-foo-None1]",
+    "tests/test_options.py::test_envvar_string_flag_value[bar- bar -None]",
+    "tests/test_options.py::test_envvar_string_flag_value[bar-BAR-None]",
+    "tests/test_options.py::test_envvar_string_flag_value[bar-bar random-None]",
+    "tests/test_options.py::test_envvar_string_flag_value[bar-random bar-None]",
+    "tests/test_options.py::test_envvar_string_flag_value[bar-random-None]"
+  ],
+  "agents": [
+    {
+      "agent": "story-writer",
+      "model": "sonnet",
+      "cost_usd": 0.1385004,
+      "turns": 8,
+      "seconds": 37
+    },
+    {
+      "agent": "developer",
+      "model": "sonnet",
+      "cost_usd": 0.3142774,
+      "turns": 21,
+      "seconds": 150
+    },
+    {
+      "agent": "reviewer",
+      "model": "opus",
+      "cost_usd": 0.464633,
+      "turns": 7,
+      "seconds": 62
+    },
+    {
+      "agent": "story-writer",
+      "model": "sonnet",
+      "cost_usd": 0.1005946,
+      "turns": 1,
+      "seconds": 28
+    },
+    {
+      "agent": "developer",
+      "model": "sonnet",
+      "cost_usd": 0.2338246,
+      "turns": 14,
+      "seconds": 95
+    },
+    {
+      "agent": "reviewer",
+      "model": "opus",
+      "cost_usd": 0.40963679999999997,
+      "turns": 6,
+      "seconds": 46
+    }
+  ],
+  "cost_usd": 1.661,
+  "f2p": 10,
+  "p2p": 2443,
+  "reasons": [],
+  "matrix": {
+    "base": {
+      "f2p_failing": 10,
+      "p2p_passing": 2443
+    },
+    "solution": {
+      "f2p_passing": 10,
+      "p2p_passing": 2443
+    },
+    "f2p": 10,
+    "p2p": 2443,
+    "superseded": 11,
+    "identical_runs": true
+  },
+  "superseded_count": 11,
+  "harbor": {
+    "nop": {
+      "reward": 0.0,
+      "expected": 0.0,
+      "ok": true,
+      "seconds": 43
+    },
+    "oracle": {
+      "reward": 1.0,
+      "expected": 1.0,
+      "ok": true,
+      "seconds": 44
+    }
+  },
+  "mutation": {
+    "mutants": 4,
+    "killed": 2,
+    "score": 0.5
+  }
+}

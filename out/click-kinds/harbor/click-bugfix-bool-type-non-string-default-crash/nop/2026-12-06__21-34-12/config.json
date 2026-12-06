@@ -1,0 +1,18 @@
+{
+    "job_name": "2026-12-06__21-34-12",
+    "jobs_dir": "C:\\Users\\PushKar\\Desktop\\forgeline-click\\out\\click-kinds\\harbor\\click-bugfix-bool-type-non-string-default-crash\\nop",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "agents": [
+        {
+            "name": "nop"
+        }
+    ],
+    "tasks": [
+        {
+            "path": "C:\\Users\\PushKar\\Desktop\\forgeline-click\\out\\click-kinds\\tasks\\click-bugfix-bool-type-non-string-default-crash"
+        }
+    ]
+}

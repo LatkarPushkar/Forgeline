@@ -23,6 +23,7 @@ repository.
 | Task sources | the proposer agent (tasks it finds), or your own requests (`--requests file.txt`) |
 | Task kinds | `feature`, `change`, `bugfix` (`--kinds`, default all three); the report measures the variation |
 | Example 1 | **pallets/click** 8.5.1 (the compulsory repository): 7 tasks in [`out/tasks/`](out/tasks/), evidence in [`out/REPORT.md`](out/REPORT.md) |
+| Example 3 | **click** again, asked for `--kinds bugfix,change`: 2 real bug fixes and 1 behaviour change, all valid, nop = 0.0 and oracle = 1.0, in [`out/click-kinds/`](out/click-kinds/REPORT.md) |
 | Example 2 | **python-humanize/humanize** 4.17.0, from two written requests: 1 valid task (nop = 0.0, oracle = 1.0, 15/15 mutants killed) and 1 rejected by the gate with its reason; see [`out/humanize/REPORT.md`](out/humanize/REPORT.md) |
 | Harbor results (click) | **7/7** tasks: nop = 0.0 and oracle = 1.0 on every package |
 | Gate (click) | 7/7 valid, 3 identical runs each, offline in the task image; 17–70 FAIL_TO_PASS and ~2435 PASS_TO_PASS tests per task |
@@ -107,7 +108,7 @@ unchanged).
 | Kind | What the solver gets | How it is validated |
 |---|---|---|
 | `feature` | A requirement document for a new capability | Hidden tests fail on the release commit and pass with the reference solution; every existing test passes in both states |
-| `change` | Current behaviour, required behaviour, acceptance criteria | Same, except that existing tests asserting exactly the replaced behaviour may be retired. The developer must declare each one, the reviewer audits the list, the gate checks that each passes before and fails after in every run (at most 10), and they are recorded in `tests/superseded.json` and left out of PASS_TO_PASS |
+| `change` | Current behaviour, required behaviour, acceptance criteria | Same, except that existing tests asserting exactly the replaced behaviour may be retired. The developer must declare each one, the reviewer audits the list, the gate checks that each passes before and fails after in every run (at most 10 test functions), and they are recorded in `tests/superseded.json` and left out of PASS_TO_PASS |
 | `bugfix` | A bug report: steps to reproduce, actual and expected behaviour | The bug must be real at the release commit: the hidden tests reproduce it (fail before) and pass with the fix |
 
 The proposer is told the kinds you asked for, and the selection picks a new kind first, then a new behaviour
@@ -182,6 +183,7 @@ and runs the whole suite with pytest. `grade.py` then computes the reward:
 | `pipeline/hb.py` | Runs the Harbor CLI through Python |
 | `out/tasks/` | **The click task packages** |
 | `out/humanize/` | The humanize run: task packages, evidence and report |
+| `out/click-kinds/` | The click bug-fix and change run: task packages, evidence and report |
 | `out/runs/<feature>/` | Per-feature evidence: agent transcripts, validation runs (JUnit XML), mutation results |
 | `out/harbor/` | Harbor job outputs for nop and oracle |
 | `out/REPORT.md`, `out/results.json`, `out/state.json` | The evidence report and pipeline state |

@@ -1,0 +1,13 @@
+[
+  "tests/test_options.py::test_envvar_string_flag_value[ bar -BAR-None]",
+  "tests/test_options.py::test_envvar_string_flag_value[ bar -bar-None]",
+  "tests/test_options.py::test_envvar_string_flag_value[42-42-None]",
+  "tests/test_options.py::test_envvar_string_flag_value[42-foo-None]",
+  "tests/test_options.py::test_envvar_string_flag_value[BAR-bar-None]",
+  "tests/test_options.py::test_envvar_string_flag_value[None-foo-None1]",
+  "tests/test_options.py::test_envvar_string_flag_value[bar- bar -None]",
+  "tests/test_options.py::test_envvar_string_flag_value[bar-BAR-None]",
+  "tests/test_options.py::test_envvar_string_flag_value[bar-bar random-None]",
+  "tests/test_options.py::test_envvar_string_flag_value[bar-random bar-None]",
+  "tests/test_options.py::test_envvar_string_flag_value[bar-random-None]"
+]

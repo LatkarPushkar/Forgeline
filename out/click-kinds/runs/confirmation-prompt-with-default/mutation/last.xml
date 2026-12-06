@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="6" skipped="0" tests="16" time="0.128" timestamp="2026-12-06T21:37:28.510731+05:30" hostname="DESKTOP-IILBSER"><testcase classname="tests.test_bugfix_confirmation_prompt_with_default" name="test_ac1_string_default_enter_enter" file="tests\test_bugfix_confirmation_prompt_with_default.py" line="19" time="0.002" /><testcase classname="tests.test_bugfix_confirmation_prompt_with_default" name="test_ac2_int_default_enter_and_typed_default" file="tests\test_bugfix_confirmation_prompt_with_default.py" line="25" time="0.001" /><testcase classname="tests.test_bugfix_confirmation_prompt_with_default" name="test_ac3_typed_default_text" file="tests\test_bugfix_confirmation_prompt_with_default.py" line="34" time="0.001" /><testcase classname="tests.test_bugfix_confirmation_prompt_with_default" name="test_ac4_default_used_mismatch_restarts" file="tests\test_bugfix_confirmation_prompt_with_default.py" line="40" time="0.000" /><testcase classname="tests.test_bugfix_confirmation_prompt_with_default" name="test_ac5_typed_must_match_exactly" file="tests\test_bugfix_confirmation_prompt_with_default.py" line="47" time="0.001"><failure message="assert 0 == 1&#10; +  where 0 = &lt;built-in method count of str object at 0x00000201F469AA30&gt;('Error: The two entered values do not match.\n')&#10; +    where &lt;built-in method count of str object at 0x00000201F469AA30&gt; = &quot;N [bob]: carol\nRepeat for confirmation: dave\ngot='carol'\n&quot;.count&#10; +      where &quot;N [bob]: carol\nRepeat for confirmation: dave\ngot='carol'\n&quot; = &lt;Result okay&gt;.output">def test_ac5_typed_must_match_exactly():
+        r = run("carol\ndave\ncarol\ncarol\n")
+        assert r.exit_code == 0
+&gt;       assert r.output.count(MISMATCH) == 1
+E       assert 0 == 1
+E        +  where 0 = &lt;built-in method count of str object at 0x00000201F469AA30&gt;('Error: The two entered values do not match.\n')
+E        +    where &lt;built-in method count of str object at 0x00000201F469AA30&gt; = "N [bob]: carol\nRepeat for confirmation: dave\ngot='carol'\n".count
+E        +      where "N [bob]: carol\nRepeat for confirmation: dave\ngot='carol'\n" = &lt;Result okay&gt;.output
+
+tests\test_bugfix_confirmation_prompt_with_default.py:51: AssertionError</failure></testcase><testcase classname="tests.test_bugfix_confirmation_prompt_with_default" name="test_ac5_empty_confirmation_reasks_without_error" file="tests\test_bugfix_confirmation_prompt_with_default.py" line="54" time="0.001"><failure message="assert 1 == 0&#10; +  where 1 = &lt;Result SystemExit(1)&gt;.exit_code">def test_ac5_empty_confirmation_reasks_without_error():
+        r = run("carol\n\ncarol\n")
+&gt;       assert r.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = &lt;Result SystemExit(1)&gt;.exit_code
+
+tests\test_bugfix_confirmation_prompt_with_default.py:57: AssertionError</failure></testcase><testcase classname="tests.test_bugfix_confirmation_prompt_with_default" name="test_ac5_typed_int_matches_and_str_default_mismatch" file="tests\test_bugfix_confirmation_prompt_with_default.py" line="61" time="0.001"><failure message="assert 1 == 0&#10; +  where 1 = &lt;Result SystemExit(1)&gt;.exit_code">def test_ac5_typed_int_matches_and_str_default_mismatch():
+        r = run("7\n7\n", default=5, type=int)
+&gt;       assert r.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = &lt;Result SystemExit(1)&gt;.exit_code
+
+tests\test_bugfix_confirmation_prompt_with_default.py:64: AssertionError</failure></testcase><testcase classname="tests.test_bugfix_confirmation_prompt_with_default" name="test_ac5_typed_equal_to_default_empty_confirmation_reasks" file="tests\test_bugfix_confirmation_prompt_with_default.py" line="70" time="0.001"><failure message="assert 1 == 0&#10; +  where 1 = &lt;Result SystemExit(1)&gt;.exit_code">def test_ac5_typed_equal_to_default_empty_confirmation_reasks():
+        r = run("bob\n\nbob\n")
+&gt;       assert r.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = &lt;Result SystemExit(1)&gt;.exit_code
+
+tests\test_bugfix_confirmation_prompt_with_default.py:73: AssertionError</failure></testcase><testcase classname="tests.test_bugfix_confirmation_prompt_with_default" name="test_ac6_raw_string_comparison" file="tests\test_bugfix_confirmation_prompt_with_default.py" line="77" time="0.001"><failure message="assert 1 == 0&#10; +  where 1 = &lt;Result SystemExit(1)&gt;.exit_code">def test_ac6_raw_string_comparison():
+        r = run("5\n5\n", default=5, type=int)
+&gt;       assert r.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = &lt;Result SystemExit(1)&gt;.exit_code
+
+tests\test_bugfix_confirmation_prompt_with_default.py:80: AssertionError</failure></testcase><testcase classname="tests.test_bugfix_confirmation_prompt_with_default" name="test_ac7_default_none" file="tests\test_bugfix_confirmation_prompt_with_default.py" line="86" time="0.001"><failure message="assert 1 == 0&#10; +  where 1 = &lt;Result SystemExit(1)&gt;.exit_code">def test_ac7_default_none():
+        r = run("\n\ncarol\n\ncarol\n", default=None)
+&gt;       assert r.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = &lt;Result SystemExit(1)&gt;.exit_code
+
+tests\test_bugfix_confirmation_prompt_with_default.py:89: AssertionError</failure></testcase><testcase classname="tests.test_bugfix_confirmation_prompt_with_default" name="test_ac8_empty_string_default" file="tests\test_bugfix_confirmation_prompt_with_default.py" line="93" time="0.001" /><testcase classname="tests.test_bugfix_confirmation_prompt_with_default" name="test_ac9_hide_input" file="tests\test_bugfix_confirmation_prompt_with_default.py" line="101" time="0.001" /><testcase classname="tests.test_bugfix_confirmation_prompt_with_default" name="test_ac10_default_conversion_failure" file="tests\test_bugfix_confirmation_prompt_with_default.py" line="111" time="0.001" /><testcase classname="tests.test_bugfix_confirmation_prompt_with_default" name="test_ac11_custom_confirmation_text" file="tests\test_bugfix_confirmation_prompt_with_default.py" line="118" time="0.000" /><testcase classname="tests.test_bugfix_confirmation_prompt_with_default" name="test_ac12_option" file="tests\test_bugfix_confirmation_prompt_with_default.py" line="124" time="0.001" /><testcase classname="tests.test_bugfix_confirmation_prompt_with_default" name="test_ac13_no_confirmation" file="tests\test_bugfix_confirmation_prompt_with_default.py" line="135" time="0.001" /></testsuite></testsuites>

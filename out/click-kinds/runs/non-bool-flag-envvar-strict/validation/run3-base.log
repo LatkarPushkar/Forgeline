@@ -1,0 +1,152 @@
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+................................x.................FFFFFFFF...FF......... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 26%]
+........................................................................ [ 28%]
+........................................................................ [ 31%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+..................................................................ssssss [ 63%]
+sssssssssssssss..................ss..................................... [ 66%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+.....................................s.................................. [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 95%]
+........................................................................ [ 98%]
+.........................................                                [100%]
+=================================== FAILURES ===================================
+________________________ test_unrecognized_value_errors ________________________
+
+    def test_unrecognized_value_errors():
+        r = run(make(envvar="MYAPP_UPPER"), {"MYAPP_UPPER": "maybe"})
+>       assert r.exit_code == 2
+E       assert 0 == 2
+E        +  where 0 = <Result okay>.exit_code
+
+tests/test_change_non_bool_flag_envvar_strict.py:49: AssertionError
+_________________________ test_whitespace_only_errors __________________________
+
+    def test_whitespace_only_errors():
+        r = run(make(envvar="MYAPP_UPPER"), {"MYAPP_UPPER": "   "})
+>       assert r.exit_code == 2
+E       assert 0 == 2
+E        +  where 0 = <Result okay>.exit_code
+
+tests/test_change_non_bool_flag_envvar_strict.py:62: AssertionError
+________________________ test_case_sensitive_flag_value ________________________
+
+    def test_case_sensitive_flag_value():
+        r = run(make(envvar="MYAPP_UPPER"), {"MYAPP_UPPER": "UPPER"})
+>       assert r.exit_code == 2
+E       assert 0 == 2
+E        +  where 0 = <Result okay>.exit_code
+
+tests/test_change_non_bool_flag_envvar_strict.py:68: AssertionError
+____________________________ test_show_envvar_hint _____________________________
+
+    def test_show_envvar_hint():
+        r = run(make(envvar="MYAPP_UPPER", show_envvar=True), {"MYAPP_UPPER": "maybe"})
+>       assert r.exit_code == 2
+E       assert 0 == 2
+E        +  where 0 = <Result okay>.exit_code
+
+tests/test_change_non_bool_flag_envvar_strict.py:73: AssertionError
+_______________________ test_show_envvar_multiple_names ________________________
+
+    def test_show_envvar_multiple_names():
+        r = run(
+            make(envvar=["A_UP", "B_UP"], show_envvar=True), {"B_UP": "maybe"}
+        )
+>       assert r.exit_code == 2
+E       assert 0 == 2
+E        +  where 0 = <Result okay>.exit_code
+
+tests/test_change_non_bool_flag_envvar_strict.py:81: AssertionError
+________________________ test_no_show_envvar_hides_name ________________________
+
+    def test_no_show_envvar_hides_name():
+        r = run(make(envvar="MYAPP_UPPER"), {"MYAPP_UPPER": "maybe"})
+>       assert r.exit_code == 2
+E       assert 0 == 2
+E        +  where 0 = <Result okay>.exit_code
+
+tests/test_change_non_bool_flag_envvar_strict.py:87: AssertionError
+___________________________ test_auto_envvar_prefix ____________________________
+
+    def test_auto_envvar_prefix():
+        cli = make()
+        r = run(cli, {"MYAPP_MODE": "maybe"}, auto_envvar_prefix="MYAPP")
+>       assert r.exit_code == 2
+E       assert 0 == 2
+E        +  where 0 = <Result okay>.exit_code
+
+tests/test_change_non_bool_flag_envvar_strict.py:94: AssertionError
+_____________________ test_first_nonempty_envvar_validated _____________________
+
+    def test_first_nonempty_envvar_validated():
+        cli = make(envvar=["A_UP", "B_UP"])
+>       assert run(cli, {"A_UP": "maybe", "B_UP": "upper"}).exit_code == 2
+E       AssertionError: assert 0 == 2
+E        +  where 0 = <Result okay>.exit_code
+E        +    where <Result okay> = run(<Command cli>, {'A_UP': 'maybe', 'B_UP': 'upper'})
+
+tests/test_change_non_bool_flag_envvar_strict.py:103: AssertionError
+_____________________ test_feature_switches_each_validated _____________________
+
+    def test_feature_switches_each_validated():
+        @click.command()
+        @click.option("--a", "m", flag_value="a", envvar="E_A", default="d")
+        @click.option("--b", "m", flag_value="b", envvar="E_B")
+        def cli(m):
+            click.echo(m)
+    
+>       assert run(cli, {"E_B": "maybe"}).exit_code == 2
+E       AssertionError: assert 0 == 2
+E        +  where 0 = <Result okay>.exit_code
+E        +    where <Result okay> = run(<Command cli>, {'E_B': 'maybe'})
+
+tests/test_change_non_bool_flag_envvar_strict.py:137: AssertionError
+__________________________ test_non_string_flag_value __________________________
+
+    def test_non_string_flag_value():
+        r = run(_level(), {"L": "42"})
+>       assert r.exit_code == 0 and r.output == "42\n"
+E       AssertionError: assert (0 == 0 and '0\n' == '42\n'
+E        +  where 0 = <Result okay>.exit_code
+E         
+E         - 42
+E         + 0)
+
+tests/test_change_non_bool_flag_envvar_strict.py:154: AssertionError
+-------------- generated xml file: /task/validation/run3-base.xml --------------
+=========================== short test summary info ============================
+FAILED tests/test_change_non_bool_flag_envvar_strict.py::test_unrecognized_value_errors
+FAILED tests/test_change_non_bool_flag_envvar_strict.py::test_whitespace_only_errors
+FAILED tests/test_change_non_bool_flag_envvar_strict.py::test_case_sensitive_flag_value
+FAILED tests/test_change_non_bool_flag_envvar_strict.py::test_show_envvar_hint
+FAILED tests/test_change_non_bool_flag_envvar_strict.py::test_show_envvar_multiple_names
+FAILED tests/test_change_non_bool_flag_envvar_strict.py::test_no_show_envvar_hides_name
+FAILED tests/test_change_non_bool_flag_envvar_strict.py::test_auto_envvar_prefix
+FAILED tests/test_change_non_bool_flag_envvar_strict.py::test_first_nonempty_envvar_validated
+FAILED tests/test_change_non_bool_flag_envvar_strict.py::test_feature_switches_each_validated
+FAILED tests/test_change_non_bool_flag_envvar_strict.py::test_non_string_flag_value
+10 failed, 2454 passed, 24 skipped, 31000 deselected, 1 xfailed in 17.86s

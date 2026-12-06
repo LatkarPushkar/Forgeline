@@ -1,0 +1,47 @@
+schema_version = "1.4"
+artifacts = []
+
+[task]
+name = "forgeline/click-bugfix-confirmation-prompt-with-default"
+version = "1.0.0"
+description = "Take `click.prompt('Name', default='bob', confirmation_prompt=True)` (or an option with `prompt=True, default='bob', confirmation_prompt=True`). If the user presses Enter to accept the default, `value` becomes 'bob'. Pressing Enter at 'Repeat for confirmation' then re-asks forever, because `is_empty` is False, and with CliRunner input '\n\n' this ends in Abort. With a non-string default like `default=5, type=int`, typing '5' at the confirmation never matches, because `'5' != 5`, so the user gets an endless 'The two entered values do not match.' loop. The fix: an empty confirmation accepts an empty first entry (the default), and the comparison uses the text the user typed."
+authors = [{ name = "Forgeline Task Factory" }]
+keywords = ["click", "python", "bugfix", "prompts"]
+
+[metadata]
+repo = "pallets/click"
+repo_url = "https://github.com/pallets/click"
+base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+base_ref = "8.5.1"
+license = "BSD-3-Clause"
+language = "python"
+test_runner = "pytest"
+task_type = "bugfix"
+feature_area = "prompts & confirmation"
+interaction = "CLI behaviour"
+fail_to_pass_count = 6
+pass_to_pass_count = 2444
+superseded_count = 0
+generator = "forgeline-task-factory"
+upstream_main_checked = "08b803cf32ceb2ae6a772c62d5da42757a897d44"
+source = "proposer"
+
+[verifier]
+timeout_sec = 900.0
+environment_mode = "shared"
+collect = []
+
+[verifier.env]
+
+[agent]
+timeout_sec = 3600.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 1200.0
+os = "linux"
+mcp_servers = []
+
+[environment.env]
+
+[solution.env]

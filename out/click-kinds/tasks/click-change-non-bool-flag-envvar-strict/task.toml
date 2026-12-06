@@ -1,0 +1,47 @@
+schema_version = "1.4"
+artifacts = []
+
+[task]
+name = "forgeline/click-change-non-bool-flag-envvar-strict"
+version = "1.0.0"
+description = "Current behaviour: for a flag with an explicit non-bool `flag_value` (for example `--upper` with `flag_value='upper'`), `Option.value_from_envvar` returns None when the variable holds something that is neither the flag value nor a recognized boolean, such as `MYAPP_UPPER=maybe`. The option then quietly falls back to its default. A boolean flag given the same value already fails with ''maybe' is not a valid boolean'. New behaviour: the non-boolean flag raises the same BadParameter, naming the env var, so typos in configuration surface."
+authors = [{ name = "Forgeline Task Factory" }]
+keywords = ["click", "python", "change", "environment"]
+
+[metadata]
+repo = "pallets/click"
+repo_url = "https://github.com/pallets/click"
+base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+base_ref = "8.5.1"
+license = "BSD-3-Clause"
+language = "python"
+test_runner = "pytest"
+task_type = "change"
+feature_area = "environment variables & defaults"
+interaction = "env var"
+fail_to_pass_count = 10
+pass_to_pass_count = 2443
+superseded_count = 11
+generator = "forgeline-task-factory"
+upstream_main_checked = "08b803cf32ceb2ae6a772c62d5da42757a897d44"
+source = "proposer"
+
+[verifier]
+timeout_sec = 900.0
+environment_mode = "shared"
+collect = []
+
+[verifier.env]
+
+[agent]
+timeout_sec = 3600.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 1200.0
+os = "linux"
+mcp_servers = []
+
+[environment.env]
+
+[solution.env]

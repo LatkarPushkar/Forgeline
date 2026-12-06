@@ -1,0 +1,550 @@
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+.................FF.FFFFFFFFFFFFFFF........................x............ [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 26%]
+........................................................................ [ 28%]
+........................................................................ [ 31%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+...............................................................sssssssss [ 63%]
+ssssssssssss..................ss........................................ [ 66%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+..................................s..................................... [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 95%]
+........................................................................ [ 98%]
+......................................                                   [100%]
+=================================== FAILURES ===================================
+_____________________ test_crit1_int_one_converts_to_true ______________________
+
+    def test_crit1_int_one_converts_to_true():
+>       assert click.BOOL.convert(1, None, None) is True
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_bugfix_bool_type_non_string_default_crash.py:17: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/types.py:873: in convert
+    normalized = self.str_to_bool(value)
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = 1
+
+    @staticmethod
+    def str_to_bool(value: str | bool) -> bool | None:
+        """Convert a string to a boolean value.
+    
+        If the value is already a boolean, it is returned as-is. If the value is a
+        string, it is stripped of whitespaces and lower-cased, then checked against
+        the known boolean states pre-defined in the `BoolParamType.bool_states` mapping
+        above.
+    
+        Returns `None` if the value does not match any known boolean state.
+        """
+        if isinstance(value, bool):
+            return value
+>       return BoolParamType.bool_states.get(value.strip().lower())
+                                             ^^^^^^^^^^^
+E       AttributeError: 'int' object has no attribute 'strip'
+
+src/click/types.py:868: AttributeError
+____________________ test_crit2_int_zero_converts_to_false _____________________
+
+    def test_crit2_int_zero_converts_to_false():
+>       assert click.BOOL.convert(0, None, None) is False
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_bugfix_bool_type_non_string_default_crash.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/types.py:873: in convert
+    normalized = self.str_to_bool(value)
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = 0
+
+    @staticmethod
+    def str_to_bool(value: str | bool) -> bool | None:
+        """Convert a string to a boolean value.
+    
+        If the value is already a boolean, it is returned as-is. If the value is a
+        string, it is stripped of whitespaces and lower-cased, then checked against
+        the known boolean states pre-defined in the `BoolParamType.bool_states` mapping
+        above.
+    
+        Returns `None` if the value does not match any known boolean state.
+        """
+        if isinstance(value, bool):
+            return value
+>       return BoolParamType.bool_states.get(value.strip().lower())
+                                             ^^^^^^^^^^^
+E       AttributeError: 'int' object has no attribute 'strip'
+
+src/click/types.py:868: AttributeError
+____________________ test_crit4_int_default[1-True\n-bool] _____________________
+
+type_ = <class 'bool'>, default = 1, out = 'True\n'
+
+    @pytest.mark.parametrize("type_", [bool, click.BOOL])
+    @pytest.mark.parametrize(("default", "out"), [(1, "True\n"), (0, "False\n")])
+    def test_crit4_int_default(type_, default, out):
+        r = CliRunner().invoke(_cli(default, type_), [])
+>       assert r.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = <Result AttributeError("'int' object has no attribute 'strip'")>.exit_code
+
+tests/test_bugfix_bool_type_non_string_default_crash.py:33: AssertionError
+___________________ test_crit4_int_default[1-True\n-type_1] ____________________
+
+type_ = BOOL, default = 1, out = 'True\n'
+
+    @pytest.mark.parametrize("type_", [bool, click.BOOL])
+    @pytest.mark.parametrize(("default", "out"), [(1, "True\n"), (0, "False\n")])
+    def test_crit4_int_default(type_, default, out):
+        r = CliRunner().invoke(_cli(default, type_), [])
+>       assert r.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = <Result AttributeError("'int' object has no attribute 'strip'")>.exit_code
+
+tests/test_bugfix_bool_type_non_string_default_crash.py:33: AssertionError
+____________________ test_crit4_int_default[0-False\n-bool] ____________________
+
+type_ = <class 'bool'>, default = 0, out = 'False\n'
+
+    @pytest.mark.parametrize("type_", [bool, click.BOOL])
+    @pytest.mark.parametrize(("default", "out"), [(1, "True\n"), (0, "False\n")])
+    def test_crit4_int_default(type_, default, out):
+        r = CliRunner().invoke(_cli(default, type_), [])
+>       assert r.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = <Result AttributeError("'int' object has no attribute 'strip'")>.exit_code
+
+tests/test_bugfix_bool_type_non_string_default_crash.py:33: AssertionError
+___________________ test_crit4_int_default[0-False\n-type_1] ___________________
+
+type_ = BOOL, default = 0, out = 'False\n'
+
+    @pytest.mark.parametrize("type_", [bool, click.BOOL])
+    @pytest.mark.parametrize(("default", "out"), [(1, "True\n"), (0, "False\n")])
+    def test_crit4_int_default(type_, default, out):
+        r = CliRunner().invoke(_cli(default, type_), [])
+>       assert r.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = <Result AttributeError("'int' object has no attribute 'strip'")>.exit_code
+
+tests/test_bugfix_bool_type_non_string_default_crash.py:33: AssertionError
+_______________ test_crit5_other_non_str_raises_bad_parameter[2] _______________
+
+value = 2
+
+    @pytest.mark.parametrize(
+        "value", [2, -1, 1.5, 0.0, object(), [1], None, 1.0]
+    )
+    def test_crit5_other_non_str_raises_bad_parameter(value):
+        with pytest.raises(click.BadParameter):
+>           click.BOOL.convert(value, None, None)
+
+tests/test_bugfix_bool_type_non_string_default_crash.py:42: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/types.py:873: in convert
+    normalized = self.str_to_bool(value)
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = 2
+
+    @staticmethod
+    def str_to_bool(value: str | bool) -> bool | None:
+        """Convert a string to a boolean value.
+    
+        If the value is already a boolean, it is returned as-is. If the value is a
+        string, it is stripped of whitespaces and lower-cased, then checked against
+        the known boolean states pre-defined in the `BoolParamType.bool_states` mapping
+        above.
+    
+        Returns `None` if the value does not match any known boolean state.
+        """
+        if isinstance(value, bool):
+            return value
+>       return BoolParamType.bool_states.get(value.strip().lower())
+                                             ^^^^^^^^^^^
+E       AttributeError: 'int' object has no attribute 'strip'
+
+src/click/types.py:868: AttributeError
+______________ test_crit5_other_non_str_raises_bad_parameter[-1] _______________
+
+value = -1
+
+    @pytest.mark.parametrize(
+        "value", [2, -1, 1.5, 0.0, object(), [1], None, 1.0]
+    )
+    def test_crit5_other_non_str_raises_bad_parameter(value):
+        with pytest.raises(click.BadParameter):
+>           click.BOOL.convert(value, None, None)
+
+tests/test_bugfix_bool_type_non_string_default_crash.py:42: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/types.py:873: in convert
+    normalized = self.str_to_bool(value)
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = -1
+
+    @staticmethod
+    def str_to_bool(value: str | bool) -> bool | None:
+        """Convert a string to a boolean value.
+    
+        If the value is already a boolean, it is returned as-is. If the value is a
+        string, it is stripped of whitespaces and lower-cased, then checked against
+        the known boolean states pre-defined in the `BoolParamType.bool_states` mapping
+        above.
+    
+        Returns `None` if the value does not match any known boolean state.
+        """
+        if isinstance(value, bool):
+            return value
+>       return BoolParamType.bool_states.get(value.strip().lower())
+                                             ^^^^^^^^^^^
+E       AttributeError: 'int' object has no attribute 'strip'
+
+src/click/types.py:868: AttributeError
+______________ test_crit5_other_non_str_raises_bad_parameter[1.5] ______________
+
+value = 1.5
+
+    @pytest.mark.parametrize(
+        "value", [2, -1, 1.5, 0.0, object(), [1], None, 1.0]
+    )
+    def test_crit5_other_non_str_raises_bad_parameter(value):
+        with pytest.raises(click.BadParameter):
+>           click.BOOL.convert(value, None, None)
+
+tests/test_bugfix_bool_type_non_string_default_crash.py:42: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/types.py:873: in convert
+    normalized = self.str_to_bool(value)
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = 1.5
+
+    @staticmethod
+    def str_to_bool(value: str | bool) -> bool | None:
+        """Convert a string to a boolean value.
+    
+        If the value is already a boolean, it is returned as-is. If the value is a
+        string, it is stripped of whitespaces and lower-cased, then checked against
+        the known boolean states pre-defined in the `BoolParamType.bool_states` mapping
+        above.
+    
+        Returns `None` if the value does not match any known boolean state.
+        """
+        if isinstance(value, bool):
+            return value
+>       return BoolParamType.bool_states.get(value.strip().lower())
+                                             ^^^^^^^^^^^
+E       AttributeError: 'float' object has no attribute 'strip'
+
+src/click/types.py:868: AttributeError
+______________ test_crit5_other_non_str_raises_bad_parameter[0.0] ______________
+
+value = 0.0
+
+    @pytest.mark.parametrize(
+        "value", [2, -1, 1.5, 0.0, object(), [1], None, 1.0]
+    )
+    def test_crit5_other_non_str_raises_bad_parameter(value):
+        with pytest.raises(click.BadParameter):
+>           click.BOOL.convert(value, None, None)
+
+tests/test_bugfix_bool_type_non_string_default_crash.py:42: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/types.py:873: in convert
+    normalized = self.str_to_bool(value)
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = 0.0
+
+    @staticmethod
+    def str_to_bool(value: str | bool) -> bool | None:
+        """Convert a string to a boolean value.
+    
+        If the value is already a boolean, it is returned as-is. If the value is a
+        string, it is stripped of whitespaces and lower-cased, then checked against
+        the known boolean states pre-defined in the `BoolParamType.bool_states` mapping
+        above.
+    
+        Returns `None` if the value does not match any known boolean state.
+        """
+        if isinstance(value, bool):
+            return value
+>       return BoolParamType.bool_states.get(value.strip().lower())
+                                             ^^^^^^^^^^^
+E       AttributeError: 'float' object has no attribute 'strip'
+
+src/click/types.py:868: AttributeError
+____________ test_crit5_other_non_str_raises_bad_parameter[value4] _____________
+
+value = <object object at 0x7a59c555f3b0>
+
+    @pytest.mark.parametrize(
+        "value", [2, -1, 1.5, 0.0, object(), [1], None, 1.0]
+    )
+    def test_crit5_other_non_str_raises_bad_parameter(value):
+        with pytest.raises(click.BadParameter):
+>           click.BOOL.convert(value, None, None)
+
+tests/test_bugfix_bool_type_non_string_default_crash.py:42: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/types.py:873: in convert
+    normalized = self.str_to_bool(value)
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = <object object at 0x7a59c555f3b0>
+
+    @staticmethod
+    def str_to_bool(value: str | bool) -> bool | None:
+        """Convert a string to a boolean value.
+    
+        If the value is already a boolean, it is returned as-is. If the value is a
+        string, it is stripped of whitespaces and lower-cased, then checked against
+        the known boolean states pre-defined in the `BoolParamType.bool_states` mapping
+        above.
+    
+        Returns `None` if the value does not match any known boolean state.
+        """
+        if isinstance(value, bool):
+            return value
+>       return BoolParamType.bool_states.get(value.strip().lower())
+                                             ^^^^^^^^^^^
+E       AttributeError: 'object' object has no attribute 'strip'
+
+src/click/types.py:868: AttributeError
+____________ test_crit5_other_non_str_raises_bad_parameter[value5] _____________
+
+value = [1]
+
+    @pytest.mark.parametrize(
+        "value", [2, -1, 1.5, 0.0, object(), [1], None, 1.0]
+    )
+    def test_crit5_other_non_str_raises_bad_parameter(value):
+        with pytest.raises(click.BadParameter):
+>           click.BOOL.convert(value, None, None)
+
+tests/test_bugfix_bool_type_non_string_default_crash.py:42: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/types.py:873: in convert
+    normalized = self.str_to_bool(value)
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = [1]
+
+    @staticmethod
+    def str_to_bool(value: str | bool) -> bool | None:
+        """Convert a string to a boolean value.
+    
+        If the value is already a boolean, it is returned as-is. If the value is a
+        string, it is stripped of whitespaces and lower-cased, then checked against
+        the known boolean states pre-defined in the `BoolParamType.bool_states` mapping
+        above.
+    
+        Returns `None` if the value does not match any known boolean state.
+        """
+        if isinstance(value, bool):
+            return value
+>       return BoolParamType.bool_states.get(value.strip().lower())
+                                             ^^^^^^^^^^^
+E       AttributeError: 'list' object has no attribute 'strip'
+
+src/click/types.py:868: AttributeError
+_____________ test_crit5_other_non_str_raises_bad_parameter[None] ______________
+
+value = None
+
+    @pytest.mark.parametrize(
+        "value", [2, -1, 1.5, 0.0, object(), [1], None, 1.0]
+    )
+    def test_crit5_other_non_str_raises_bad_parameter(value):
+        with pytest.raises(click.BadParameter):
+>           click.BOOL.convert(value, None, None)
+
+tests/test_bugfix_bool_type_non_string_default_crash.py:42: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/types.py:873: in convert
+    normalized = self.str_to_bool(value)
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = None
+
+    @staticmethod
+    def str_to_bool(value: str | bool) -> bool | None:
+        """Convert a string to a boolean value.
+    
+        If the value is already a boolean, it is returned as-is. If the value is a
+        string, it is stripped of whitespaces and lower-cased, then checked against
+        the known boolean states pre-defined in the `BoolParamType.bool_states` mapping
+        above.
+    
+        Returns `None` if the value does not match any known boolean state.
+        """
+        if isinstance(value, bool):
+            return value
+>       return BoolParamType.bool_states.get(value.strip().lower())
+                                             ^^^^^^^^^^^
+E       AttributeError: 'NoneType' object has no attribute 'strip'
+
+src/click/types.py:868: AttributeError
+______________ test_crit5_other_non_str_raises_bad_parameter[1.0] ______________
+
+value = 1.0
+
+    @pytest.mark.parametrize(
+        "value", [2, -1, 1.5, 0.0, object(), [1], None, 1.0]
+    )
+    def test_crit5_other_non_str_raises_bad_parameter(value):
+        with pytest.raises(click.BadParameter):
+>           click.BOOL.convert(value, None, None)
+
+tests/test_bugfix_bool_type_non_string_default_crash.py:42: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/types.py:873: in convert
+    normalized = self.str_to_bool(value)
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = 1.0
+
+    @staticmethod
+    def str_to_bool(value: str | bool) -> bool | None:
+        """Convert a string to a boolean value.
+    
+        If the value is already a boolean, it is returned as-is. If the value is a
+        string, it is stripped of whitespaces and lower-cased, then checked against
+        the known boolean states pre-defined in the `BoolParamType.bool_states` mapping
+        above.
+    
+        Returns `None` if the value does not match any known boolean state.
+        """
+        if isinstance(value, bool):
+            return value
+>       return BoolParamType.bool_states.get(value.strip().lower())
+                                             ^^^^^^^^^^^
+E       AttributeError: 'float' object has no attribute 'strip'
+
+src/click/types.py:868: AttributeError
+___________________________ test_crit6_message_text ____________________________
+
+    def test_crit6_message_text():
+        with pytest.raises(click.BadParameter) as ei:
+>           click.BOOL.convert(2, None, None)
+
+tests/test_bugfix_bool_type_non_string_default_crash.py:47: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/types.py:873: in convert
+    normalized = self.str_to_bool(value)
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = 2
+
+    @staticmethod
+    def str_to_bool(value: str | bool) -> bool | None:
+        """Convert a string to a boolean value.
+    
+        If the value is already a boolean, it is returned as-is. If the value is a
+        string, it is stripped of whitespaces and lower-cased, then checked against
+        the known boolean states pre-defined in the `BoolParamType.bool_states` mapping
+        above.
+    
+        Returns `None` if the value does not match any known boolean state.
+        """
+        if isinstance(value, bool):
+            return value
+>       return BoolParamType.bool_states.get(value.strip().lower())
+                                             ^^^^^^^^^^^
+E       AttributeError: 'int' object has no attribute 'strip'
+
+src/click/types.py:868: AttributeError
+____________________ test_crit7_bad_default_is_usage_error _____________________
+
+    def test_crit7_bad_default_is_usage_error():
+        r = CliRunner().invoke(_cli(2), [])
+>       assert r.exit_code == 2
+E       assert 1 == 2
+E        +  where 1 = <Result AttributeError("'int' object has no attribute 'strip'")>.exit_code
+
+tests/test_bugfix_bool_type_non_string_default_crash.py:56: AssertionError
+________________________ test_crit8_str_to_bool_non_str ________________________
+
+    def test_crit8_str_to_bool_non_str():
+        f = click.types.BoolParamType.str_to_bool
+>       assert f(2) is None
+               ^^^^
+
+tests/test_bugfix_bool_type_non_string_default_crash.py:64: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = 2
+
+    @staticmethod
+    def str_to_bool(value: str | bool) -> bool | None:
+        """Convert a string to a boolean value.
+    
+        If the value is already a boolean, it is returned as-is. If the value is a
+        string, it is stripped of whitespaces and lower-cased, then checked against
+        the known boolean states pre-defined in the `BoolParamType.bool_states` mapping
+        above.
+    
+        Returns `None` if the value does not match any known boolean state.
+        """
+        if isinstance(value, bool):
+            return value
+>       return BoolParamType.bool_states.get(value.strip().lower())
+                                             ^^^^^^^^^^^
+E       AttributeError: 'int' object has no attribute 'strip'
+
+src/click/types.py:868: AttributeError
+-------------- generated xml file: /task/validation/run3-base.xml --------------
+=========================== short test summary info ============================
+FAILED tests/test_bugfix_bool_type_non_string_default_crash.py::test_crit1_int_one_converts_to_true
+FAILED tests/test_bugfix_bool_type_non_string_default_crash.py::test_crit2_int_zero_converts_to_false
+FAILED tests/test_bugfix_bool_type_non_string_default_crash.py::test_crit4_int_default[1-True\n-bool]
+FAILED tests/test_bugfix_bool_type_non_string_default_crash.py::test_crit4_int_default[1-True\n-type_1]
+FAILED tests/test_bugfix_bool_type_non_string_default_crash.py::test_crit4_int_default[0-False\n-bool]
+FAILED tests/test_bugfix_bool_type_non_string_default_crash.py::test_crit4_int_default[0-False\n-type_1]
+FAILED tests/test_bugfix_bool_type_non_string_default_crash.py::test_crit5_other_non_str_raises_bad_parameter[2]
+FAILED tests/test_bugfix_bool_type_non_string_default_crash.py::test_crit5_other_non_str_raises_bad_parameter[-1]
+FAILED tests/test_bugfix_bool_type_non_string_default_crash.py::test_crit5_other_non_str_raises_bad_parameter[1.5]
+FAILED tests/test_bugfix_bool_type_non_string_default_crash.py::test_crit5_other_non_str_raises_bad_parameter[0.0]
+FAILED tests/test_bugfix_bool_type_non_string_default_crash.py::test_crit5_other_non_str_raises_bad_parameter[value4]
+FAILED tests/test_bugfix_bool_type_non_string_default_crash.py::test_crit5_other_non_str_raises_bad_parameter[value5]
+FAILED tests/test_bugfix_bool_type_non_string_default_crash.py::test_crit5_other_non_str_raises_bad_parameter[None]
+FAILED tests/test_bugfix_bool_type_non_string_default_crash.py::test_crit5_other_non_str_raises_bad_parameter[1.0]
+FAILED tests/test_bugfix_bool_type_non_string_default_crash.py::test_crit6_message_text
+FAILED tests/test_bugfix_bool_type_non_string_default_crash.py::test_crit7_bad_default_is_usage_error
+FAILED tests/test_bugfix_bool_type_non_string_default_crash.py::test_crit8_str_to_bool_non_str
+17 failed, 2444 passed, 24 skipped, 31000 deselected, 1 xfailed in 13.41s

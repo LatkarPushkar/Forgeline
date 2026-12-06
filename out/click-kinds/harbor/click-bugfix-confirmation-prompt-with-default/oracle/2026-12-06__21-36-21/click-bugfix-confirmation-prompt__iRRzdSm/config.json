@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "C:\\Users\\PushKar\\Desktop\\forgeline-click\\out\\click-kinds\\tasks\\click-bugfix-confirmation-prompt-with-default"
+    },
+    "trial_name": "click-bugfix-confirmation-prompt__iRRzdSm",
+    "trials_dir": "C:\\Users\\PushKar\\Desktop\\forgeline-click\\out\\click-kinds\\harbor\\click-bugfix-confirmation-prompt-with-default\\oracle\\2026-12-06__21-36-21",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "f69c70cb-b36d-4ce9-a43e-ecab0b28d36b"
+}

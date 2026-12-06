@@ -1,0 +1,20 @@
+{
+  "reward": 0.0,
+  "fail_to_pass_passing": 0,
+  "fail_to_pass_total": 10,
+  "pass_to_pass_failing": 0,
+  "pass_to_pass_total": 2443,
+  "first_regressions": [],
+  "feature_tests_not_passing": [
+    "tests/test_change_non_bool_flag_envvar_strict.py::test_auto_envvar_prefix",
+    "tests/test_change_non_bool_flag_envvar_strict.py::test_case_sensitive_flag_value",
+    "tests/test_change_non_bool_flag_envvar_strict.py::test_feature_switches_each_validated",
+    "tests/test_change_non_bool_flag_envvar_strict.py::test_first_nonempty_envvar_validated",
+    "tests/test_change_non_bool_flag_envvar_strict.py::test_no_show_envvar_hides_name",
+    "tests/test_change_non_bool_flag_envvar_strict.py::test_non_string_flag_value",
+    "tests/test_change_non_bool_flag_envvar_strict.py::test_show_envvar_hint",
+    "tests/test_change_non_bool_flag_envvar_strict.py::test_show_envvar_multiple_names",
+    "tests/test_change_non_bool_flag_envvar_strict.py::test_unrecognized_value_errors",
+    "tests/test_change_non_bool_flag_envvar_strict.py::test_whitespace_only_errors"
+  ]
+}

@@ -1,0 +1,26 @@
+pytest exit code: 1
+FAILED tests/test_bugfix_bool_type_non_string_default_crash.py::test_crit5_other_non_str_raises_bad_parameter[1.0]
+FAILED tests/test_bugfix_bool_type_non_string_default_crash.py::test_crit6_message_text
+FAILED tests/test_bugfix_bool_type_non_string_default_crash.py::test_crit7_bad_default_is_usage_error
+FAILED tests/test_bugfix_bool_type_non_string_default_crash.py::test_crit8_str_to_bool_non_str
+17 failed, 2444 passed, 24 skipped, 31000 deselected, 1 xfailed in 6.25s
+{
+  "reward": 0.0,
+  "fail_to_pass_passing": 0,
+  "fail_to_pass_total": 17,
+  "pass_to_pass_failing": 0,
+  "pass_to_pass_total": 2444,
+  "first_regressions": [],
+  "feature_tests_not_passing": [
+    "tests/test_bugfix_bool_type_non_string_default_crash.py::test_crit1_int_one_converts_to_true",
+    "tests/test_bugfix_bool_type_non_string_default_crash.py::test_crit2_int_zero_converts_to_false",
+    "tests/test_bugfix_bool_type_non_string_default_crash.py::test_crit4_int_default[0-False\\n-bool]",
+    "tests/test_bugfix_bool_type_non_string_default_crash.py::test_crit4_int_default[0-False\\n-type_1]",
+    "tests/test_bugfix_bool_type_non_string_default_crash.py::test_crit4_int_default[1-True\\n-bool]",
+    "tests/test_bugfix_bool_type_non_string_default_crash.py::test_crit4_int_default[1-True\\n-type_1]",
+    "tests/test_bugfix_bool_type_non_string_default_crash.py::test_crit5_other_non_str_raises_bad_parameter[-1]",
+    "tests/test_bugfix_bool_type_non_string_default_crash.py::test_crit5_other_non_str_raises_bad_parameter[0.0]",
+    "tests/test_bugfix_bool_type_non_string_default_crash.py::test_crit5_other_non_str_raises_bad_parameter[1.0]",
+    "tests/test_bugfix_bool_type_non_string_default_crash.py::test_crit5_other_non_str_raises_bad_parameter[1.5]"
+  ]
+}

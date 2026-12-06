@@ -1,0 +1,376 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="13" skipped="0" tests="27" time="0.350" timestamp="2026-12-06T21:37:17.739968+05:30" hostname="DESKTOP-IILBSER"><testcase classname="tests.test_bugfix_bool_type_non_string_default_crash" name="test_crit1_int_one_converts_to_true" file="tests\test_bugfix_bool_type_non_string_default_crash.py" line="15" time="0.001" /><testcase classname="tests.test_bugfix_bool_type_non_string_default_crash" name="test_crit2_int_zero_converts_to_false" file="tests\test_bugfix_bool_type_non_string_default_crash.py" line="19" time="0.000" /><testcase classname="tests.test_bugfix_bool_type_non_string_default_crash" name="test_crit3_real_bools_unchanged" file="tests\test_bugfix_bool_type_non_string_default_crash.py" line="23" time="0.000" /><testcase classname="tests.test_bugfix_bool_type_non_string_default_crash" name="test_crit4_int_default[1-True\n-bool]" file="tests\test_bugfix_bool_type_non_string_default_crash.py" line="28" time="0.001" /><testcase classname="tests.test_bugfix_bool_type_non_string_default_crash" name="test_crit4_int_default[1-True\n-type_1]" file="tests\test_bugfix_bool_type_non_string_default_crash.py" line="28" time="0.001" /><testcase classname="tests.test_bugfix_bool_type_non_string_default_crash" name="test_crit4_int_default[0-False\n-bool]" file="tests\test_bugfix_bool_type_non_string_default_crash.py" line="28" time="0.001" /><testcase classname="tests.test_bugfix_bool_type_non_string_default_crash" name="test_crit4_int_default[0-False\n-type_1]" file="tests\test_bugfix_bool_type_non_string_default_crash.py" line="28" time="0.001" /><testcase classname="tests.test_bugfix_bool_type_non_string_default_crash" name="test_crit5_other_non_str_raises_bad_parameter[2]" file="tests\test_bugfix_bool_type_non_string_default_crash.py" line="36" time="0.000" /><testcase classname="tests.test_bugfix_bool_type_non_string_default_crash" name="test_crit5_other_non_str_raises_bad_parameter[-1]" file="tests\test_bugfix_bool_type_non_string_default_crash.py" line="36" time="0.000" /><testcase classname="tests.test_bugfix_bool_type_non_string_default_crash" name="test_crit5_other_non_str_raises_bad_parameter[1.5]" file="tests\test_bugfix_bool_type_non_string_default_crash.py" line="36" time="0.001"><failure message="AttributeError: 'float' object has no attribute 'strip'">value = 1.5
+
+    @pytest.mark.parametrize(
+        "value", [2, -1, 1.5, 0.0, object(), [1], None, 1.0]
+    )
+    def test_crit5_other_non_str_raises_bad_parameter(value):
+        with pytest.raises(click.BadParameter):
+&gt;           click.BOOL.convert(value, None, None)
+
+tests\test_bugfix_bool_type_non_string_default_crash.py:42: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\click\types.py:882: in convert
+    normalized = self.str_to_bool(value)
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+value = 1.5
+
+    @staticmethod
+    def str_to_bool(value: t.Any) -&gt; bool | None:
+        """Convert a string to a boolean value.
+    
+        If the value is already a boolean, it is returned as-is. The integers
+        ``1`` and ``0`` are converted to ``True`` and ``False``. If the value is a
+        string, it is stripped of whitespaces and lower-cased, then checked against
+        the known boolean states pre-defined in the `BoolParamType.bool_states` mapping
+        above.
+    
+        Returns `None` if the value does not match any known boolean state.
+        """
+        if isinstance(value, bool):
+            return value
+        if isinstance(value, int):
+            if value == 1:
+                return True
+            if value == 0:
+                return False
+            return None
+        if not (not isinstance(value, str)):
+            return None
+&gt;       return BoolParamType.bool_states.get(value.strip().lower())
+                                             ^^^^^^^^^^^
+E       AttributeError: 'float' object has no attribute 'strip'
+
+src\click\types.py:877: AttributeError</failure></testcase><testcase classname="tests.test_bugfix_bool_type_non_string_default_crash" name="test_crit5_other_non_str_raises_bad_parameter[0.0]" file="tests\test_bugfix_bool_type_non_string_default_crash.py" line="36" time="0.001"><failure message="AttributeError: 'float' object has no attribute 'strip'">value = 0.0
+
+    @pytest.mark.parametrize(
+        "value", [2, -1, 1.5, 0.0, object(), [1], None, 1.0]
+    )
+    def test_crit5_other_non_str_raises_bad_parameter(value):
+        with pytest.raises(click.BadParameter):
+&gt;           click.BOOL.convert(value, None, None)
+
+tests\test_bugfix_bool_type_non_string_default_crash.py:42: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\click\types.py:882: in convert
+    normalized = self.str_to_bool(value)
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+value = 0.0
+
+    @staticmethod
+    def str_to_bool(value: t.Any) -&gt; bool | None:
+        """Convert a string to a boolean value.
+    
+        If the value is already a boolean, it is returned as-is. The integers
+        ``1`` and ``0`` are converted to ``True`` and ``False``. If the value is a
+        string, it is stripped of whitespaces and lower-cased, then checked against
+        the known boolean states pre-defined in the `BoolParamType.bool_states` mapping
+        above.
+    
+        Returns `None` if the value does not match any known boolean state.
+        """
+        if isinstance(value, bool):
+            return value
+        if isinstance(value, int):
+            if value == 1:
+                return True
+            if value == 0:
+                return False
+            return None
+        if not (not isinstance(value, str)):
+            return None
+&gt;       return BoolParamType.bool_states.get(value.strip().lower())
+                                             ^^^^^^^^^^^
+E       AttributeError: 'float' object has no attribute 'strip'
+
+src\click\types.py:877: AttributeError</failure></testcase><testcase classname="tests.test_bugfix_bool_type_non_string_default_crash" name="test_crit5_other_non_str_raises_bad_parameter[value4]" file="tests\test_bugfix_bool_type_non_string_default_crash.py" line="36" time="0.001"><failure message="AttributeError: 'object' object has no attribute 'strip'">value = &lt;object object at 0x00000196B476BFC0&gt;
+
+    @pytest.mark.parametrize(
+        "value", [2, -1, 1.5, 0.0, object(), [1], None, 1.0]
+    )
+    def test_crit5_other_non_str_raises_bad_parameter(value):
+        with pytest.raises(click.BadParameter):
+&gt;           click.BOOL.convert(value, None, None)
+
+tests\test_bugfix_bool_type_non_string_default_crash.py:42: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\click\types.py:882: in convert
+    normalized = self.str_to_bool(value)
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+value = &lt;object object at 0x00000196B476BFC0&gt;
+
+    @staticmethod
+    def str_to_bool(value: t.Any) -&gt; bool | None:
+        """Convert a string to a boolean value.
+    
+        If the value is already a boolean, it is returned as-is. The integers
+        ``1`` and ``0`` are converted to ``True`` and ``False``. If the value is a
+        string, it is stripped of whitespaces and lower-cased, then checked against
+        the known boolean states pre-defined in the `BoolParamType.bool_states` mapping
+        above.
+    
+        Returns `None` if the value does not match any known boolean state.
+        """
+        if isinstance(value, bool):
+            return value
+        if isinstance(value, int):
+            if value == 1:
+                return True
+            if value == 0:
+                return False
+            return None
+        if not (not isinstance(value, str)):
+            return None
+&gt;       return BoolParamType.bool_states.get(value.strip().lower())
+                                             ^^^^^^^^^^^
+E       AttributeError: 'object' object has no attribute 'strip'
+
+src\click\types.py:877: AttributeError</failure></testcase><testcase classname="tests.test_bugfix_bool_type_non_string_default_crash" name="test_crit5_other_non_str_raises_bad_parameter[value5]" file="tests\test_bugfix_bool_type_non_string_default_crash.py" line="36" time="0.002"><failure message="AttributeError: 'list' object has no attribute 'strip'">value = [1]
+
+    @pytest.mark.parametrize(
+        "value", [2, -1, 1.5, 0.0, object(), [1], None, 1.0]
+    )
+    def test_crit5_other_non_str_raises_bad_parameter(value):
+        with pytest.raises(click.BadParameter):
+&gt;           click.BOOL.convert(value, None, None)
+
+tests\test_bugfix_bool_type_non_string_default_crash.py:42: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\click\types.py:882: in convert
+    normalized = self.str_to_bool(value)
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+value = [1]
+
+    @staticmethod
+    def str_to_bool(value: t.Any) -&gt; bool | None:
+        """Convert a string to a boolean value.
+    
+        If the value is already a boolean, it is returned as-is. The integers
+        ``1`` and ``0`` are converted to ``True`` and ``False``. If the value is a
+        string, it is stripped of whitespaces and lower-cased, then checked against
+        the known boolean states pre-defined in the `BoolParamType.bool_states` mapping
+        above.
+    
+        Returns `None` if the value does not match any known boolean state.
+        """
+        if isinstance(value, bool):
+            return value
+        if isinstance(value, int):
+            if value == 1:
+                return True
+            if value == 0:
+                return False
+            return None
+        if not (not isinstance(value, str)):
+            return None
+&gt;       return BoolParamType.bool_states.get(value.strip().lower())
+                                             ^^^^^^^^^^^
+E       AttributeError: 'list' object has no attribute 'strip'
+
+src\click\types.py:877: AttributeError</failure></testcase><testcase classname="tests.test_bugfix_bool_type_non_string_default_crash" name="test_crit5_other_non_str_raises_bad_parameter[None]" file="tests\test_bugfix_bool_type_non_string_default_crash.py" line="36" time="0.001"><failure message="AttributeError: 'NoneType' object has no attribute 'strip'">value = None
+
+    @pytest.mark.parametrize(
+        "value", [2, -1, 1.5, 0.0, object(), [1], None, 1.0]
+    )
+    def test_crit5_other_non_str_raises_bad_parameter(value):
+        with pytest.raises(click.BadParameter):
+&gt;           click.BOOL.convert(value, None, None)
+
+tests\test_bugfix_bool_type_non_string_default_crash.py:42: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\click\types.py:882: in convert
+    normalized = self.str_to_bool(value)
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+value = None
+
+    @staticmethod
+    def str_to_bool(value: t.Any) -&gt; bool | None:
+        """Convert a string to a boolean value.
+    
+        If the value is already a boolean, it is returned as-is. The integers
+        ``1`` and ``0`` are converted to ``True`` and ``False``. If the value is a
+        string, it is stripped of whitespaces and lower-cased, then checked against
+        the known boolean states pre-defined in the `BoolParamType.bool_states` mapping
+        above.
+    
+        Returns `None` if the value does not match any known boolean state.
+        """
+        if isinstance(value, bool):
+            return value
+        if isinstance(value, int):
+            if value == 1:
+                return True
+            if value == 0:
+                return False
+            return None
+        if not (not isinstance(value, str)):
+            return None
+&gt;       return BoolParamType.bool_states.get(value.strip().lower())
+                                             ^^^^^^^^^^^
+E       AttributeError: 'NoneType' object has no attribute 'strip'
+
+src\click\types.py:877: AttributeError</failure></testcase><testcase classname="tests.test_bugfix_bool_type_non_string_default_crash" name="test_crit5_other_non_str_raises_bad_parameter[1.0]" file="tests\test_bugfix_bool_type_non_string_default_crash.py" line="36" time="0.001"><failure message="AttributeError: 'float' object has no attribute 'strip'">value = 1.0
+
+    @pytest.mark.parametrize(
+        "value", [2, -1, 1.5, 0.0, object(), [1], None, 1.0]
+    )
+    def test_crit5_other_non_str_raises_bad_parameter(value):
+        with pytest.raises(click.BadParameter):
+&gt;           click.BOOL.convert(value, None, None)
+
+tests\test_bugfix_bool_type_non_string_default_crash.py:42: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\click\types.py:882: in convert
+    normalized = self.str_to_bool(value)
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+value = 1.0
+
+    @staticmethod
+    def str_to_bool(value: t.Any) -&gt; bool | None:
+        """Convert a string to a boolean value.
+    
+        If the value is already a boolean, it is returned as-is. The integers
+        ``1`` and ``0`` are converted to ``True`` and ``False``. If the value is a
+        string, it is stripped of whitespaces and lower-cased, then checked against
+        the known boolean states pre-defined in the `BoolParamType.bool_states` mapping
+        above.
+    
+        Returns `None` if the value does not match any known boolean state.
+        """
+        if isinstance(value, bool):
+            return value
+        if isinstance(value, int):
+            if value == 1:
+                return True
+            if value == 0:
+                return False
+            return None
+        if not (not isinstance(value, str)):
+            return None
+&gt;       return BoolParamType.bool_states.get(value.strip().lower())
+                                             ^^^^^^^^^^^
+E       AttributeError: 'float' object has no attribute 'strip'
+
+src\click\types.py:877: AttributeError</failure></testcase><testcase classname="tests.test_bugfix_bool_type_non_string_default_crash" name="test_crit6_message_text" file="tests\test_bugfix_bool_type_non_string_default_crash.py" line="44" time="0.001" /><testcase classname="tests.test_bugfix_bool_type_non_string_default_crash" name="test_crit7_bad_default_is_usage_error" file="tests\test_bugfix_bool_type_non_string_default_crash.py" line="53" time="0.003" /><testcase classname="tests.test_bugfix_bool_type_non_string_default_crash" name="test_crit8_str_to_bool_non_str" file="tests\test_bugfix_bool_type_non_string_default_crash.py" line="61" time="0.000"><failure message="AttributeError: 'float' object has no attribute 'strip'">def test_crit8_str_to_bool_non_str():
+        f = click.types.BoolParamType.str_to_bool
+        assert f(2) is None
+&gt;       assert f(1.5) is None
+               ^^^^^^
+
+tests\test_bugfix_bool_type_non_string_default_crash.py:65: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+value = 1.5
+
+    @staticmethod
+    def str_to_bool(value: t.Any) -&gt; bool | None:
+        """Convert a string to a boolean value.
+    
+        If the value is already a boolean, it is returned as-is. The integers
+        ``1`` and ``0`` are converted to ``True`` and ``False``. If the value is a
+        string, it is stripped of whitespaces and lower-cased, then checked against
+        the known boolean states pre-defined in the `BoolParamType.bool_states` mapping
+        above.
+    
+        Returns `None` if the value does not match any known boolean state.
+        """
+        if isinstance(value, bool):
+            return value
+        if isinstance(value, int):
+            if value == 1:
+                return True
+            if value == 0:
+                return False
+            return None
+        if not (not isinstance(value, str)):
+            return None
+&gt;       return BoolParamType.bool_states.get(value.strip().lower())
+                                             ^^^^^^^^^^^
+E       AttributeError: 'float' object has no attribute 'strip'
+
+src\click\types.py:877: AttributeError</failure></testcase><testcase classname="tests.test_bugfix_bool_type_non_string_default_crash" name="test_crit9_string_handling_unchanged" file="tests\test_bugfix_bool_type_non_string_default_crash.py" line="72" time="0.001"><failure message="AssertionError: assert None is True&#10; +  where None = &lt;function BoolParamType.str_to_bool at 0x00000196B7BD0C20&gt;(' YES ')">def test_crit9_string_handling_unchanged():
+        f = click.types.BoolParamType.str_to_bool
+&gt;       assert f(" YES ") is True
+E       AssertionError: assert None is True
+E        +  where None = &lt;function BoolParamType.str_to_bool at 0x00000196B7BD0C20&gt;(' YES ')
+
+tests\test_bugfix_bool_type_non_string_default_crash.py:75: AssertionError</failure></testcase><testcase classname="tests.test_bugfix_bool_type_non_string_default_crash" name="test_crit10_command_line_values[args0-True\n]" file="tests\test_bugfix_bool_type_non_string_default_crash.py" line="83" time="0.002"><failure message="assert 2 == 0&#10; +  where 2 = &lt;Result SystemExit(2)&gt;.exit_code">args = ['--x', '1'], out = 'True\n'
+
+    @pytest.mark.parametrize(
+        ("args", "out"),
+        [(["--x", "1"], "True\n"), (["--x", "0"], "False\n"),
+         (["--x", "true"], "True\n"), (["--x", "no"], "False\n")],
+    )
+    def test_crit10_command_line_values(args, out):
+        r = CliRunner().invoke(_cli(1), args)
+&gt;       assert r.exit_code == 0
+E       assert 2 == 0
+E        +  where 2 = &lt;Result SystemExit(2)&gt;.exit_code
+
+tests\test_bugfix_bool_type_non_string_default_crash.py:91: AssertionError</failure></testcase><testcase classname="tests.test_bugfix_bool_type_non_string_default_crash" name="test_crit10_command_line_values[args1-False\n]" file="tests\test_bugfix_bool_type_non_string_default_crash.py" line="83" time="0.002"><failure message="assert 2 == 0&#10; +  where 2 = &lt;Result SystemExit(2)&gt;.exit_code">args = ['--x', '0'], out = 'False\n'
+
+    @pytest.mark.parametrize(
+        ("args", "out"),
+        [(["--x", "1"], "True\n"), (["--x", "0"], "False\n"),
+         (["--x", "true"], "True\n"), (["--x", "no"], "False\n")],
+    )
+    def test_crit10_command_line_values(args, out):
+        r = CliRunner().invoke(_cli(1), args)
+&gt;       assert r.exit_code == 0
+E       assert 2 == 0
+E        +  where 2 = &lt;Result SystemExit(2)&gt;.exit_code
+
+tests\test_bugfix_bool_type_non_string_default_crash.py:91: AssertionError</failure></testcase><testcase classname="tests.test_bugfix_bool_type_non_string_default_crash" name="test_crit10_command_line_values[args2-True\n]" file="tests\test_bugfix_bool_type_non_string_default_crash.py" line="83" time="0.001"><failure message="assert 2 == 0&#10; +  where 2 = &lt;Result SystemExit(2)&gt;.exit_code">args = ['--x', 'true'], out = 'True\n'
+
+    @pytest.mark.parametrize(
+        ("args", "out"),
+        [(["--x", "1"], "True\n"), (["--x", "0"], "False\n"),
+         (["--x", "true"], "True\n"), (["--x", "no"], "False\n")],
+    )
+    def test_crit10_command_line_values(args, out):
+        r = CliRunner().invoke(_cli(1), args)
+&gt;       assert r.exit_code == 0
+E       assert 2 == 0
+E        +  where 2 = &lt;Result SystemExit(2)&gt;.exit_code
+
+tests\test_bugfix_bool_type_non_string_default_crash.py:91: AssertionError</failure></testcase><testcase classname="tests.test_bugfix_bool_type_non_string_default_crash" name="test_crit10_command_line_values[args3-False\n]" file="tests\test_bugfix_bool_type_non_string_default_crash.py" line="83" time="0.001"><failure message="assert 2 == 0&#10; +  where 2 = &lt;Result SystemExit(2)&gt;.exit_code">args = ['--x', 'no'], out = 'False\n'
+
+    @pytest.mark.parametrize(
+        ("args", "out"),
+        [(["--x", "1"], "True\n"), (["--x", "0"], "False\n"),
+         (["--x", "true"], "True\n"), (["--x", "no"], "False\n")],
+    )
+    def test_crit10_command_line_values(args, out):
+        r = CliRunner().invoke(_cli(1), args)
+&gt;       assert r.exit_code == 0
+E       assert 2 == 0
+E        +  where 2 = &lt;Result SystemExit(2)&gt;.exit_code
+
+tests\test_bugfix_bool_type_non_string_default_crash.py:91: AssertionError</failure></testcase><testcase classname="tests.test_bugfix_bool_type_non_string_default_crash" name="test_crit10_command_line_banana_and_default_override" file="tests\test_bugfix_bool_type_non_string_default_crash.py" line="94" time="0.001" /><testcase classname="tests.test_bugfix_bool_type_non_string_default_crash" name="test_crit10_envvar_unchanged" file="tests\test_bugfix_bool_type_non_string_default_crash.py" line="100" time="0.001"><failure message="AssertionError: assert 'Usage: cli [...rue, y, yes\n' == 'False\n'&#10;  &#10;  - False&#10;  + Usage: cli [OPTIONS]&#10;  + Try 'cli --help' for help.&#10;  + &#10;  + Error: Invalid value for '--x': 'no' is not a valid boolean. Recognized values: , 0, 1, f, false, n, no, off, on, t, true, y, yes">def test_crit10_envvar_unchanged():
+        @click.command()
+        @click.option("--x", type=bool, default=1, envvar="BUGFIX_X")
+        def cli(x):
+            click.echo(repr(x))
+    
+        r = CliRunner().invoke(cli, [], env={"BUGFIX_X": "no"})
+&gt;       assert r.output == "False\n"
+E       AssertionError: assert 'Usage: cli [...rue, y, yes\n' == 'False\n'
+E         
+E         - False
+E         + Usage: cli [OPTIONS]
+E         + Try 'cli --help' for help.
+E         + 
+E         + Error: Invalid value for '--x': 'no' is not a valid boolean. Recognized values: , 0, 1, f, false, n, no, off, on, t, true, y, yes
+
+tests\test_bugfix_bool_type_non_string_default_crash.py:108: AssertionError</failure></testcase><testcase classname="tests.test_bugfix_bool_type_non_string_default_crash" name="test_crit11_flag_defaults[True]" file="tests\test_bugfix_bool_type_non_string_default_crash.py" line="110" time="0.001" /><testcase classname="tests.test_bugfix_bool_type_non_string_default_crash" name="test_crit11_flag_defaults[False]" file="tests\test_bugfix_bool_type_non_string_default_crash.py" line="110" time="0.001" /></testsuite></testsuites>

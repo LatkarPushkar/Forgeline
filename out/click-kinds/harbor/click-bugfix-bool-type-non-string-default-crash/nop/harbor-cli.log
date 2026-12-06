@@ -1,0 +1,28 @@
+  1/1 Mean: 0.000 ---------------------------------------- 0:00:36 0:00:00
+adhoc � nop
++-----------------------------+
+| Trials | Exceptions |  Mean |
+|--------+------------+-------|
+|      1 |          0 | 0.000 |
++-----------------------------+
+
++----------------+
+| Reward | Count |
+|--------+-------|
+| 0.0    |     1 |
++----------------+
+
+Job Info
+Total runtime: 36s
+Results written to 
+C:\Users\PushKar\Desktop\forgeline-click\out\click-kinds\harbor\click-bugfix-bo
+ol-type-non-string-default-crash\nop\2026-12-06__21-34-12\result.json
+Inspect results by running `harbor view 
+C:\Users\PushKar\Desktop\forgeline-click\out\click-kinds\harbor\click-bugfix-bo
+ol-type-non-string-default-crash\nop`
+Share results by running `harbor upload 
+C:\Users\PushKar\Desktop\forgeline-click\out\click-kinds\harbor\click-bugfix-bo
+ol-type-non-string-default-crash\nop\2026-12-06__21-34-12`
+
+
+--- stderr ---

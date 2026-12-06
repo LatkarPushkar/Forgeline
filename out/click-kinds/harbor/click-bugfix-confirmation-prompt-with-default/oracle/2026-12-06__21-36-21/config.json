@@ -1,0 +1,13 @@
+{
+    "job_name": "2026-12-06__21-36-21",
+    "jobs_dir": "C:\\Users\\PushKar\\Desktop\\forgeline-click\\out\\click-kinds\\harbor\\click-bugfix-confirmation-prompt-with-default\\oracle",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "C:\\Users\\PushKar\\Desktop\\forgeline-click\\out\\click-kinds\\tasks\\click-bugfix-confirmation-prompt-with-default"
+        }
+    ]
+}

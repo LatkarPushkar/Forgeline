@@ -1,0 +1,16 @@
+{
+  "reward": 0.0,
+  "fail_to_pass_passing": 0,
+  "fail_to_pass_total": 6,
+  "pass_to_pass_failing": 0,
+  "pass_to_pass_total": 2444,
+  "first_regressions": [],
+  "feature_tests_not_passing": [
+    "tests/test_bugfix_confirmation_prompt_with_default.py::test_ac11_custom_confirmation_text",
+    "tests/test_bugfix_confirmation_prompt_with_default.py::test_ac12_option",
+    "tests/test_bugfix_confirmation_prompt_with_default.py::test_ac1_string_default_enter_enter",
+    "tests/test_bugfix_confirmation_prompt_with_default.py::test_ac2_int_default_enter_and_typed_default",
+    "tests/test_bugfix_confirmation_prompt_with_default.py::test_ac4_default_used_mismatch_restarts",
+    "tests/test_bugfix_confirmation_prompt_with_default.py::test_ac9_hide_input"
+  ]
+}

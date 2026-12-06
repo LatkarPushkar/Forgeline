@@ -1,0 +1,39 @@
+{
+  "mutants": 4,
+  "killed": 2,
+  "score": 0.5,
+  "results": [
+    {
+      "file": "src/click/core.py",
+      "line": 3609,
+      "operator": "eq-to-ne",
+      "original": "if rv == (",
+      "mutant": "if rv != (",
+      "killed": true
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 3618,
+      "operator": "negate-if",
+      "original": "if self.flag_value is None or isinstance(self.flag_value, bool):",
+      "mutant": "if not (self.flag_value is None or isinstance(self.flag_value, bool)):",
+      "killed": true
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 3618,
+      "operator": "or-to-and",
+      "original": "if self.flag_value is None or isinstance(self.flag_value, bool):",
+      "mutant": "if self.flag_value is None and isinstance(self.flag_value, bool):",
+      "killed": false
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 3620,
+      "operator": "drop-raise",
+      "original": "raise BadParameter(",
+      "mutant": "pass",
+      "killed": false
+    }
+  ]
+}

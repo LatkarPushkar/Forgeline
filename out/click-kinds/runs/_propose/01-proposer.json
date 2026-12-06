@@ -1,0 +1,207 @@
+{
+  "prompt": "You are the product analyst of a coding-task factory. The repository in your working directory is\npallets/click (a Python toolkit for command-line interfaces) checked out at release 8.5.1\n(commit cf19179e8e2fd54c601378cec9e0d21bb12b6fb1). Read the code (src/click/) and the tests (tests/) first.\n\n        Propose 8 tasks a real maintainer of this project could accept, spread over these kinds (at least\n        one of each, set \"kind\" on every task):\n            - bugfix: a REAL defect at this commit: an input for which the library's current output is wrong, crashes, or contradicts its own documentation/docstrings. It must be reproducible offline today with a small test, and not already fixed upstream\n    - change: a CHANGE to existing behaviour a maintainer would accept: the current behaviour is replaced by a better one (different output format, stricter/looser validation, new default, renamed message...). Existing tests that assert the old behaviour may be retired; everything else must keep passing\n        Rules:\n        - Task kinds allowed: bugfix, change. NO refactors, NO documentation-only or typing-only changes.\n    - Guardrails: NO security exploits or vulnerabilities as tasks, NO network, subprocess, eval/exec or\n      file-deletion code, nothing that needs credentials or a real terminal.\n    - Each must be implementable in roughly 30 to 150 lines (a bug fix may be smaller) of library code under src/click/ and fully\n      testable offline with pytest and click.testing.CliRunner (no network, no real terminal, no OS-specific behaviour).\n    - Keep the public API in the project's own style (keyword arguments on decorators/classes, new public names exported from click/__init__.py).\n    - It must NOT already exist at this commit, and must NOT be something upstream already did after it:\n    ---\n    Upstream main since this release:\n08b803c Python 3.11 cleanups (#3921)\n34e513b Drop `Sentinel.__copy__` and `__deepcopy__`, test its `object()` values\n8847720 Use `t.Self` and `catch_warnings()` filter arguments\ne38188e Drop support for Python 3.10 (#3920)\n8d0cd41 The parameter receives an open file object, not a path (#3918)\na46a95c Help pages no longer break a line within a hyphenated word (#3902)\na2b9b2f Drop support for Python 3.10\ncad9755 The parameter receives an open file object, not a path\n7996a89 Help pages no longer break a line within a hyphenated word\n8abb77a Merge stable into main (#3911)\n2e2fcd5 Document Click UI scope and direction (#3898)\nfdb65f4 Add `context_settings` parameter to `CliRunner.invoke` (#3896)\ne57387d Add Python 3.15 to the test matrix (#3909)\ndd149eb Merge stable into main (#3910)\n831a687 Merge branch 'main' into stable\n57d9ac6 Release 8.5.1 (#3908)\n94ad94f Document Click UI scope and give `click-contrib` its own section\n90a2973 Add `context_settings` parameter to `CliRunner.invoke`\n40134e1 Add Python 3.15 to the test matrix\nac0e297 Print `\\x04` and `\\x1a` input bytes as `^D` and `^Z` in `CliRunner` (#3878)\nf8c5a8e Print `\\x04` and `\\x1a` input bytes as `^D` and `^Z` in `CliRunner`\n2247b35 Add `Parameter.spec` and deprecate `human_readable_name` (#3877)\n9f0bcdf Add `Parameter.spec` and deprecate `human_readable_name`\n06b2a67 Deprecate parameter names that are: not a Python identifier, or a Python Keyword, or not lower-cased (#3866)\nb90faad Deprecate a parameter name that Click 9.0 will refuse or lower case\na59f7c6 Start 8.6.0.\n3cbaa76 Merge stable into main (#3876)\n6aabf09 Stable (#3851)\n\nLatest changelog on main:\n## Version 8.6.0\n\nUnreleased\n\n- Drop support for Python 3.10. {pr}`3920` {pr}`3921`\n- A parameter name that is not a valid Python identifier, or that is a Python\n  keyword, is deprecated and raises `TypeError` in Click 9.0. {pr}`3866`\n- An {class}`Option` name written as a Python identifier is deprecated when it\n  is not already lower-cased. {pr}`3866`\n- Add {attr}`Parameter.spec`, which returns how the user spells the parameter on\n  the command line: `--times` for an option declared as `-t`, `--times`, and\n  `FILENAME` for an argument declared as `filename`. {pr}`3877`\n- Move {meth}`get_help_spec` from {class}`Option` to {class}`Parameter`, and give\n  {class}`Argument` an override that returns its metavar. {pr}`3877`\n- Error messages and deprecation warnings name an option by its spec instead of\n  its internal name, so they read `The option '--my-option' is deprecated.` where\n  they read `The option 'my_option' is deprecated.` before. {pr}`3877`\n- {attr}`Parameter.human_readable_name` is deprecated and will be removed in\n  Click 9.0. Use {attr}`Parameter.spec` instead. It returned the internal name\n  for options, so its value changes from `my_option` to `--my-option`. Click no\n  longer reads it, and a subclass that overrides it gets a warning when the class\n  is defined. {pr}`3877`\n- With `echo_stdin=True`, {class}`CliRunner` echoes the `\\x04` and `\\x1a`\n  `<stdin>` bytes to `<stdout>` as `^D` and `^Z`, and no longer passes them to\n  the command. {pr}`3878`\n- {meth}`CliRunner.invoke` accepts a new `context_settings` argument, to allow\n  passing settings to the {class}`Context` of the command which cannot be given as extra\n  keyword arguments like `color`. {issue}`2110` {pr}`3896`\n- Help pages no longer break a line within a hyphenated word, like an option\n  name, or within a long word. {issue}`3362` {pr}`3902`\n\n## Version 8.5.1\n\nReleased 2026-11-09\n\n- Fix `copy.deepcopy()` and `pickle` on a `Parameter`, `Option` or `Command`. {pr}`3805`\n- A `KeyboardInterrupt` arriving while `Command.main()` reports an abort or an error,\n  or while it exits, no longer escapes as an unhandled traceback. The command still\n  exits with the intended code; only the message may be lost. {issue}`3802`\n- Add {meth}`Option.get_help_spec`, which returns the option's left help\n  column even when the option is hidden. {meth}`Option.get_help_record` still\n  returns `None` for hidden options, so help screens are unchanged. {pr}`3821`\n- The `Positional arguments` help section lists every argument of the command,\n  not only the documented ones. An argument with no `help` gets an empty\n  description, the same way an option with no `help` does. {pr}`3860`\n- {meth}`Argument.get_help_record` always returns a tuple. It used to return\n  `None` for an argument with no `help`. {pr}`3860`\n- Document which types are inferred from `default`, and what an unrecognized\n  `type` callable does to a command-line value. {issue}`3036` {pr}`3808`\n- `path_type` narrows the converted value's type for `convert` and `prompt`.\n  {issue}`3822` {pr}`3858`\n- {class}`Parameter` accepts a new `help` argument and {class}`Option` and {class}`Argument`\n  inherits it. {meth}`Parameter.to_info_dict` now reports `help` for every kind of parameter.\n  {pr}`3861`\n- A command's short help no longer stops at an abbreviation such as `vs.` or `e.g.`\n  inside the first sentence. A period ends the sentence only when it closes the text\n  or the next word does not start in lowercase. {pr}`3865`\n- With `show_envvar=True`, an option's error message now prints all variables of an\n  `envvar` sequence instead of the `repr` of the sequence. {pr}`3884`\n- An empty `envvar`, such as `[]` or `\"\"`, shows the same help and error message as\n  no `envvar` when `show_envvar=True`. The help screen used to show `[env var: ]`.\n  {pr}`3884`\n- Align command's deprecated help text to options and arguments: do not translate the\n  command's own help text, only the `(DEPRECATED)` label. {pr}`3901`\n\n## Version 8.5.0\n\nReleased 20\n    ---\n        - The 8 tasks must be substantively different from each other: different behaviour, rules or\n          interactions, ideally different modules. Renaming or rewording another candidate does not count.\n          Spread them over these areas: options & arguments, parameter types & validation, help & formatting, prompts & confirmation, output & styling, testing utilities (CliRunner), shell completion, context & invocation, environment variables & defaults, commands & groups, file & path handling, exceptions & exit codes.\n\n        Reply with ONLY a JSON array, one object per feature:\n        {\"id\": \"kebab-case-id\", \"kind\": \"feature | change | bugfix\", \"title\": \"...\", \"area\": \"<behaviour area>\",\n      \"interaction\": \"new function | new keyword argument | new class or type | new method | CLI behaviour | testing API | env var | ...\",\n      \"module\": \"src/click/<main file>\", \"summary\": \"2-4 sentences. feature: what a user can do after this that they cannot today; change: current behaviour -> new behaviour; bugfix: the exact input, the wrong result today, the correct result\",\n      \"rules\": [\"the concrete behaviour rules, edge cases and errors\"], \"why_realistic\": \"...\", \"not_upstream_because\": \"...\"}",
+  "duration_api_ms": 197719,
+  "stop_reason": "end_turn",
+  "session_id": "25aab03f-9f08-497e-af92-43564c22f0ea",
+  "total_cost_usd": 1.1711999999999998,
+  "usage": {
+    "input_tokens": 40,
+    "cache_creation_input_tokens": 77373,
+    "cache_read_input_tokens": 1060580,
+    "output_tokens": 16997,
+    "output_tokens_details": {
+      "thinking_tokens": 7590
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 77373,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7157,
+        "cache_read_input_tokens": 75685,
+        "cache_creation_input_tokens": 1688,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1688
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 40,
+      "outputTokens": 16997,
+      "cacheReadInputTokens": 1060580,
+      "cacheCreationInputTokens": 77373,
+      "webSearchRequests": 0,
+      "costUSD": 1.1711999999999998,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 7590,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 77373,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01G3wjr9Uj8b5trqeXvEJJzY",
+      "tool_input": {
+        "command": "ls src/click tests && wc -l src/click/*.py && python --version && python -c \"import click,sys;print(click.__file__)\"",
+        "description": "List source files and check Python"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01NWEtNdciYu1w6TADMRaTEw",
+      "tool_input": {
+        "command": "ls src/click tests && wc -l src/click/*.py",
+        "description": "List source files with line counts"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01L277cs6EAZ98xPHa2SswwQ",
+      "tool_input": {
+        "command": "python -I -c \"\nimport sys; sys.path.insert(0,'src')\nimport click\nfrom click.testing import CliRunner\n@click.command()\n@click.option('--x', type=bool, default=1)\ndef c(x): click.echo(repr(x))\nr=CliRunner().invoke(c,[]); print(r.output, repr(r.exception))\nprint(click.IntRange(0,5,min_open=True,max_open=True)._describe_range())\nprint(click.Choice(['Foo','Bar'],case_sensitive=False).shell_complete(None,None,'f'))\n\"",
+        "description": "Probe candidate bugs in types"
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 24,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "```json\n[\n  {\n    \"id\": \"bool-type-non-string-default-crash\",\n    \"kind\": \"bugfix\",\n    \"title\": \"BoolParamType crashes with AttributeError on an integer default such as 1 or 0\",\n    \"area\": \"parameter types & validation\",\n    \"interaction\": \"CLI behaviour\",\n    \"module\": \"src/click/types.py\",\n    \"summary\": \"With `@click.option('--x', type=bool, default=1)`, running the command with no arguments crashes. `BoolParamType.convert` passes the int to `str_to_bool`, which calls `1.strip()` and raises `AttributeError: 'int' object has no attribute 'strip'`. `click.BOOL.convert(0, None, None)` crashes the same way. Older Click accepted values equal to True or False (`value in {False, True}`). The fix: 1 and 0 convert to True and False, and any other non-string value gives a normal 'is not a valid boolean' usage error instead of a traceback.\",\n    \"rules\": [\n      \"`click.BOOL.convert(1, None, None)` returns True and `click.BOOL.convert(0, None, None)` returns False (the return type is bool, not int).\",\n      \"A real bool is still returned unchanged.\",\n      \"`type=bool, default=1` with no command-line value gives the command `True`; `default=0` gives `False`.\",\n      \"Any other non-str value (for example 2, 1.5, or an object) raises BadParameter with the existing \\\"{value!r} is not a valid boolean. Recognized values: ...\\\" message, never AttributeError.\",\n      \"`BoolParamType.str_to_bool` returns None for a non-str value it does not recognize, instead of raising.\",\n      \"String handling (strip, lower-case, the `bool_states` lookup) is unchanged, and so are all existing string inputs and env var handling.\"\n    ],\n    \"why_realistic\": \"Writing `default=1` or `default=0` for a bool option is common, especially when the value comes from config. A raw AttributeError from inside Click is clearly a defect, and older versions accepted these values.\",\n    \"not_upstream_because\": \"No 8.5.1 or 8.6.0 changelog entry touches BoolParamType conversion, and none of the listed upstream commits changes `types.py` boolean handling.\"\n  },\n  {\n    \"id\": \"confirmation-prompt-with-default\",\n    \"kind\": \"bugfix\",\n    \"title\": \"confirmation_prompt cannot be passed when the user accepts a non-empty or non-string default\",\n    \"area\": \"prompts & confirmation\",\n    \"interaction\": \"CLI behaviour\",\n    \"module\": \"src/click/termui.py\",\n    \"summary\": \"Take `click.prompt('Name', default='bob', confirmation_prompt=True)` (or an option with `prompt=True, default='bob', confirmation_prompt=True`). If the user presses Enter to accept the default, `value` becomes 'bob'. Pressing Enter at 'Repeat for confirmation' then re-asks forever, because `is_empty` is False, and with CliRunner input '\\\\n\\\\n' this ends in Abort. With a non-string default like `default=5, type=int`, typing '5' at the confirmation never matches, because `'5' != 5`, so the user gets an endless 'The two entered values do not match.' loop. The fix: an empty confirmation accepts an empty first entry (the default), and the comparison uses the text the user typed.\",\n    \"rules\": [\n      \"If the first entry was empty and the default was used, an empty confirmation entry is accepted and the converted default is returned.\",\n      \"If the first entry was empty and the default was used, typing `str(default)` at the confirmation is also accepted.\",\n      \"If the first entry was non-empty, the confirmation must equal that typed text exactly, as before. An empty confirmation still re-asks, and a different value still prints 'Error: The two entered values do not match.' and restarts.\",\n      \"Comparison happens on raw strings, never between a str and a non-str default.\",\n      \"Behaviour with `default=None` (keep asking until input) and with `default=''` (the existing test) is unchanged.\",\n      \"Works the same with `hide_input=True`.\",\n      \"Testable with CliRunner: `input='\\\\n\\\\n'` with `default='bob'` returns 'bob'; `input='\\\\n5\\\\n'` with `default=5, type=int` returns 5.\"\n    ],\n    \"why_realistic\": \"Options with a default and a confirmation prompt (for example a username or an initial password) are common. Today pressing Enter twice aborts the program, which is plainly wrong.\",\n    \"not_upstream_because\": \"The upstream changelog has no entry about confirmation prompts or defaults since 8.5.1, and the prompt loop in `termui.prompt` is untouched by the listed commits.\"\n  },\n  {\n    \"id\": \"prompt-enum-choice-labels\",\n    \"kind\": \"bugfix\",\n    \"title\": \"Prompts list Enum choices as 'Color.RED', which the prompt then rejects\",\n    \"area\": \"prompts & confirmation\",\n    \"interaction\": \"CLI behaviour\",\n    \"module\": \"src/click/termui.py\",\n    \"summary\": \"`click.prompt('Color', type=click.Choice(Color))` (or an option with `type=click.Choice(Color), prompt=True`) builds its prompt with `str(choice)`, so it shows `Color (Color.RED, Color.GREEN): `. For an IntEnum it shows `(1, 2)`. `Choice.normalize_choice` only accepts the member name ('RED'), so typing what the prompt shows fails with \\\"'Color.RED' is not one of 'RED', 'GREEN'.\\\" The prompt should show the names the user has to type, as the help metavar and error messages already do.\",\n    \"rules\": [\n      \"For a Choice whose choices are Enum members, the choice list in the prompt shows each member's `.name`: `Color (RED, GREEN): `.\",\n      \"This holds for Enum, IntEnum and StrEnum members alike.\",\n      \"Non-Enum choices (str, int, ...) are shown exactly as today with `str(choice)`, and choices of mixed types are handled per item.\",\n      \"`show_choices=False` still hides the list.\",\n      \"Typing a displayed name is accepted and returns the Enum member.\",\n      \"The default preview is unchanged.\"\n    ],\n    \"why_realistic\": \"Enum support in Choice arrived in 8.2. A prompt that tells the user to type something it then refuses is an obvious defect that users report.\",\n    \"not_upstream_because\": \"No upstream changelog entry since 8.5.1 mentions prompts or Choice display, and `_build_prompt` still uses `map(str, type.choices)` on main.\"\n  },\n  {\n    \"id\": \"suggestions-skip-hidden\",\n    \"kind\": \"change\",\n    \"title\": \"'Did you mean' suggestions no longer offer hidden commands or hidden options\",\n    \"area\": \"commands & groups\",\n    \"interaction\": \"CLI behaviour\",\n    \"module\": \"src/click/core.py\",\n    \"summary\": \"Current behaviour: `Group.resolve_command` passes every command name, including `hidden=True` ones, to `NoSuchCommand`. The parser passes every long option, including hidden options, to `NoSuchOption`. So mistyping `cli debg` prints \\\"No such command 'debg'. Did you mean 'debug'?\\\" for a command that is deliberately hidden from help. New behaviour: hidden commands and the option strings of hidden options are left out of the possibilities used for suggestions, while they can still be invoked by their exact name.\",\n    \"rules\": [\n      \"`NoSuchCommand` receives only the names of commands that are not hidden.\",\n      \"`NoSuchOption` suggestions leave out every opt and secondary opt of options declared `hidden=True`.\",\n      \"A hidden command or option given exactly still works as today.\",\n      \"If only hidden names would match, the message is just \\\"No such command 'x'.\\\" / \\\"No such option: --x\\\" with no suggestion.\",\n      \"Visible commands and options are suggested exactly as before.\",\n      \"Works for nested groups and `chain=True` groups.\",\n      \"The public `possibilities` attribute of the exceptions reflects the filtered list.\"\n    ],\n    \"why_realistic\": \"Hidden commands are used for internal, debug or legacy entry points, and suggesting them in an error contradicts the reason they were hidden. Maintainers have treated help-visibility consistency as a priority (8.5.1 work on `get_help_spec` and hidden options).\",\n    \"not_upstream_because\": \"Neither the 8.6.0 changelog nor the listed commits change how suggestion possibilities are computed. `resolve_command` still passes `self.commands`.\"\n  },\n  {\n    \"id\": \"non-bool-flag-envvar-strict\",\n    \"kind\": \"change\",\n    \"title\": \"An unrecognized env var value for a non-boolean flag is an error instead of being silently ignored\",\n    \"area\": \"environment variables & defaults\",\n    \"interaction\": \"env var\",\n    \"module\": \"src/click/core.py\",\n    \"summary\": \"Current behaviour: for a flag with an explicit non-bool `flag_value` (for example `--upper` with `flag_value='upper'`), `Option.value_from_envvar` returns None when the variable holds something that is neither the flag value nor a recognized boolean, such as `MYAPP_UPPER=maybe`. The option then quietly falls back to its default. A boolean flag given the same value already fails with \\\"'maybe' is not a valid boolean\\\". New behaviour: the non-boolean flag raises the same BadParameter, naming the env var, so typos in configuration surface.\",\n    \"rules\": [\n      \"If the env var value equals `flag_value`, it still activates the flag and returns `flag_value`.\",\n      \"A truthy boolean string ('1', 'yes', 'true', ...) still yields `flag_value`.\",\n      \"A falsy boolean string still yields False.\",\n      \"An empty or absent variable is still treated as unset.\",\n      \"Any other value raises BadParameter for that option (exit code 2 under CliRunner). The message lists the recognized boolean values and the flag value, and names the env var when `show_envvar` is set, as other envvar errors do.\",\n      \"Applies equally to explicit `envvar=` and to `auto_envvar_prefix`.\",\n      \"Command-line handling of flags is unchanged.\",\n      \"Existing tests asserting the silent fallback may be retired.\"\n    ],\n    \"why_realistic\": \"Ignoring a misconfigured environment variable is a classic source of production surprises. Aligning non-bool flags with bool flags removes an inconsistency inside the same method.\",\n    \"not_upstream_because\": \"The 8.6.0 changelog has no envvar behaviour change for flags. Its only envvar items are 8.5.1 display fixes for `show_envvar`.\"\n  },\n  {\n    \"id\": \"help-sequence-default-formatting\",\n    \"kind\": \"change\",\n    \"title\": \"Format each item of a multiple/nargs default in help with the same rules as a single default\",\n    \"area\": \"help & formatting\",\n    \"interaction\": \"CLI behaviour\",\n    \"module\": \"src/click/core.py\",\n    \"summary\": \"Current behaviour: `Option.get_help_extra` renders a scalar Enum default as its name ('RED') and an empty-string default as '\\\"\\\"'. A list or tuple default is joined with `str(d)`, so `multiple=True, default=[Color.RED, Color.BLUE]` shows `[default: Color.RED, Color.BLUE]`. An empty-string item disappears, and `nargs=2, multiple=True, default=[(1, 2), (3, 4)]` shows Python tuple reprs `(1, 2), (3, 4)`. New behaviour: each item is formatted with the scalar rules, and nested nargs groups are joined with spaces.\",\n    \"rules\": [\n      \"Enum items show their `.name`: `[default: RED, BLUE]`.\",\n      \"An empty-string item shows as `\\\"\\\"`.\",\n      \"For `nargs > 1` with `multiple=True`, each group is rendered as its items joined by a single space, and groups are joined by ', ': `[default: 1 2, 3 4]`.\",\n      \"A single `nargs=2` default `(1, 2)` (not multiple) renders as `1 2`.\",\n      \"An empty sequence default still shows nothing.\",\n      \"`show_default` given as a string, dynamic (callable) defaults, and bool-flag rendering are unchanged.\",\n      \"Plain scalar defaults are unchanged.\"\n    ],\n    \"why_realistic\": \"Help output that leaks Python reprs (`Color.RED`, tuples) looks unpolished, and the scalar branch shows the maintainers already want names, not reprs. The change touches one well-tested function.\",\n    \"not_upstream_because\": \"The only help change in 8.6.0 is line-breaking within hyphenated words. Default rendering for sequences is untouched.\"\n  },\n  {\n    \"id\": \"choice-completion-keeps-spelling\",\n    \"kind\": \"change\",\n    \"title\": \"Case-insensitive Choice completion suggests the declared spelling instead of casefolded text\",\n    \"area\": \"shell completion\",\n    \"interaction\": \"CLI behaviour\",\n    \"module\": \"src/click/types.py\",\n    \"summary\": \"Current behaviour: `Choice.shell_complete` builds candidates with `normalize_choice`, which casefolds when `case_sensitive=False`. So `Choice(['Linux', 'MacOS'], case_sensitive=False)` completes 'm' to 'macos', and an Enum completes to a lowercased member name. Matching also uses `.lower()` while conversion uses `.casefold()`, so e.g. 'STRASSE' vs 'Stra\u00dfe' disagree. New behaviour: completions keep the choice's own spelling (the member name for Enums, after `token_normalize_func` but before casefolding), and prefix matching uses casefold consistently.\",\n    \"rules\": [\n      \"With `case_sensitive=False`, completing 'm' or 'M' against ['Linux', 'MacOS'] yields CompletionItem('MacOS').\",\n      \"Enum choices complete to the member name as declared (e.g. 'RED'), with any `ctx.token_normalize_func` applied.\",\n      \"Prefix matching for the case-insensitive path compares `candidate.casefold().startswith(incomplete.casefold())`, so the result agrees with what `convert` accepts.\",\n      \"Every suggested value, when passed back on the command line, converts successfully.\",\n      \"With `case_sensitive=True`, behaviour is unchanged (exact prefix match on the normalized spelling).\",\n      \"Duplicate suggestions are not produced.\",\n      \"Testable through `ShellComplete.get_completions` or the existing `_get_completions` test helpers.\"\n    ],\n    \"why_realistic\": \"Completions that rewrite the user's declared values to lower case look wrong in a shell menu. The lower/casefold mismatch makes completion and validation disagree on some Unicode input.\",\n    \"not_upstream_because\": \"No changelog entry since 8.5.1 touches Choice completion. `shell_complete` on main still uses `normalize_choice` and `.lower()`.\"\n  },\n  {\n    \"id\": \"style-color-name-normalization\",\n    \"kind\": \"change\",\n    \"title\": \"click.style accepts color names in any case and with '-' or ' ', and suggests close names on error\",\n    \"area\": \"output & styling\",\n    \"interaction\": \"CLI behaviour\",\n    \"module\": \"src/click/termui.py\",\n    \"summary\": \"Current behaviour: `_interpret_color` only accepts exact lower-case keys of `_ansi_colors`. So `click.style('x', fg='Red')`, `fg='BRIGHT_BLUE'` or `fg='bright-blue'` raise `ValueError: Unknown color 'Red'`, with no hint, and such values often come from user config or env vars. New behaviour: string color names are normalized (case-insensitive, '-' and ' ' treated as '_', surrounding whitespace stripped) before lookup. An unknown name raises ValueError that names the bad value and, when there are close matches, suggests them.\",\n    \"rules\": [\n      \"`style('x', fg='Red')`, `fg='RED'`, `fg=' red '`, `fg='Bright-Blue'` and `fg='bright blue'` produce exactly the same ANSI codes as the canonical lower-case names, for both fg and bg.\",\n      \"'reset' works the same way.\",\n      \"An unknown name raises ValueError whose message starts with \\\"Unknown color 'purpel'\\\" and, when difflib finds close canonical names, adds \\\"Did you mean 'purple'?\\\" or a list of several.\",\n      \"With no close names, the message stays \\\"Unknown color 'x'\\\".\",\n      \"Integer (0-255) and RGB tuple handling, including rejecting bool, is unchanged.\",\n      \"`secho` and `unstyle` behave consistently, since they go through `style`.\"\n    ],\n    \"why_realistic\": \"Theme colors are often user-supplied ('Red', 'bright-green'), and a stricter-than-needed check with an unhelpful error is a common complaint. Normalizing and suggesting follows Click's own 'Did you mean' style.\",\n    \"not_upstream_because\": \"None of the listed upstream commits or the 8.6.0 changelog touch `style` or color parsing.\"\n  }\n]\n```\n\nI couldn't run Python here because it needed approval, so I confirmed the three bugfixes by reading the code, not by running a reproduction. A maintainer should run the small tests in each task's rules before accepting them.",
+  "ttft_ms": 3647,
+  "type": "result",
+  "duration_ms": 199587,
+  "uuid": "826e1bc1-74a8-45eb-92f3-f9148bf66237",
+  "ttft_stream_ms": 2528,
+  "time_to_request_ms": 197,
+  "time_to_request_phases_ms": {
+    "other": 8,
+    "system_prompt": 45,
+    "resume_other": 0,
+    "process_user_input": 6,
+    "input_attachments": 27,
+    "input_hooks": 4,
+    "conversation_append": 0,
+    "tool_pool_refresh": 4,
+    "init_message": 24,
+    "init_frame_send": 7,
+    "engine_pickup": 5,
+    "loop_entry": 10,
+    "message_prep": 3,
+    "model_config_wait": 2,
+    "autocompact": 3,
+    "request_announcements": 10,
+    "query_setup": 0,
+    "model_gates": 1,
+    "tool_schema_build": 22,
+    "message_normalization": 3,
+    "client_creation": 4,
+    "request_build": 9
+  },
+  "turn_start_resume_kind": "none",
+  "process_turn_index": 0,
+  "time_to_request_loop_lag_ms": 59,
+  "time_to_request_cpu_ms": 250,
+  "time_to_request_major_faults": 7193,
+  "input_attachments_detail": {
+    "slowest_producer": "skill_listing",
+    "slowest_producer_ms": 14,
+    "cpu_ms": 16,
+    "major_faults": 949,
+    "setup_ms": 2,
+    "prompt_producers_ms": 0,
+    "ambient_start_ms": 4,
+    "ambient_wait_ms": 13,
+    "render_ms": 5,
+    "producers": 42,
+    "token_counts": 0
+  },
+  "tool_schema_build_detail": {
+    "betas_ms": 0,
+    "waits_ms": 4,
+    "placement_ms": 2,
+    "render_ms": 14,
+    "after_ms": 2,
+    "other_ms": 0,
+    "tools": 13,
+    "new_schemas": 13
+  },
+  "message_normalization_detail": {
+    "before_ms": 0,
+    "normalize_ms": 2,
+    "images_ms": 0,
+    "post_process_ms": 1,
+    "after_ms": 0,
+    "other_ms": 0,
+    "messages": 12,
+    "wire_messages": 2
+  },
+  "request_build_detail": {
+    "records_ms": 0,
+    "system_ms": 1,
+    "headers_ms": 1,
+    "cache_break_record_ms": 1,
+    "plans_ms": 2,
+    "retry_setup_ms": 0,
+    "sent_build_ms": 3,
+    "record_attempt_ms": 0,
+    "other_ms": 1,
+    "sent_build_safety_context_ms": 0,
+    "sent_build_cache_breakpoints_ms": 1,
+    "sent_build_surrogate_scan_ms": 0
+  },
+  "first_content_frame_ms": 2528,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2026-12-29T23:12:45.354Z",
+  "_agent": "proposer",
+  "_model": "opus",
+  "_seconds": 202
+}

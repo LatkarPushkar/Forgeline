@@ -1,0 +1,182 @@
+{
+  "prompt": "TASK-FACTORY MODE. Amend this requirement document so it states every rule listed under ISSUES\n            (keep everything else; behaviour only, no implementation). Reply with ONLY the full Markdown document.\n            ISSUES: [\n  \"The document contradicts itself on the recognized values list. It says to use 'the same list ... as the boolean flag error', but that error comes from sorted(bool_states) and includes the empty-string key (', 0, 1, ...'). Criterion 5 gives the list without it. The document should say outright that the empty-string entry is left out.\",\n  \"The exact message template is not given, yet the tests depend on the 'Recognized values: ' prefix, the full stop after the list, the quoted flag value, and the phrase 'also accepted'. Either state the full template, e.g. \\\"{value!r} is not a valid boolean. Recognized values: {states}. The flag value {flag_value!r} is also accepted.\\\", or loosen the tests.\",\n  \"The document does not cover a flag_value that is not a string (e.g. 42 with env '42') or is None. The superseded cases [42-42-None] and the unlisted (None/'None', 'foo') cases depend on this, so it is unclear what 'equals flag_value exactly' means once types are converted.\",\n  \"Criterion 14 ('flags with multiple=True are unaffected') does not match the reference behaviour, so either reword it or add a guard in the reference.\"\n]\n            DOCUMENT:\n            # An unrecognized env var value for a non-boolean flag is an error instead of being silently ignored\n\n## Background\nA flag with an explicit non-boolean `flag_value` (for example `--upper` with `flag_value=\"upper\"`) can be switched on from an environment variable. Today a misspelled or nonsensical value is dropped without notice, and the option uses its default. A boolean flag given the same bad value already fails with a usage error. Ignoring a misconfigured variable is a common cause of surprises in production, so non-boolean flags should reject bad values the way boolean flags do.\n\n## Current behaviour\nFor a non-boolean flag, the env var value is read in this order:\n\n- A value exactly equal to `flag_value` activates the flag. The option receives `flag_value`.\n- A truthy boolean string activates the flag. The option receives `flag_value`.\n- A falsy boolean string yields `False`.\n- Anything else, such as `maybe`, is treated as if the variable were unset. The option takes its default and no error is shown.\n\nBoolean strings are matched after stripping whitespace and ignoring case.\n\nExample: `--upper` is declared with `envvar=\"MYAPP_UPPER\"`, `flag_value=\"upper\"` and `default=False`. Running with `MYAPP_UPPER=maybe` exits 0 and the option's value is `False`.\n\nA boolean flag (`is_flag=True`, no explicit `flag_value`) with `MYAPP_X=maybe` fails today with exit code 2 and the message `'maybe' is not a valid boolean. Recognized values: ...`.\n\n## Required behaviour\nWhen the env var supplies a non-empty value for a non-boolean flag, the value is handled as follows:\n\n1. If it equals `flag_value` exactly, the flag is activated and the option receives `flag_value`.\n2. Otherwise, if it is a recognized truthy boolean string, the option receives `flag_value`.\n3. Otherwise, if it is a recognized falsy boolean string, the option receives `False`.\n4. Otherwise, a usage error (`BadParameter`) is raised for that option. The command does not run, and the value does not fall back to the default.\n\nThe error message says the value is invalid. It lists the recognized boolean values, using the same list and wording style as the boolean flag error. It also names the flag value.\n\nThe error identifies the option the same way other option errors do. When the option has `show_envvar=True` and an `envvar`, the hint includes the env var name, for example `Invalid value for '--upper' (env var: 'MYAPP_UPPER'): ...`.\n\nThe same rules apply whether the variable comes from an explicit `envvar=` or from `auto_envvar_prefix`.\n\n## Acceptance criteria\n1. **Exact match.** With `flag_value=\"upper\"` and `MYAPP_UPPER=upper`, the option value is `\"upper\"`, the exit code is 0, and the parameter source is the environment. This is unchanged.\n2. **Truthy strings.** Each of `1`, `true`, `yes`, `on`, `t` and `y` (any case, with surrounding whitespace allowed) yields `\"upper\"`. This is unchanged.\n3. **Falsy strings.** Each of `0`, `false`, `no`, `off`, `f` and `n` (any case) yields `False`. This is unchanged. The recognized set is the one used by boolean flags.\n4. **Unset or empty.** An absent variable, or one set to the empty string, is treated as unset. The default applies and there is no error. This is unchanged.\n5. **Replaced behaviour.** `MYAPP_UPPER=maybe` (or any other non-empty value that is not `flag_value` and not a boolean string) now exits with code 2. Previously it exited 0 with the default. The output contains `Error: Invalid value for '--upper': ` followed by the message, and the message contains `'maybe'`. The message also lists the recognized boolean values (`0, 1, f, false, n, no, off, on, t, true, y, yes`) and states that the flag value `upper` is also accepted. The usage line and `Try 'cmd --help'` line are printed as for other `BadParameter` errors.\n6. **Whitespace-only value.** A value such as `\"   \"` is not empty and is not a boolean string, so it now raises the error. It was previously ignored.\n7. **Case.** Boolean strings are matched case-insensitively. Comparison against `flag_value` stays exact, so `MYAPP_UPPER=UPPER` is neither the flag value nor a boolean string and raises the error.\n8. **show_envvar.** With `show_envvar=True` and an explicit `envvar`, the error hint reads `'--upper' (env var: 'MYAPP_UPPER')`. With several env var names, all of them are listed. Without `show_envvar`, the env var name is not added to the hint.\n9. **auto_envvar_prefix.** With `auto_envvar_prefix=\"MYAPP\"` and no explicit `envvar`, `MYAPP_UPPER=maybe` raises the same error with exit code 2. Valid values behave as in criteria 1 to 3.\n10. **Multiple env var names.** When `envvar` is a list, the first non-empty variable is the one validated. Later variables are not consulted.\n11. **Precedence.** The error is raised only when the env var is the value source. If the flag is given on the command line, the command-line value wins and an invalid env var value is not evaluated. This holds for both the flag and its default, as it does today.\n12. **Command line unchanged.** Parsing of `--upper` and of any secondary or negative flags on the command line is unchanged, and `--upper=maybe` is still a usage error as before.\n13. **Boolean flags unchanged.** Boolean flags and their error message are unchanged.\n14. **Other options unchanged.** Options that are not flags, `count` options, and flags with `multiple=True` are unaffected by this change.\n15. **Feature switches.** Several flags can share one destination (feature switches). Each flag's env var is validated independently, and an invalid value on any of them raises the error.\n16. **Existing tests.** Tests that assert the silent fallback for an unrecognized value are retired or inverted to expect exit code 2. Tests for criteria 1 to 4 must keep passing.\n\n## Public interface\nNo new parameters and no signature changes.\n\nAffected behaviour:\n\n- `click.Option` with `is_flag=True` and a non-boolean `flag_value`. The env var is read through `envvar=` or `auto_envvar_prefix`.\n- The error raised is `click.BadParameter`, which is a `click.UsageError`, with exit code 2.\n- The error text is user-facing and goes through Click's translation mechanism. Wording is specified only as far as criterion 5.\n\n## Examples\n\n```python\nimport click\nfrom click.testing import CliRunner\n\n@click.command()\n@click.option(\"--upper\", \"mode\", flag_value=\"upper\", envvar=\"MYAPP_UPPER\",\n              show_envvar=True, default=\"plain\")\ndef cli(mode):\n    click.echo(mode)\n\nr = CliRunner()\n```\n\n**Exact flag value**\n```\nr.invoke(cli, env={\"MYAPP_UPPER\": \"upper\"})\n-> exit_code 0, output \"upper\\n\"\n```\n\n**Truthy**\n```\nr.invoke(cli, env={\"MYAPP_UPPER\": \"YES\"})\n-> exit_code 0, output \"upper\\n\"\n```\n\n**Falsy**\n```\nr.invoke(cli, env={\"MYAPP_UPPER\": \"0\"})\n-> exit_code 0, output \"False\\n\"\n```\n\n**Empty**\n```\nr.invoke(cli, env={\"MYAPP_UPPER\": \"\"})\n-> exit_code 0, output \"plain\\n\"\n```\n\n**Unrecognized (new behaviour)**\n```\nr.invoke(cli, env={\"MYAPP_UPPER\": \"maybe\"})\n-> exit_code 2\n-> output contains:\n   Usage: cli [OPTIONS]\n   Try 'cli --help' for help.\n\n   Error: Invalid value for '--upper' (env var: 'MYAPP_UPPER'): 'maybe' is not a valid boolean. ...\n```\nThe message lists `0, 1, f, false, n, no, off, on, t, true, y, yes` and says that `upper` is also accepted. The command body does not run.\n\n**Command line wins**\n```\nr.invoke(cli, [\"--upper\"], env={\"MYAPP_UPPER\": \"maybe\"})\n-> exit_code 0, output \"upper\\n\"\n```\n\n**auto_envvar_prefix**\n```python\n@click.command()\n@click.option(\"--upper\", \"mode\", flag_value=\"upper\", default=\"plain\")\ndef cli2(mode):\n    click.echo(mode)\n\nCliRunner().invoke(cli2, auto_envvar_prefix=\"MYAPP\", env={\"MYAPP_MODE\": \"maybe\"})\n```\nThe auto-generated variable name is built from the option's parameter name (`MODE`), so this input hits `MYAPP_MODE`, not `MYAPP_UPPER`. The result is exit code 2, with no env var name shown because `show_envvar` is not set. A value of `upper` or `true` gives output `upper`.\n\n## Out of scope\n- Command-line parsing of flags.\n- Boolean flag behaviour and its message.\n- Non-flag options, `count` options and `multiple` flags.\n- Making the set of recognized boolean strings configurable.\n- Changing how empty variables are treated.\n- Prompt and default-value handling.\n- Help output and `show_envvar` display.\n- Reading `default_map` and `context.default_map` values.\n- A new parameter to opt out of the strict check.",
+  "duration_api_ms": 25749,
+  "stop_reason": "end_turn",
+  "session_id": "1c115a39-483a-47d3-87ee-b3894c92ac09",
+  "total_cost_usd": 0.1005946,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12456,
+    "cache_read_input_tokens": 27266,
+    "output_tokens": 4804,
+    "output_tokens_details": {
+      "thinking_tokens": 681
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 12456,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 4804,
+        "cache_read_input_tokens": 27266,
+        "cache_creation_input_tokens": 12456,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 12456
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 2,
+      "outputTokens": 4804,
+      "cacheReadInputTokens": 27266,
+      "cacheCreationInputTokens": 12456,
+      "webSearchRequests": 0,
+      "costUSD": 0.1005946,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 681,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 12456,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "# An unrecognized env var value for a non-boolean flag is an error instead of being silently ignored\n\n## Background\nA flag with an explicit non-boolean `flag_value` (for example `--upper` with `flag_value=\"upper\"`) can be switched on from an environment variable. Today a misspelled or nonsensical value is dropped without notice, and the option uses its default. A boolean flag given the same bad value already fails with a usage error. Ignoring a misconfigured variable is a common cause of surprises in production, so non-boolean flags should reject bad values the way boolean flags do.\n\n## Current behaviour\nFor a non-boolean flag, the env var value is read in this order:\n\n- A value exactly equal to `flag_value` activates the flag. The option receives `flag_value`.\n- A truthy boolean string activates the flag. The option receives `flag_value`.\n- A falsy boolean string yields `False`.\n- Anything else, such as `maybe`, is treated as if the variable were unset. The option takes its default and no error is shown.\n\nBoolean strings are matched after stripping whitespace and ignoring case.\n\nExample: `--upper` is declared with `envvar=\"MYAPP_UPPER\"`, `flag_value=\"upper\"` and `default=False`. Running with `MYAPP_UPPER=maybe` exits 0 and the option's value is `False`.\n\nA boolean flag (`is_flag=True`, no explicit `flag_value`) with `MYAPP_X=maybe` fails today with exit code 2 and the message `'maybe' is not a valid boolean. Recognized values: ...`. That list is built from all boolean strings Click knows, including the empty-string entry, so it begins with a leading empty item (`, 0, 1, f, ...`).\n\n## Required behaviour\nA flag is \"non-boolean\" here when it has an explicit `flag_value` that is neither `None` nor a boolean. The `flag_value` may be of any other type, such as a string or an integer. A flag whose `flag_value` is `None` or a boolean is treated as a boolean flag and is unchanged. In that case an env var value of `None` or `'None'` follows the boolean flag rules.\n\nWhen the env var supplies a non-empty value for a non-boolean flag, the value is handled as follows:\n\n1. If it equals `flag_value` exactly, the flag is activated and the option receives `flag_value`. For a `flag_value` that is not a string, the env var text is compared with the string form of `flag_value`, and the match is exact (case and whitespace included). For example, `flag_value=42` matches the env var text `42`. When it matches, the option receives the original `flag_value` (the integer `42`), not the text.\n2. Otherwise, if it is a recognized truthy boolean string, the option receives `flag_value`.\n3. Otherwise, if it is a recognized falsy boolean string, the option receives `False`.\n4. Otherwise, a usage error (`BadParameter`) is raised for that option. The command does not run, and the value does not fall back to the default.\n\nThe error message follows this exact template:\n\n`{value!r} is not a valid boolean. Recognized values: {states}. The flag value {flag_value!r} is also accepted.`\n\n- `{value}` is the env var text as given, shown with Python `repr` quoting (for example `'maybe'`).\n- `{states}` is the recognized boolean strings, sorted and joined with `, `. **The empty-string entry is left out** of this list. This differs from the boolean flag error, which includes it. The list is exactly `0, 1, f, false, n, no, off, on, t, true, y, yes`.\n- The message ends with a full stop after the flag value sentence.\n- `{flag_value}` is shown with `repr`, so a string value is quoted (`'upper'`) and an integer is not (`42`).\n\nThe error identifies the option the same way other option errors do. When the option has `show_envvar=True` and an `envvar`, the hint includes the env var name, for example `Invalid value for '--upper' (env var: 'MYAPP_UPPER'): ...`.\n\nThe same rules apply whether the variable comes from an explicit `envvar=` or from `auto_envvar_prefix`.\n\n## Acceptance criteria\n1. **Exact match.** With `flag_value=\"upper\"` and `MYAPP_UPPER=upper`, the option value is `\"upper\"`, the exit code is 0, and the parameter source is the environment. This is unchanged.\n2. **Truthy strings.** Each of `1`, `true`, `yes`, `on`, `t` and `y` (any case, with surrounding whitespace allowed) yields `\"upper\"`. This is unchanged.\n3. **Falsy strings.** Each of `0`, `false`, `no`, `off`, `f` and `n` (any case) yields `False`. This is unchanged. The recognized set is the one used by boolean flags.\n4. **Unset or empty.** An absent variable, or one set to the empty string, is treated as unset. The default applies and there is no error. This is unchanged.\n5. **Replaced behaviour.** `MYAPP_UPPER=maybe` (or any other non-empty value that is not `flag_value` and not a boolean string) now exits with code 2. Previously it exited 0 with the default. The output contains `Error: Invalid value for '--upper': ` followed by the message `'maybe' is not a valid boolean. Recognized values: 0, 1, f, false, n, no, off, on, t, true, y, yes. The flag value 'upper' is also accepted.` The list has no empty-string entry. The usage line and `Try 'cmd --help'` line are printed as for other `BadParameter` errors.\n6. **Whitespace-only value.** A value such as `\"   \"` is not empty and is not a boolean string, so it now raises the error. It was previously ignored.\n7. **Case.** Boolean strings are matched case-insensitively. Comparison against `flag_value` stays exact, so `MYAPP_UPPER=UPPER` is neither the flag value nor a boolean string and raises the error.\n8. **show_envvar.** With `show_envvar=True` and an explicit `envvar`, the error hint reads `'--upper' (env var: 'MYAPP_UPPER')`. With several env var names, all of them are listed. Without `show_envvar`, the env var name is not added to the hint.\n9. **auto_envvar_prefix.** With `auto_envvar_prefix=\"MYAPP\"` and no explicit `envvar`, `MYAPP_UPPER=maybe` raises the same error with exit code 2. Valid values behave as in criteria 1 to 3.\n10. **Multiple env var names.** When `envvar` is a list, the first non-empty variable is the one validated. Later variables are not consulted.\n11. **Precedence.** The error is raised only when the env var is the value source. If the flag is given on the command line, the command-line value wins and an invalid env var value is not evaluated. This holds for both the flag and its default, as it does today.\n12. **Command line unchanged.** Parsing of `--upper` and of any secondary or negative flags on the command line is unchanged, and `--upper=maybe` is still a usage error as before.\n13. **Boolean flags unchanged.** Boolean flags and their error message are unchanged, including the empty-string entry in their list.\n14. **Other options unchanged.** Options that are not flags and `count` options are unaffected by this change. The env var behaviour of flags with `multiple=True` is not specified by this change and is not covered by its tests.\n15. **Feature switches.** Several flags can share one destination (feature switches). Each flag's env var is validated independently, and an invalid value on any of them raises the error.\n16. **Existing tests.** Tests that assert the silent fallback for an unrecognized value are retired or inverted to expect exit code 2. Tests for criteria 1 to 4 must keep passing.\n17. **Non-string flag value.** With `flag_value=42` and env var text `42`, the option receives the integer `42` with exit code 0. With the same flag and env var text `foo`, the exit code is 2 and the message ends with `The flag value 42 is also accepted.`\n18. **None or boolean flag value.** A flag whose `flag_value` is `None` or a boolean follows the boolean flag rules. The env var text `None` is not matched against `flag_value` and raises the boolean flag error, with its message unchanged.\n\n## Public interface\nNo new parameters and no signature changes.\n\nAffected behaviour:\n\n- `click.Option` with `is_flag=True` and a non-boolean `flag_value`. The env var is read through `envvar=` or `auto_envvar_prefix`.\n- The error raised is `click.BadParameter`, which is a `click.UsageError`, with exit code 2.\n- The error text is user-facing and goes through Click's translation mechanism. The wording is the template given under Required behaviour.\n\n## Examples\n\n```python\nimport click\nfrom click.testing import CliRunner\n\n@click.command()\n@click.option(\"--upper\", \"mode\", flag_value=\"upper\", envvar=\"MYAPP_UPPER\",\n              show_envvar=True, default=\"plain\")\ndef cli(mode):\n    click.echo(mode)\n\nr = CliRunner()\n```\n\n**Exact flag value**\n```\nr.invoke(cli, env={\"MYAPP_UPPER\": \"upper\"})\n-> exit_code 0, output \"upper\\n\"\n```\n\n**Truthy**\n```\nr.invoke(cli, env={\"MYAPP_UPPER\": \"YES\"})\n-> exit_code 0, output \"upper\\n\"\n```\n\n**Falsy**\n```\nr.invoke(cli, env={\"MYAPP_UPPER\": \"0\"})\n-> exit_code 0, output \"False\\n\"\n```\n\n**Empty**\n```\nr.invoke(cli, env={\"MYAPP_UPPER\": \"\"})\n-> exit_code 0, output \"plain\\n\"\n```\n\n**Unrecognized (new behaviour)**\n```\nr.invoke(cli, env={\"MYAPP_UPPER\": \"maybe\"})\n-> exit_code 2\n-> output contains:\n   Usage: cli [OPTIONS]\n   Try 'cli --help' for help.\n\n   Error: Invalid value for '--upper' (env var: 'MYAPP_UPPER'): 'maybe' is not a valid boolean. Recognized values: 0, 1, f, false, n, no, off, on, t, true, y, yes. The flag value 'upper' is also accepted.\n```\nThe command body does not run.\n\n**Command line wins**\n```\nr.invoke(cli, [\"--upper\"], env={\"MYAPP_UPPER\": \"maybe\"})\n-> exit_code 0, output \"upper\\n\"\n```\n\n**Non-string flag value**\n```python\n@click.command()\n@click.option(\"--level\", \"level\", flag_value=42, envvar=\"MYAPP_LEVEL\", default=0)\ndef cli3(level):\n    click.echo(repr(level))\n```\n```\nCliRunner().invoke(cli3, env={\"MYAPP_LEVEL\": \"42\"})\n-> exit_code 0, output \"42\\n\"\n\nCliRunner().invoke(cli3, env={\"MYAPP_LEVEL\": \"foo\"})\n-> exit_code 2, message ends \"The flag value 42 is also accepted.\"\n```\n\n**auto_envvar_prefix**\n```python\n@click.command()\n@click.option(\"--upper\", \"mode\", flag_value=\"upper\", default=\"plain\")\ndef cli2(mode):\n    click.echo(mode)\n\nCliRunner().invoke(cli2, auto_envvar_prefix=\"MYAPP\", env={\"MYAPP_MODE\": \"maybe\"})\n```\nThe auto-generated variable name is built from the option's parameter name (`MODE`), so this input hits `MYAPP_MODE`, not `MYAPP_UPPER`. The result is exit code 2, with no env var name shown because `show_envvar` is not set. A value of `upper` or `true` gives output `upper`.\n\n## Out of scope\n- Command-line parsing of flags.\n- Boolean flag behaviour and its message.\n- Non-flag options and `count` options.\n- Env var behaviour of flags with `multiple=True`.\n- Making the set of recognized boolean strings configurable.\n- Changing how empty variables are treated.\n- Prompt and default-value handling.\n- Help output and `show_envvar` display.\n- Reading `default_map` and `context.default_map` values.\n- A new parameter to opt out of the strict check.",
+  "ttft_ms": 7120,
+  "type": "result",
+  "duration_ms": 26173,
+  "uuid": "c8e7ae6d-0457-44b5-9467-0cca547540f1",
+  "ttft_stream_ms": 1779,
+  "time_to_request_ms": 408,
+  "time_to_request_phases_ms": {
+    "other": 8,
+    "system_prompt": 157,
+    "resume_other": 0,
+    "process_user_input": 4,
+    "input_attachments": 133,
+    "input_hooks": 2,
+    "conversation_append": 1,
+    "tool_pool_refresh": 5,
+    "init_message": 18,
+    "init_frame_send": 8,
+    "engine_pickup": 3,
+    "loop_entry": 8,
+    "message_prep": 4,
+    "model_config_wait": 1,
+    "autocompact": 2,
+    "request_announcements": 8,
+    "query_setup": 0,
+    "model_gates": 1,
+    "tool_schema_build": 29,
+    "message_normalization": 3,
+    "client_creation": 4,
+    "request_build": 9
+  },
+  "turn_start_resume_kind": "none",
+  "process_turn_index": 0,
+  "time_to_request_loop_lag_ms": 35,
+  "time_to_request_cpu_ms": 625,
+  "time_to_request_major_faults": 10871,
+  "input_attachments_detail": {
+    "slowest_producer": "at_mentioned_files",
+    "slowest_producer_ms": 80,
+    "cpu_ms": 172,
+    "major_faults": 2426,
+    "setup_ms": 1,
+    "prompt_producers_ms": 83,
+    "ambient_start_ms": 4,
+    "ambient_wait_ms": 41,
+    "render_ms": 1,
+    "producers": 42,
+    "token_counts": 0
+  },
+  "tool_schema_build_detail": {
+    "betas_ms": 0,
+    "waits_ms": 18,
+    "placement_ms": 1,
+    "render_ms": 8,
+    "after_ms": 2,
+    "other_ms": 0,
+    "tools": 13,
+    "new_schemas": 13
+  },
+  "message_normalization_detail": {
+    "before_ms": 0,
+    "normalize_ms": 2,
+    "images_ms": 0,
+    "post_process_ms": 1,
+    "after_ms": 0,
+    "other_ms": 0,
+    "messages": 11,
+    "wire_messages": 2
+  },
+  "request_build_detail": {
+    "records_ms": 0,
+    "system_ms": 2,
+    "headers_ms": 0,
+    "cache_break_record_ms": 2,
+    "plans_ms": 1,
+    "retry_setup_ms": 0,
+    "sent_build_ms": 3,
+    "record_attempt_ms": 1,
+    "other_ms": 0,
+    "sent_build_safety_context_ms": 0,
+    "sent_build_cache_breakpoints_ms": 1,
+    "sent_build_surrogate_scan_ms": 0
+  },
+  "first_content_frame_ms": 1780,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2026-12-29T23:12:45.354Z",
+  "_agent": "story-writer",
+  "_model": "sonnet",
+  "_seconds": 28
+}

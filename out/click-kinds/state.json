@@ -1,0 +1,189 @@
+{
+  "baseline": {
+    "repo": "pallets/click",
+    "url": "https://github.com/pallets/click.git",
+    "ref": "8.5.1",
+    "commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+    "license": "BSD-3-Clause",
+    "passed": 2356,
+    "failed": 0,
+    "skipped": 103,
+    "upstream_main_checked": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+    "at": "2026-12-06T21:14:19"
+  },
+  "proposal": {
+    "candidates": [
+      {
+        "id": "bool-type-non-string-default-crash",
+        "kind": "bugfix",
+        "title": "BoolParamType crashes with AttributeError on an integer default such as 1 or 0",
+        "area": "parameter types & validation",
+        "interaction": "CLI behaviour",
+        "module": "src/click/types.py",
+        "summary": "With `@click.option('--x', type=bool, default=1)`, running the command with no arguments crashes. `BoolParamType.convert` passes the int to `str_to_bool`, which calls `1.strip()` and raises `AttributeError: 'int' object has no attribute 'strip'`. `click.BOOL.convert(0, None, None)` crashes the same way. Older Click accepted values equal to True or False (`value in {False, True}`). The fix: 1 and 0 convert to True and False, and any other non-string value gives a normal 'is not a valid boolean' usage error instead of a traceback.",
+        "rules": [
+          "`click.BOOL.convert(1, None, None)` returns True and `click.BOOL.convert(0, None, None)` returns False (the return type is bool, not int).",
+          "A real bool is still returned unchanged.",
+          "`type=bool, default=1` with no command-line value gives the command `True`; `default=0` gives `False`.",
+          "Any other non-str value (for example 2, 1.5, or an object) raises BadParameter with the existing \"{value!r} is not a valid boolean. Recognized values: ...\" message, never AttributeError.",
+          "`BoolParamType.str_to_bool` returns None for a non-str value it does not recognize, instead of raising.",
+          "String handling (strip, lower-case, the `bool_states` lookup) is unchanged, and so are all existing string inputs and env var handling."
+        ],
+        "why_realistic": "Writing `default=1` or `default=0` for a bool option is common, especially when the value comes from config. A raw AttributeError from inside Click is clearly a defect, and older versions accepted these values.",
+        "not_upstream_because": "No 8.5.1 or 8.6.0 changelog entry touches BoolParamType conversion, and none of the listed upstream commits changes `types.py` boolean handling."
+      },
+      {
+        "id": "confirmation-prompt-with-default",
+        "kind": "bugfix",
+        "title": "confirmation_prompt cannot be passed when the user accepts a non-empty or non-string default",
+        "area": "prompts & confirmation",
+        "interaction": "CLI behaviour",
+        "module": "src/click/termui.py",
+        "summary": "Take `click.prompt('Name', default='bob', confirmation_prompt=True)` (or an option with `prompt=True, default='bob', confirmation_prompt=True`). If the user presses Enter to accept the default, `value` becomes 'bob'. Pressing Enter at 'Repeat for confirmation' then re-asks forever, because `is_empty` is False, and with CliRunner input '\\n\\n' this ends in Abort. With a non-string default like `default=5, type=int`, typing '5' at the confirmation never matches, because `'5' != 5`, so the user gets an endless 'The two entered values do not match.' loop. The fix: an empty confirmation accepts an empty first entry (the default), and the comparison uses the text the user typed.",
+        "rules": [
+          "If the first entry was empty and the default was used, an empty confirmation entry is accepted and the converted default is returned.",
+          "If the first entry was empty and the default was used, typing `str(default)` at the confirmation is also accepted.",
+          "If the first entry was non-empty, the confirmation must equal that typed text exactly, as before. An empty confirmation still re-asks, and a different value still prints 'Error: The two entered values do not match.' and restarts.",
+          "Comparison happens on raw strings, never between a str and a non-str default.",
+          "Behaviour with `default=None` (keep asking until input) and with `default=''` (the existing test) is unchanged.",
+          "Works the same with `hide_input=True`.",
+          "Testable with CliRunner: `input='\\n\\n'` with `default='bob'` returns 'bob'; `input='\\n5\\n'` with `default=5, type=int` returns 5."
+        ],
+        "why_realistic": "Options with a default and a confirmation prompt (for example a username or an initial password) are common. Today pressing Enter twice aborts the program, which is plainly wrong.",
+        "not_upstream_because": "The upstream changelog has no entry about confirmation prompts or defaults since 8.5.1, and the prompt loop in `termui.prompt` is untouched by the listed commits."
+      },
+      {
+        "id": "prompt-enum-choice-labels",
+        "kind": "bugfix",
+        "title": "Prompts list Enum choices as 'Color.RED', which the prompt then rejects",
+        "area": "prompts & confirmation",
+        "interaction": "CLI behaviour",
+        "module": "src/click/termui.py",
+        "summary": "`click.prompt('Color', type=click.Choice(Color))` (or an option with `type=click.Choice(Color), prompt=True`) builds its prompt with `str(choice)`, so it shows `Color (Color.RED, Color.GREEN): `. For an IntEnum it shows `(1, 2)`. `Choice.normalize_choice` only accepts the member name ('RED'), so typing what the prompt shows fails with \"'Color.RED' is not one of 'RED', 'GREEN'.\" The prompt should show the names the user has to type, as the help metavar and error messages already do.",
+        "rules": [
+          "For a Choice whose choices are Enum members, the choice list in the prompt shows each member's `.name`: `Color (RED, GREEN): `.",
+          "This holds for Enum, IntEnum and StrEnum members alike.",
+          "Non-Enum choices (str, int, ...) are shown exactly as today with `str(choice)`, and choices of mixed types are handled per item.",
+          "`show_choices=False` still hides the list.",
+          "Typing a displayed name is accepted and returns the Enum member.",
+          "The default preview is unchanged."
+        ],
+        "why_realistic": "Enum support in Choice arrived in 8.2. A prompt that tells the user to type something it then refuses is an obvious defect that users report.",
+        "not_upstream_because": "No upstream changelog entry since 8.5.1 mentions prompts or Choice display, and `_build_prompt` still uses `map(str, type.choices)` on main."
+      },
+      {
+        "id": "suggestions-skip-hidden",
+        "kind": "change",
+        "title": "'Did you mean' suggestions no longer offer hidden commands or hidden options",
+        "area": "commands & groups",
+        "interaction": "CLI behaviour",
+        "module": "src/click/core.py",
+        "summary": "Current behaviour: `Group.resolve_command` passes every command name, including `hidden=True` ones, to `NoSuchCommand`. The parser passes every long option, including hidden options, to `NoSuchOption`. So mistyping `cli debg` prints \"No such command 'debg'. Did you mean 'debug'?\" for a command that is deliberately hidden from help. New behaviour: hidden commands and the option strings of hidden options are left out of the possibilities used for suggestions, while they can still be invoked by their exact name.",
+        "rules": [
+          "`NoSuchCommand` receives only the names of commands that are not hidden.",
+          "`NoSuchOption` suggestions leave out every opt and secondary opt of options declared `hidden=True`.",
+          "A hidden command or option given exactly still works as today.",
+          "If only hidden names would match, the message is just \"No such command 'x'.\" / \"No such option: --x\" with no suggestion.",
+          "Visible commands and options are suggested exactly as before.",
+          "Works for nested groups and `chain=True` groups.",
+          "The public `possibilities` attribute of the exceptions reflects the filtered list."
+        ],
+        "why_realistic": "Hidden commands are used for internal, debug or legacy entry points, and suggesting them in an error contradicts the reason they were hidden. Maintainers have treated help-visibility consistency as a priority (8.5.1 work on `get_help_spec` and hidden options).",
+        "not_upstream_because": "Neither the 8.6.0 changelog nor the listed commits change how suggestion possibilities are computed. `resolve_command` still passes `self.commands`."
+      },
+      {
+        "id": "non-bool-flag-envvar-strict",
+        "kind": "change",
+        "title": "An unrecognized env var value for a non-boolean flag is an error instead of being silently ignored",
+        "area": "environment variables & defaults",
+        "interaction": "env var",
+        "module": "src/click/core.py",
+        "summary": "Current behaviour: for a flag with an explicit non-bool `flag_value` (for example `--upper` with `flag_value='upper'`), `Option.value_from_envvar` returns None when the variable holds something that is neither the flag value nor a recognized boolean, such as `MYAPP_UPPER=maybe`. The option then quietly falls back to its default. A boolean flag given the same value already fails with \"'maybe' is not a valid boolean\". New behaviour: the non-boolean flag raises the same BadParameter, naming the env var, so typos in configuration surface.",
+        "rules": [
+          "If the env var value equals `flag_value`, it still activates the flag and returns `flag_value`.",
+          "A truthy boolean string ('1', 'yes', 'true', ...) still yields `flag_value`.",
+          "A falsy boolean string still yields False.",
+          "An empty or absent variable is still treated as unset.",
+          "Any other value raises BadParameter for that option (exit code 2 under CliRunner). The message lists the recognized boolean values and the flag value, and names the env var when `show_envvar` is set, as other envvar errors do.",
+          "Applies equally to explicit `envvar=` and to `auto_envvar_prefix`.",
+          "Command-line handling of flags is unchanged.",
+          "Existing tests asserting the silent fallback may be retired."
+        ],
+        "why_realistic": "Ignoring a misconfigured environment variable is a classic source of production surprises. Aligning non-bool flags with bool flags removes an inconsistency inside the same method.",
+        "not_upstream_because": "The 8.6.0 changelog has no envvar behaviour change for flags. Its only envvar items are 8.5.1 display fixes for `show_envvar`."
+      },
+      {
+        "id": "help-sequence-default-formatting",
+        "kind": "change",
+        "title": "Format each item of a multiple/nargs default in help with the same rules as a single default",
+        "area": "help & formatting",
+        "interaction": "CLI behaviour",
+        "module": "src/click/core.py",
+        "summary": "Current behaviour: `Option.get_help_extra` renders a scalar Enum default as its name ('RED') and an empty-string default as '\"\"'. A list or tuple default is joined with `str(d)`, so `multiple=True, default=[Color.RED, Color.BLUE]` shows `[default: Color.RED, Color.BLUE]`. An empty-string item disappears, and `nargs=2, multiple=True, default=[(1, 2), (3, 4)]` shows Python tuple reprs `(1, 2), (3, 4)`. New behaviour: each item is formatted with the scalar rules, and nested nargs groups are joined with spaces.",
+        "rules": [
+          "Enum items show their `.name`: `[default: RED, BLUE]`.",
+          "An empty-string item shows as `\"\"`.",
+          "For `nargs > 1` with `multiple=True`, each group is rendered as its items joined by a single space, and groups are joined by ', ': `[default: 1 2, 3 4]`.",
+          "A single `nargs=2` default `(1, 2)` (not multiple) renders as `1 2`.",
+          "An empty sequence default still shows nothing.",
+          "`show_default` given as a string, dynamic (callable) defaults, and bool-flag rendering are unchanged.",
+          "Plain scalar defaults are unchanged."
+        ],
+        "why_realistic": "Help output that leaks Python reprs (`Color.RED`, tuples) looks unpolished, and the scalar branch shows the maintainers already want names, not reprs. The change touches one well-tested function.",
+        "not_upstream_because": "The only help change in 8.6.0 is line-breaking within hyphenated words. Default rendering for sequences is untouched."
+      },
+      {
+        "id": "choice-completion-keeps-spelling",
+        "kind": "change",
+        "title": "Case-insensitive Choice completion suggests the declared spelling instead of casefolded text",
+        "area": "shell completion",
+        "interaction": "CLI behaviour",
+        "module": "src/click/types.py",
+        "summary": "Current behaviour: `Choice.shell_complete` builds candidates with `normalize_choice`, which casefolds when `case_sensitive=False`. So `Choice(['Linux', 'MacOS'], case_sensitive=False)` completes 'm' to 'macos', and an Enum completes to a lowercased member name. Matching also uses `.lower()` while conversion uses `.casefold()`, so e.g. 'STRASSE' vs 'Stra\u00dfe' disagree. New behaviour: completions keep the choice's own spelling (the member name for Enums, after `token_normalize_func` but before casefolding), and prefix matching uses casefold consistently.",
+        "rules": [
+          "With `case_sensitive=False`, completing 'm' or 'M' against ['Linux', 'MacOS'] yields CompletionItem('MacOS').",
+          "Enum choices complete to the member name as declared (e.g. 'RED'), with any `ctx.token_normalize_func` applied.",
+          "Prefix matching for the case-insensitive path compares `candidate.casefold().startswith(incomplete.casefold())`, so the result agrees with what `convert` accepts.",
+          "Every suggested value, when passed back on the command line, converts successfully.",
+          "With `case_sensitive=True`, behaviour is unchanged (exact prefix match on the normalized spelling).",
+          "Duplicate suggestions are not produced.",
+          "Testable through `ShellComplete.get_completions` or the existing `_get_completions` test helpers."
+        ],
+        "why_realistic": "Completions that rewrite the user's declared values to lower case look wrong in a shell menu. The lower/casefold mismatch makes completion and validation disagree on some Unicode input.",
+        "not_upstream_because": "No changelog entry since 8.5.1 touches Choice completion. `shell_complete` on main still uses `normalize_choice` and `.lower()`."
+      },
+      {
+        "id": "style-color-name-normalization",
+        "kind": "change",
+        "title": "click.style accepts color names in any case and with '-' or ' ', and suggests close names on error",
+        "area": "output & styling",
+        "interaction": "CLI behaviour",
+        "module": "src/click/termui.py",
+        "summary": "Current behaviour: `_interpret_color` only accepts exact lower-case keys of `_ansi_colors`. So `click.style('x', fg='Red')`, `fg='BRIGHT_BLUE'` or `fg='bright-blue'` raise `ValueError: Unknown color 'Red'`, with no hint, and such values often come from user config or env vars. New behaviour: string color names are normalized (case-insensitive, '-' and ' ' treated as '_', surrounding whitespace stripped) before lookup. An unknown name raises ValueError that names the bad value and, when there are close matches, suggests them.",
+        "rules": [
+          "`style('x', fg='Red')`, `fg='RED'`, `fg=' red '`, `fg='Bright-Blue'` and `fg='bright blue'` produce exactly the same ANSI codes as the canonical lower-case names, for both fg and bg.",
+          "'reset' works the same way.",
+          "An unknown name raises ValueError whose message starts with \"Unknown color 'purpel'\" and, when difflib finds close canonical names, adds \"Did you mean 'purple'?\" or a list of several.",
+          "With no close names, the message stays \"Unknown color 'x'\".",
+          "Integer (0-255) and RGB tuple handling, including rejecting bool, is unchanged.",
+          "`secho` and `unstyle` behave consistently, since they go through `style`."
+        ],
+        "why_realistic": "Theme colors are often user-supplied ('Red', 'bright-green'), and a stricter-than-needed check with an unhelpful error is a common complaint. Normalizing and suggesting follows Click's own 'Did you mean' style.",
+        "not_upstream_because": "None of the listed upstream commits or the 8.6.0 changelog touch `style` or color parsing."
+      }
+    ],
+    "selected": [
+      "bool-type-non-string-default-crash",
+      "non-bool-flag-envvar-strict",
+      "confirmation-prompt-with-default"
+    ],
+    "source": "proposer",
+    "requests": null,
+    "kinds": [
+      "bugfix",
+      "change"
+    ],
+    "cost_usd": 1.1711999999999998,
+    "model": "opus"
+  }
+}
