@@ -1,0 +1,167 @@
+{
+  "mutants": 20,
+  "killed": 19,
+  "score": 0.95,
+  "results": [
+    {
+      "file": "src/click/core.py",
+      "line": 3421,
+      "operator": "negate-if",
+      "original": "if self.show_choices and isinstance(self.type, types.Choice):",
+      "mutant": "if not (self.show_choices and isinstance(self.type, types.Choice)):",
+      "killed": true
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 3421,
+      "operator": "and-to-or",
+      "original": "if self.show_choices and isinstance(self.type, types.Choice):",
+      "mutant": "if self.show_choices or isinstance(self.type, types.Choice):",
+      "killed": true
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 3423,
+      "operator": "negate-if",
+      "original": "if lines:",
+      "mutant": "if not (lines):",
+      "killed": true
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 3426,
+      "operator": "plus-minus",
+      "original": "help = f\"{help}{RAW_LINES_MARKER}\" + \"\\n\".join(lines)",
+      "mutant": "help = f\"{help}{RAW_LINES_MARKER}\" - \"\\n\".join(lines)",
+      "killed": true
+    },
+    {
+      "file": "src/click/formatting.py",
+      "line": 257,
+      "operator": "plus-minus",
+      "original": "raw_indent = \" \" * (first_col + self.current_indent + 2)",
+      "mutant": "raw_indent = \" \" * (first_col - self.current_indent + 2)",
+      "killed": true
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 358,
+      "operator": "and-to-or",
+      "original": "to a short description, shown in shell completion and in the",
+      "mutant": "to a short description, shown in shell completion or in the",
+      "killed": false
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 384,
+      "operator": "true-false",
+      "original": "case_sensitive: bool = True,",
+      "mutant": "case_sensitive: bool = False,",
+      "killed": true
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 395,
+      "operator": "return-none",
+      "original": "return {}",
+      "mutant": "return None",
+      "killed": true
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 402,
+      "operator": "true-false",
+      "original": "for exact_pass in (False, True):",
+      "mutant": "for exact_pass in (False, False):",
+      "killed": true
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 402,
+      "operator": "false-true",
+      "original": "for exact_pass in (False, True):",
+      "mutant": "for exact_pass in (True, True):",
+      "killed": true
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 405,
+      "operator": "negate-if",
+      "original": "if exact_pass:",
+      "mutant": "if not (exact_pass):",
+      "killed": true
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 406,
+      "operator": "negate-if",
+      "original": "if is_choice:",
+      "mutant": "if not (is_choice):",
+      "killed": true
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 408,
+      "operator": "negate-if",
+      "original": "elif not is_choice:",
+      "mutant": "elif not (not is_choice):",
+      "killed": true
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 409,
+      "operator": "negate-if",
+      "original": "if isinstance(key, str) and key in by_name:",
+      "mutant": "if not (isinstance(key, str) and key in by_name):",
+      "killed": true
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 412,
+      "operator": "drop-raise",
+      "original": "raise ValueError(",
+      "mutant": "pass",
+      "killed": true
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 416,
+      "operator": "return-none",
+      "original": "return {c: resolved[c] for c in self.choices if c in resolved}",
+      "mutant": "return None",
+      "killed": true
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 427,
+      "operator": "negate-if",
+      "original": "if self.descriptions:",
+      "mutant": "if not (self.descriptions):",
+      "killed": true
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 430,
+      "operator": "return-none",
+      "original": "return info",
+      "mutant": "return None",
+      "killed": true
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 562,
+      "operator": "or-to-and",
+      "original": "return [CompletionItem(c, help=d or None) for c, d in matched]",
+      "mutant": "return [CompletionItem(c, help=d and None) for c, d in matched]",
+      "killed": true
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 562,
+      "operator": "return-none",
+      "original": "return [CompletionItem(c, help=d or None) for c, d in matched]",
+      "mutant": "return None",
+      "killed": true
+    }
+  ]
+}

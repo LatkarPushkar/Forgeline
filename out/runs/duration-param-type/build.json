@@ -1,0 +1,62 @@
+{
+  "status": "valid",
+  "review": {
+    "verdict": "APPROVED",
+    "test_issues": [
+      "Non-blocking: test_parse_error_not_range_error asserts that the word \"range\" does not appear in the parse-error message. The document only says a parse error is 'reported as a parse error, not a range error', and it never bans the word. A solver who wrote a message like \"'abc' is not a valid duration (expected a number in range ...)\" would fail this test. The risk is low, but the test could instead check that the message is not of the form '... is not in the range ...'.",
+      "Non-blocking: criterion 26 (no existing type changes behaviour) has no test of its own. It relies on the existing suite as regression coverage. That is acceptable because the criterion only says nothing else may change."
+    ],
+    "document_issues": [
+      "Minor: the document gives the exact range-error format (crit 17) but not the wording of the parse-error message, only that it contains the input as repr. The tests check only for the repr, so this is consistent. Saying that the parse message must not use the range-error form would make crit 19 fully checkable.",
+      "Minor: crit 10-15 say the stderr output contains the error text, but the tests check result.output, which merges stdout and stderr in current Click. These are equivalent in practice, so it is not blocking."
+    ]
+  },
+  "test_file": "tests/test_feature_duration_param_type.py",
+  "ignored_changes": [],
+  "agents": [
+    {
+      "agent": "story-writer",
+      "model": "sonnet",
+      "cost_usd": 0.3372711,
+      "turns": 4,
+      "seconds": 36
+    },
+    {
+      "agent": "developer",
+      "model": "sonnet",
+      "cost_usd": 0.31923409999999997,
+      "turns": 9,
+      "seconds": 52
+    },
+    {
+      "agent": "reviewer",
+      "model": "opus",
+      "cost_usd": 0.62168,
+      "turns": 1,
+      "seconds": 22
+    }
+  ],
+  "cost_usd": 1.278,
+  "f2p": 70,
+  "p2p": 2434,
+  "reasons": [],
+  "harbor": {
+    "nop": {
+      "reward": 0.0,
+      "expected": 0.0,
+      "ok": true,
+      "seconds": 31
+    },
+    "oracle": {
+      "reward": 1.0,
+      "expected": 1.0,
+      "ok": true,
+      "seconds": 32
+    }
+  },
+  "mutation": {
+    "mutants": 20,
+    "killed": 19,
+    "score": 0.95
+  }
+}

@@ -1,0 +1,1737 @@
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+................................x....................................... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 26%]
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF......................................... [ 28%]
+........................................................................ [ 31%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+....................................................................ssss [ 63%]
+sssssssssssssssss..................ss................................... [ 66%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+.......................................s................................ [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 95%]
+........................................................................ [ 98%]
+...........................................                              [100%]
+=================================== FAILURES ===================================
+_________________ test_ac1_decorator_and_class_accept_keyword __________________
+
+    def test_ac1_decorator_and_class_accept_keyword():
+>       opt = click.Option(["--a"], conflicts_with=["b"])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_feature_option_conflicts_with.py:23: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7b2f55ba4bf0>
+param_decls = ['--a'], show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'conflicts_with': ['b']}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'conflicts_with'
+
+src/click/core.py:3004: TypeError
+__________________ test_ac2_default_none_and_empty_no_checks ___________________
+
+    def test_ac2_default_none_and_empty_no_checks():
+>       assert click.Option(["--a"]).conflicts_with is None
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Option' object has no attribute 'conflicts_with'
+
+tests/test_feature_option_conflicts_with.py:30: AttributeError
+________________ test_ac3_tuple_accepted_and_normalised_to_list ________________
+
+    def test_ac3_tuple_accepted_and_normalised_to_list():
+>       opt = click.Option(["--a"], conflicts_with=("b", "c"))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_feature_option_conflicts_with.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7b2f50143380>
+param_decls = ['--a'], show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'conflicts_with': ('b', 'c')}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'conflicts_with'
+
+src/click/core.py:3004: TypeError
+__________________________ test_ac4_commandline_both ___________________________
+
+    def test_ac4_commandline_both():
+>       cmd = make({"is_flag": True, "conflicts_with": ["csv"]})
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_feature_option_conflicts_with.py:43: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_feature_option_conflicts_with.py:10: in make
+    @click.option("--json", "json_", **(json_kw or {"is_flag": True}))
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7b2f501429f0>
+param_decls = ('--json', 'json_'), show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = True, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'conflicts_with': ['csv']}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'conflicts_with'
+
+src/click/core.py:3004: TypeError
+_____________________ test_ac4_commandline_and_environment _____________________
+
+    def test_ac4_commandline_and_environment():
+>       cmd = make(
+            {"is_flag": True, "conflicts_with": ["csv"]},
+            {"is_flag": True, "envvar": "CSV"},
+        )
+
+tests/test_feature_option_conflicts_with.py:50: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_feature_option_conflicts_with.py:10: in make
+    @click.option("--json", "json_", **(json_kw or {"is_flag": True}))
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7b2f50143b00>
+param_decls = ('--json', 'json_'), show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = True, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'conflicts_with': ['csv']}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'conflicts_with'
+
+src/click/core.py:3004: TypeError
+_________________________ test_ac4_auto_envvar_prefix __________________________
+
+    def test_ac4_auto_envvar_prefix():
+>       cmd = make({"is_flag": True, "conflicts_with": ["csv"]})
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_feature_option_conflicts_with.py:58: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_feature_option_conflicts_with.py:10: in make
+    @click.option("--json", "json_", **(json_kw or {"is_flag": True}))
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7b2f504c19d0>
+param_decls = ('--json', 'json_'), show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = True, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'conflicts_with': ['csv']}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'conflicts_with'
+
+src/click/core.py:3004: TypeError
+__________________________ test_ac4_both_environment ___________________________
+
+    def test_ac4_both_environment():
+>       cmd = make(
+            {"is_flag": True, "conflicts_with": ["csv"], "envvar": "JS"},
+            {"is_flag": True, "envvar": "CSV"},
+        )
+
+tests/test_feature_option_conflicts_with.py:64: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_feature_option_conflicts_with.py:10: in make
+    @click.option("--json", "json_", **(json_kw or {"is_flag": True}))
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7b2f50143500>
+param_decls = ('--json', 'json_'), show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = True, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'conflicts_with': ['csv'], 'envvar': 'JS'}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'conflicts_with'
+
+src/click/core.py:3004: TypeError
+_______________________ test_ac5_default_never_conflicts _______________________
+
+    def test_ac5_default_never_conflicts():
+>       cmd = make(
+            {"is_flag": True, "conflicts_with": ["csv"]}, {"default": "x"}
+        )
+
+tests/test_feature_option_conflicts_with.py:72: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_feature_option_conflicts_with.py:10: in make
+    @click.option("--json", "json_", **(json_kw or {"is_flag": True}))
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7b2f50c8dee0>
+param_decls = ('--json', 'json_'), show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = True, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'conflicts_with': ['csv']}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'conflicts_with'
+
+src/click/core.py:3004: TypeError
+_____________________ test_ac5_default_map_never_conflicts _____________________
+
+    def test_ac5_default_map_never_conflicts():
+>       cmd = make({"is_flag": True, "conflicts_with": ["csv"]}, {"default": None})
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_feature_option_conflicts_with.py:80: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_feature_option_conflicts_with.py:10: in make
+    @click.option("--json", "json_", **(json_kw or {"is_flag": True}))
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7b2f50c87320>
+param_decls = ('--json', 'json_'), show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = True, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'conflicts_with': ['csv']}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'conflicts_with'
+
+src/click/core.py:3004: TypeError
+____________________________ test_ac5_both_defaults ____________________________
+
+    def test_ac5_both_defaults():
+>       cmd = make(
+            {"default": "a", "conflicts_with": ["csv"]}, {"default": "b"}
+        )
+
+tests/test_feature_option_conflicts_with.py:86: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_feature_option_conflicts_with.py:10: in make
+    @click.option("--json", "json_", **(json_kw or {"is_flag": True}))
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7b2f50c86b70>
+param_decls = ('--json', 'json_'), show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'conflicts_with': ['csv'], 'default': 'a'}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'conflicts_with'
+
+src/click/core.py:3004: TypeError
+_______________________ test_ac5_prompt_never_conflicts ________________________
+
+    def test_ac5_prompt_never_conflicts():
+>       cmd = make({"is_flag": True, "conflicts_with": ["csv"]}, {"prompt": True})
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_feature_option_conflicts_with.py:93: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_feature_option_conflicts_with.py:10: in make
+    @click.option("--json", "json_", **(json_kw or {"is_flag": True}))
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7b2f50143290>
+param_decls = ('--json', 'json_'), show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = True, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'conflicts_with': ['csv']}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'conflicts_with'
+
+src/click/core.py:3004: TypeError
+_______________________ test_ac6_symmetric_either_order ________________________
+
+    def test_ac6_symmetric_either_order():
+>       cmd = make({"is_flag": True, "conflicts_with": ["csv"]}, {})
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_feature_option_conflicts_with.py:100: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_feature_option_conflicts_with.py:10: in make
+    @click.option("--json", "json_", **(json_kw or {"is_flag": True}))
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7b2f50c87bc0>
+param_decls = ('--json', 'json_'), show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = True, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'conflicts_with': ['csv']}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'conflicts_with'
+
+src/click/core.py:3004: TypeError
+_________________ test_ac6_declared_on_later_option_symmetric __________________
+
+    def test_ac6_declared_on_later_option_symmetric():
+>       cmd = make({"is_flag": True}, {"conflicts_with": ["json_"]})
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_feature_option_conflicts_with.py:108: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_feature_option_conflicts_with.py:11: in make
+    @click.option("--csv", **(csv_kw if csv_kw is not None else {"is_flag": True}))
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7b2f50c8ddc0>
+param_decls = ('--csv',), show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'conflicts_with': ['json_']}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'conflicts_with'
+
+src/click/core.py:3004: TypeError
+_________________________ test_ac7_mutual_single_error _________________________
+
+    def test_ac7_mutual_single_error():
+>       cmd = make(
+            {"is_flag": True, "conflicts_with": ["csv"]},
+            {"conflicts_with": ["json_"]},
+        )
+
+tests/test_feature_option_conflicts_with.py:115: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_feature_option_conflicts_with.py:11: in make
+    @click.option("--csv", **(csv_kw if csv_kw is not None else {"is_flag": True}))
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7b2f504c36b0>
+param_decls = ('--csv',), show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'conflicts_with': ['json_']}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'conflicts_with'
+
+src/click/core.py:3004: TypeError
+___________________________ test_ac8_message_format ____________________________
+
+    def test_ac8_message_format():
+>       cmd = make({"is_flag": True, "conflicts_with": ["csv"]})
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_feature_option_conflicts_with.py:125: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_feature_option_conflicts_with.py:10: in make
+    @click.option("--json", "json_", **(json_kw or {"is_flag": True}))
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7b2f504c1bb0>
+param_decls = ('--json', 'json_'), show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = True, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'conflicts_with': ['csv']}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'conflicts_with'
+
+src/click/core.py:3004: TypeError
+___________________ test_ac8_multiple_option_strings_joined ____________________
+
+    def test_ac8_multiple_option_strings_joined():
+        @click.command()
+>       @click.option("-j", "--json", "json_", is_flag=True, conflicts_with=["c"])
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_feature_option_conflicts_with.py:138: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7b2f50c86b70>
+param_decls = ('-j', '--json', 'json_'), show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = True, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'conflicts_with': ['c']}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'conflicts_with'
+
+src/click/core.py:3004: TypeError
+__________________ test_ac8_argument_uses_human_readable_name __________________
+
+    def test_ac8_argument_uses_human_readable_name():
+        @click.command()
+>       @click.option("--json", is_flag=True, conflicts_with=["path"])
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_feature_option_conflicts_with.py:151: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7b2f504c2ab0>
+param_decls = ('--json',), show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = True, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'conflicts_with': ['path']}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'conflicts_with'
+
+src/click/core.py:3004: TypeError
+___________________ test_ac9_unknown_name_raises_type_error ____________________
+
+    def test_ac9_unknown_name_raises_type_error():
+        @click.command()
+>       @click.option("--a", conflicts_with=["nope"])
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_feature_option_conflicts_with.py:163: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7b2f504c1250>
+param_decls = ('--a',), show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'conflicts_with': ['nope']}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'conflicts_with'
+
+src/click/core.py:3004: TypeError
+__________________________ test_ac9_help_not_affected __________________________
+
+    def test_ac9_help_not_affected():
+        @click.command()
+>       @click.option("--a", conflicts_with=["nope"])
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_feature_option_conflicts_with.py:174: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7b2f504c24b0>
+param_decls = ('--a',), show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'conflicts_with': ['nope']}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'conflicts_with'
+
+src/click/core.py:3004: TypeError
+__________________ test_ac10_self_reference_raises_type_error __________________
+
+    def test_ac10_self_reference_raises_type_error():
+        @click.command()
+>       @click.option("--a", conflicts_with=["a"])
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_feature_option_conflicts_with.py:185: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7b2f501435c0>
+param_decls = ('--a',), show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'conflicts_with': ['a']}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'conflicts_with'
+
+src/click/core.py:3004: TypeError
+_________ test_ac11_callbacks_run_before_conflict_and_command_does_not _________
+
+    def test_ac11_callbacks_run_before_conflict_and_command_does_not():
+        calls = []
+    
+        def cb(ctx, param, value):
+            click.echo(f"cb {param.name}")
+            return value
+    
+        @click.command()
+>       @click.option("--a", is_flag=True, callback=cb, conflicts_with=["b"])
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_feature_option_conflicts_with.py:201: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7b2f504c31a0>
+param_decls = ('--a',), show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = True, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'callback': <function test_ac11_callbacks_run_before_conflict_and_command_does_not.<locals>.cb at 0x7b2f50483740>, 'conflicts_with': ['b']}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'conflicts_with'
+
+src/click/core.py:3004: TypeError
+_________________ test_ac12_callback_failure_takes_precedence __________________
+
+    def test_ac12_callback_failure_takes_precedence():
+        def cb(ctx, param, value):
+            if value:
+                raise click.BadParameter("bad one")
+            return value
+    
+>       cmd = make({"is_flag": True, "conflicts_with": ["csv"]}, {"is_flag": True, "callback": cb})
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_feature_option_conflicts_with.py:218: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_feature_option_conflicts_with.py:10: in make
+    @click.option("--json", "json_", **(json_kw or {"is_flag": True}))
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7b2f504c1880>
+param_decls = ('--json', 'json_'), show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = True, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'conflicts_with': ['csv']}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'conflicts_with'
+
+src/click/core.py:3004: TypeError
+______________ test_ac12_type_conversion_failure_takes_precedence ______________
+
+    def test_ac12_type_conversion_failure_takes_precedence():
+>       cmd = make({"is_flag": True, "conflicts_with": ["csv"]}, {"type": int})
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_feature_option_conflicts_with.py:226: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_feature_option_conflicts_with.py:10: in make
+    @click.option("--json", "json_", **(json_kw or {"is_flag": True}))
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7b2f504fda00>
+param_decls = ('--json', 'json_'), show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = True, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'conflicts_with': ['csv']}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'conflicts_with'
+
+src/click/core.py:3004: TypeError
+________________________ test_ac13_secondary_flag_form _________________________
+
+    def test_ac13_secondary_flag_form():
+        @click.command()
+>       @click.option("--shout/--no-shout", conflicts_with=["quiet"])
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_feature_option_conflicts_with.py:234: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7b2f504c31d0>
+param_decls = ('--shout/--no-shout',), show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'conflicts_with': ['quiet']}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'conflicts_with'
+
+src/click/core.py:3004: TypeError
+_________________ test_ac14_flag_default_true_never_conflicts __________________
+
+    def test_ac14_flag_default_true_never_conflicts():
+        @click.command()
+>       @click.option("--shout/--no-shout", default=True, conflicts_with=["quiet"])
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_feature_option_conflicts_with.py:248: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7b2f504fc4d0>
+param_decls = ('--shout/--no-shout',), show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'conflicts_with': ['quiet'], 'default': True}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'conflicts_with'
+
+src/click/core.py:3004: TypeError
+___________________ test_ac15_first_listed_conflict_reported ___________________
+
+    def test_ac15_first_listed_conflict_reported():
+        @click.command()
+>       @click.option("--x", is_flag=True, conflicts_with=["b", "a"])
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_feature_option_conflicts_with.py:259: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7b2f504fddf0>
+param_decls = ('--x',), show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = True, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'conflicts_with': ['b', 'a']}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'conflicts_with'
+
+src/click/core.py:3004: TypeError
+________________________ test_ac16_multiple_count_nargs ________________________
+
+    def test_ac16_multiple_count_nargs():
+        @click.command()
+>       @click.option("--m", multiple=True, conflicts_with=["v", "p"])
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_feature_option_conflicts_with.py:274: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7b2f504ff920>
+param_decls = ('--m',), show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = True, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'conflicts_with': ['v', 'p']}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'conflicts_with'
+
+src/click/core.py:3004: TypeError
+_________________________ test_ac16_count_env_conflict _________________________
+
+    def test_ac16_count_env_conflict():
+        @click.command()
+>       @click.option("--m", multiple=True, conflicts_with=["v"])
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_feature_option_conflicts_with.py:287: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7b2f504c2ed0>
+param_decls = ('--m',), show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = True, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'conflicts_with': ['v']}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'conflicts_with'
+
+src/click/core.py:3004: TypeError
+___________________ test_ac17_parent_group_param_not_visible ___________________
+
+    def test_ac17_parent_group_param_not_visible():
+        @click.group()
+        @click.option("--g", is_flag=True)
+        def grp(g):
+            pass
+    
+        @grp.command()
+>       @click.option("--a", is_flag=True, conflicts_with=["g"])
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_feature_option_conflicts_with.py:302: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7b2f504fc560>
+param_decls = ('--a',), show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = True, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'conflicts_with': ['g']}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'conflicts_with'
+
+src/click/core.py:3004: TypeError
+_____________________ test_ac18_resilient_parsing_no_error _____________________
+
+    def test_ac18_resilient_parsing_no_error():
+>       cmd = make({"is_flag": True, "conflicts_with": ["csv"]})
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_feature_option_conflicts_with.py:312: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_feature_option_conflicts_with.py:10: in make
+    @click.option("--json", "json_", **(json_kw or {"is_flag": True}))
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7b2f504fc9e0>
+param_decls = ('--json', 'json_'), show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = True, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'conflicts_with': ['csv']}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'conflicts_with'
+
+src/click/core.py:3004: TypeError
+_____________________________ test_ac19_info_dict ______________________________
+
+    def test_ac19_info_dict():
+>       opt = click.Option(["--a"], conflicts_with=["b", "c"])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_feature_option_conflicts_with.py:318: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x7b2f50520560>
+param_decls = ['--a'], show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'conflicts_with': ['b', 'c']}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'conflicts_with'
+
+src/click/core.py:3004: TypeError
+-------------- generated xml file: /task/validation/run3-base.xml --------------
+=========================== short test summary info ============================
+FAILED tests/test_feature_option_conflicts_with.py::test_ac1_decorator_and_class_accept_keyword
+FAILED tests/test_feature_option_conflicts_with.py::test_ac2_default_none_and_empty_no_checks
+FAILED tests/test_feature_option_conflicts_with.py::test_ac3_tuple_accepted_and_normalised_to_list
+FAILED tests/test_feature_option_conflicts_with.py::test_ac4_commandline_both
+FAILED tests/test_feature_option_conflicts_with.py::test_ac4_commandline_and_environment
+FAILED tests/test_feature_option_conflicts_with.py::test_ac4_auto_envvar_prefix
+FAILED tests/test_feature_option_conflicts_with.py::test_ac4_both_environment
+FAILED tests/test_feature_option_conflicts_with.py::test_ac5_default_never_conflicts
+FAILED tests/test_feature_option_conflicts_with.py::test_ac5_default_map_never_conflicts
+FAILED tests/test_feature_option_conflicts_with.py::test_ac5_both_defaults - ...
+FAILED tests/test_feature_option_conflicts_with.py::test_ac5_prompt_never_conflicts
+FAILED tests/test_feature_option_conflicts_with.py::test_ac6_symmetric_either_order
+FAILED tests/test_feature_option_conflicts_with.py::test_ac6_declared_on_later_option_symmetric
+FAILED tests/test_feature_option_conflicts_with.py::test_ac7_mutual_single_error
+FAILED tests/test_feature_option_conflicts_with.py::test_ac8_message_format
+FAILED tests/test_feature_option_conflicts_with.py::test_ac8_multiple_option_strings_joined
+FAILED tests/test_feature_option_conflicts_with.py::test_ac8_argument_uses_human_readable_name
+FAILED tests/test_feature_option_conflicts_with.py::test_ac9_unknown_name_raises_type_error
+FAILED tests/test_feature_option_conflicts_with.py::test_ac9_help_not_affected
+FAILED tests/test_feature_option_conflicts_with.py::test_ac10_self_reference_raises_type_error
+FAILED tests/test_feature_option_conflicts_with.py::test_ac11_callbacks_run_before_conflict_and_command_does_not
+FAILED tests/test_feature_option_conflicts_with.py::test_ac12_callback_failure_takes_precedence
+FAILED tests/test_feature_option_conflicts_with.py::test_ac12_type_conversion_failure_takes_precedence
+FAILED tests/test_feature_option_conflicts_with.py::test_ac13_secondary_flag_form
+FAILED tests/test_feature_option_conflicts_with.py::test_ac14_flag_default_true_never_conflicts
+FAILED tests/test_feature_option_conflicts_with.py::test_ac15_first_listed_conflict_reported
+FAILED tests/test_feature_option_conflicts_with.py::test_ac16_multiple_count_nargs
+FAILED tests/test_feature_option_conflicts_with.py::test_ac16_count_env_conflict
+FAILED tests/test_feature_option_conflicts_with.py::test_ac17_parent_group_param_not_visible
+FAILED tests/test_feature_option_conflicts_with.py::test_ac18_resilient_parsing_no_error
+FAILED tests/test_feature_option_conflicts_with.py::test_ac19_info_dict - Typ...
+31 failed, 2435 passed, 24 skipped, 31000 deselected, 1 xfailed in 8.08s

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="9" skipped="0" tests="18" time="0.111" timestamp="2026-12-06T16:45:44.432095+05:30" hostname="DESKTOP-IILBSER"><testcase classname="tests.test_feature_clirunner_expect_exit_code" name="test_ac1_ac2_default_no_check" file="tests\test_feature_clirunner_expect_exit_code.py" line="36" time="0.002"><failure message="AttributeError: 'NoneType' object has no attribute 'exit_code'">def test_ac1_ac2_default_no_check():
+&gt;       assert runner.invoke(hello, []).exit_code == 2
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'NoneType' object has no attribute 'exit_code'
+
+tests\test_feature_clirunner_expect_exit_code.py:38: AttributeError</failure></testcase><testcase classname="tests.test_feature_clirunner_expect_exit_code" name="test_ac3_match_returns_result" file="tests\test_feature_clirunner_expect_exit_code.py" line="42" time="0.001"><failure message="AttributeError: 'NoneType' object has no attribute 'output'">def test_ac3_match_returns_result():
+        r = runner.invoke(hello, ["World"], expected_exit_code=0)
+&gt;       assert r.output == "Hello World\n"
+               ^^^^^^^^
+E       AttributeError: 'NoneType' object has no attribute 'output'
+
+tests\test_feature_clirunner_expect_exit_code.py:45: AttributeError</failure></testcase><testcase classname="tests.test_feature_clirunner_expect_exit_code" name="test_ac4_zero_is_real_expectation" file="tests\test_feature_clirunner_expect_exit_code.py" line="50" time="0.001" /><testcase classname="tests.test_feature_clirunner_expect_exit_code" name="test_ac5_ac6_message_content" file="tests\test_feature_clirunner_expect_exit_code.py" line="55" time="0.000" /><testcase classname="tests.test_feature_clirunner_expect_exit_code" name="test_ac6_traceback_included" file="tests\test_feature_clirunner_expect_exit_code.py" line="64" time="0.001" /><testcase classname="tests.test_feature_clirunner_expect_exit_code" name="test_ac7_systemexit_no_traceback" file="tests\test_feature_clirunner_expect_exit_code.py" line="74" time="0.000" /><testcase classname="tests.test_feature_clirunner_expect_exit_code" name="test_ac8_normal_exit_no_traceback" file="tests\test_feature_clirunner_expect_exit_code.py" line="83" time="0.000" /><testcase classname="tests.test_feature_clirunner_expect_exit_code" name="test_ac9_empty_streams" file="tests\test_feature_clirunner_expect_exit_code.py" line="91" time="0.000" /><testcase classname="tests.test_feature_clirunner_expect_exit_code" name="test_ac10_exit_code_normalisation" file="tests\test_feature_clirunner_expect_exit_code.py" line="97" time="0.001" /><testcase classname="tests.test_feature_clirunner_expect_exit_code" name="test_ac11_catch_exceptions_true" file="tests\test_feature_clirunner_expect_exit_code.py" line="111" time="0.000"><failure message="AttributeError: 'NoneType' object has no attribute 'exit_code'">def test_ac11_catch_exceptions_true():
+        r = runner.invoke(boom, catch_exceptions=True, expected_exit_code=1)
+&gt;       assert r.exit_code == 1
+               ^^^^^^^^^^^
+E       AttributeError: 'NoneType' object has no attribute 'exit_code'
+
+tests\test_feature_clirunner_expect_exit_code.py:114: AttributeError</failure></testcase><testcase classname="tests.test_feature_clirunner_expect_exit_code" name="test_ac12_catch_exceptions_false_propagates" file="tests\test_feature_clirunner_expect_exit_code.py" line="118" time="0.001" /><testcase classname="tests.test_feature_clirunner_expect_exit_code" name="test_ac13_constructor_catch_exceptions" file="tests\test_feature_clirunner_expect_exit_code.py" line="126" time="0.001"><failure message="AttributeError: 'NoneType' object has no attribute 'exit_code'">def test_ac13_constructor_catch_exceptions():
+        r = CliRunner(catch_exceptions=False)
+        with pytest.raises(ValueError, match="kaboom"):
+            r.invoke(boom, expected_exit_code=0)
+        r2 = CliRunner(catch_exceptions=True)
+&gt;       assert r2.invoke(boom, expected_exit_code=1).exit_code == 1
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'NoneType' object has no attribute 'exit_code'
+
+tests\test_feature_clirunner_expect_exit_code.py:132: AttributeError</failure></testcase><testcase classname="tests.test_feature_clirunner_expect_exit_code" name="test_ac14_command_runs_even_if_expectation_wrong" file="tests\test_feature_clirunner_expect_exit_code.py" line="134" time="0.000" /><testcase classname="tests.test_feature_clirunner_expect_exit_code" name="test_ac15_check_exit_code" file="tests\test_feature_clirunner_expect_exit_code.py" line="146" time="0.000"><failure message="AttributeError: 'NoneType' object has no attribute 'check_exit_code'">def test_ac15_check_exit_code():
+        r = runner.invoke(hello, ["Ada"])
+&gt;       assert r.check_exit_code(0) is r
+               ^^^^^^^^^^^^^^^^^
+E       AttributeError: 'NoneType' object has no attribute 'check_exit_code'
+
+tests\test_feature_clirunner_expect_exit_code.py:149: AttributeError</failure></testcase><testcase classname="tests.test_feature_clirunner_expect_exit_code" name="test_ac16_identical_messages" file="tests\test_feature_clirunner_expect_exit_code.py" line="157" time="0.001"><failure message="AttributeError: 'NoneType' object has no attribute 'check_exit_code'">def test_ac16_identical_messages():
+        with pytest.raises(AssertionError) as a:
+            runner.invoke(leave, ["3"], expected_exit_code=0)
+        with pytest.raises(AssertionError) as b:
+&gt;           runner.invoke(leave, ["3"]).check_exit_code(0)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'NoneType' object has no attribute 'check_exit_code'
+
+tests\test_feature_clirunner_expect_exit_code.py:162: AttributeError</failure></testcase><testcase classname="tests.test_feature_clirunner_expect_exit_code" name="test_ac17_check_does_not_modify" file="tests\test_feature_clirunner_expect_exit_code.py" line="165" time="0.000"><failure message="AttributeError: 'NoneType' object has no attribute 'exit_code'">def test_ac17_check_does_not_modify():
+        r = runner.invoke(boom)
+&gt;       before = (r.exit_code, r.exception, r.output, r.stdout, r.stderr)
+                  ^^^^^^^^^^^
+E       AttributeError: 'NoneType' object has no attribute 'exit_code'
+
+tests\test_feature_clirunner_expect_exit_code.py:168: AttributeError</failure></testcase><testcase classname="tests.test_feature_clirunner_expect_exit_code" name="test_ac18_not_forwarded_to_main" file="tests\test_feature_clirunner_expect_exit_code.py" line="176" time="0.000"><failure message="AttributeError: 'NoneType' object has no attribute 'exception'">def test_ac18_not_forwarded_to_main():
+        r = runner.invoke(ok, expected_exit_code=0)
+&gt;       assert r.exception is None
+               ^^^^^^^^^^^
+E       AttributeError: 'NoneType' object has no attribute 'exception'
+
+tests\test_feature_clirunner_expect_exit_code.py:179: AttributeError</failure></testcase><testcase classname="tests.test_feature_clirunner_expect_exit_code" name="test_ac19_existing_behaviour" file="tests\test_feature_clirunner_expect_exit_code.py" line="182" time="0.000"><failure message="AttributeError: 'NoneType' object has no attribute 'exit_code'">def test_ac19_existing_behaviour():
+        r = runner.invoke(boom)
+&gt;       assert r.exit_code == 1
+               ^^^^^^^^^^^
+E       AttributeError: 'NoneType' object has no attribute 'exit_code'
+
+tests\test_feature_clirunner_expect_exit_code.py:185: AttributeError</failure></testcase></testsuite></testsuites>

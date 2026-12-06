@@ -1,0 +1,26 @@
+pytest exit code: 1
+FAILED tests/test_feature_duration_param_type.py::test_cli_examples - Attribu...
+FAILED tests/test_feature_duration_param_type.py::test_cli_bounds - Attribute...
+FAILED tests/test_feature_duration_param_type.py::test_default_timedelta_passthrough
+FAILED tests/test_feature_duration_param_type.py::test_argument_and_multiple
+70 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 3.93s
+{
+  "reward": 0.0,
+  "fail_to_pass_passing": 0,
+  "fail_to_pass_total": 70,
+  "pass_to_pass_failing": 0,
+  "pass_to_pass_total": 2434,
+  "first_regressions": [],
+  "feature_tests_not_passing": [
+    "tests/test_feature_duration_param_type.py::test_argument_and_multiple",
+    "tests/test_feature_duration_param_type.py::test_bare_number_is_seconds",
+    "tests/test_feature_duration_param_type.py::test_bounds_both_message",
+    "tests/test_feature_duration_param_type.py::test_bounds_inclusive",
+    "tests/test_feature_duration_param_type.py::test_bounds_max_only_message",
+    "tests/test_feature_duration_param_type.py::test_bounds_min_only_message",
+    "tests/test_feature_duration_param_type.py::test_case_insensitive[1H-expected0]",
+    "tests/test_feature_duration_param_type.py::test_case_insensitive[1W-expected4]",
+    "tests/test_feature_duration_param_type.py::test_case_insensitive[2D-expected3]",
+    "tests/test_feature_duration_param_type.py::test_case_insensitive[500MS-expected2]"
+  ]
+}

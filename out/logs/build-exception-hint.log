@@ -1,0 +1,7 @@
+[16:12:06] [exception-hint] story-writer writing the requirements
+[16:12:47] [exception-hint] developer implementing + writing tests
+[16:15:32] [exception-hint] reviewer test audit, round 1
+[16:16:19] [exception-hint] story-writer amending the document
+[16:16:43] [exception-hint] developer fix round
+[16:17:12] [exception-hint] reviewer test audit, round 2
+[16:17:47] [exception-hint] built (review: APPROVED, $2.046)

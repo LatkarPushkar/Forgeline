@@ -1,0 +1,26 @@
+pytest exit code: 1
+FAILED tests/test_feature_clirunner_expect_exit_code.py::test_ac15_check_exit_code
+FAILED tests/test_feature_clirunner_expect_exit_code.py::test_ac16_identical_messages
+FAILED tests/test_feature_clirunner_expect_exit_code.py::test_ac17_check_does_not_modify
+FAILED tests/test_feature_clirunner_expect_exit_code.py::test_ac18_not_forwarded_to_main
+17 failed, 2435 passed, 24 skipped, 31000 deselected, 1 xfailed in 3.54s
+{
+  "reward": 0.0,
+  "fail_to_pass_passing": 0,
+  "fail_to_pass_total": 17,
+  "pass_to_pass_failing": 0,
+  "pass_to_pass_total": 2435,
+  "first_regressions": [],
+  "feature_tests_not_passing": [
+    "tests/test_feature_clirunner_expect_exit_code.py::test_ac10_exit_code_normalisation",
+    "tests/test_feature_clirunner_expect_exit_code.py::test_ac11_catch_exceptions_true",
+    "tests/test_feature_clirunner_expect_exit_code.py::test_ac12_catch_exceptions_false_propagates",
+    "tests/test_feature_clirunner_expect_exit_code.py::test_ac13_constructor_catch_exceptions",
+    "tests/test_feature_clirunner_expect_exit_code.py::test_ac14_command_runs_even_if_expectation_wrong",
+    "tests/test_feature_clirunner_expect_exit_code.py::test_ac15_check_exit_code",
+    "tests/test_feature_clirunner_expect_exit_code.py::test_ac16_identical_messages",
+    "tests/test_feature_clirunner_expect_exit_code.py::test_ac17_check_does_not_modify",
+    "tests/test_feature_clirunner_expect_exit_code.py::test_ac18_not_forwarded_to_main",
+    "tests/test_feature_clirunner_expect_exit_code.py::test_ac1_ac2_default_no_check"
+  ]
+}

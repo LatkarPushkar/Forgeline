@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "C:\\Users\\PushKar\\Desktop\\forgeline-click\\out\\tasks\\click-feature-duration-param-type"
+    },
+    "trial_name": "click-feature-duration-param-typ__4HhPrrd",
+    "trials_dir": "C:\\Users\\PushKar\\Desktop\\forgeline-click\\out\\harbor\\click-feature-duration-param-type\\oracle\\2026-12-06__16-41-45",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "2f22f45d-c987-4055-bb77-5aab3af37747"
+}

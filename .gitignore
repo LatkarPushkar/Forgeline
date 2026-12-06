@@ -23,3 +23,12 @@ taskmode/.runs/
 taskmode/tasks/
 taskmode/candidates.json
 evidence/
+
+# Track 1 task factory: local working state (re-created by the pipeline)
+.venv/
+work/
+scratch/
+out/runs/*/repo/
+out/docker-context/
+out/harbor/**/agent/
+demo-out/

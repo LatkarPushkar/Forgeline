@@ -1,0 +1,31 @@
+{
+  "mutants": 3,
+  "killed": 2,
+  "score": 0.667,
+  "results": [
+    {
+      "file": "src/click/exceptions.py",
+      "line": 72,
+      "operator": "negate-if",
+      "original": "if not self.hint:",
+      "mutant": "if not (not self.hint):",
+      "killed": true
+    },
+    {
+      "file": "src/click/exceptions.py",
+      "line": 78,
+      "operator": "true-false",
+      "original": "style(_(\"Hint: {hint}\").format(hint=self.hint), dim=True),",
+      "mutant": "style(_(\"Hint: {hint}\").format(hint=self.hint), dim=False),",
+      "killed": true
+    },
+    {
+      "file": "src/click/exceptions.py",
+      "line": 204,
+      "operator": "or-to-and",
+      "original": "super().__init__(message or \"\", ctx, param, param_hint, hint=hint)",
+      "mutant": "super().__init__(message and \"\", ctx, param, param_hint, hint=hint)",
+      "killed": false
+    }
+  ]
+}

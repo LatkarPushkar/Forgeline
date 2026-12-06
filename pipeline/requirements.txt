@@ -1,0 +1,2 @@
+# The pipeline itself is standard-library Python 3.11+. Harbor runs the official nop/oracle checks.
+harbor==0.25.*

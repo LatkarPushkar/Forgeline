@@ -1,0 +1,182 @@
+{
+  "prompt": "TASK-FACTORY MODE. The reviewer requested changes to your feature work in this working directory.\n            Fix them (tests in tests/test_feature_prompt_max_attempts.py, implementation in src/click/ only), keep the suite green\n            (PYTHONPATH=src \"C:/Users/PushKar/Desktop/forgeline-click/work/venv-click/Scripts/python.exe\" -m pytest -p no:cacheprovider -q), then reply with a short summary.\n            REVIEWER: {\n  \"verdict\": \"CHANGES_REQUESTED\",\n  \"test_issues\": [\n    \"test_c27_argument_rejects cannot fail on the pre-change code. Parameter.__init__ has no **kwargs, so click.Argument(['a'], prompt_max_attempts=1) already raised TypeError before the feature existed. It is a regression guard that is green before the change, not a test that proves the work was done. Either drop it or pair it with a check that only passes after the change, e.g. click.Option(['--a'], prompt_max_attempts=1) succeeds while click.Argument(['a'], prompt_max_attempts=1) still raises TypeError.\",\n    \"test_c24_no_prompt_when_supplied does not test the environment-variable path of AC24. It sets env={'CLICK_X': '1'}, which nothing reads, and still passes args=['--n', '2'], so it repeats the command-line case. It should declare envvar='N_VAL' (or use auto_envvar_prefix), pass no args, set the variable to a value, and assert exit 0 and output '<value>\\\\n', with no prompt text.\",\n    \"test_c24's 'default' case (prompt=True, default=3, input '\\\\n') does show a prompt, 'N [3]: '. So it does not check that an option with a default but no prompt shows nothing. It only checks that an empty answer uses the default, which AC9 already covers. Either rename and align it with AC9, or test a default-sourced value that really does not prompt (for example a default_map value or a non-prompting option), as AC24 describes.\",\n    \"test_c20_direct_call_raises_abort_without_message monkeypatches click.termui.visible_prompt_func. That is a private name the requirement document never mentions. A correct solution that reads input another way would fail this test. Use CliRunner instead: invoke with standalone_mode=False and input 'bad\\\\nbad\\\\n', then assert isinstance(r.exception, click.Abort) and r.exception.args == ().\",\n    \"Non-blocking: in test_c5_c6_c18_c19_prompt_exhausted, the first branch of the stderr assertion ('... endswith(\\\"'b' is not a valid integer.\\\\n...\\\")') would also pass if the per-attempt error wrongly went to stderr, which goes against AC17 for err=False. Assert r.stderr == f'{TOO_MANY}\\\\nAborted!\\\\n' exactly.\",\n    \"Non-blocking gaps: no test covers a default that fails conversion using up an attempt (AC9's 'if the default converts successfully'). No test covers masking of hidden input in per-attempt errors (AC17). AC2's equivalence for options (prompt_max_attempts=None compared with omitted, in actual prompting) is only checked at the attribute level.\"\n  ],\n  \"document_issues\": [\n    \"AC24 says an option whose value comes 'from a default (so no prompt is shown)' is unaffected. In Click, an option with prompt=True still prompts even when it has a default; the default only fills an empty answer. The document should say which default sources skip the prompt (for example default_map, or an option that does not prompt). Otherwise a solver may think defaults skip the prompt, and the hidden test's default case asserts something different.\",\n    \"AC27 says prompt_max_attempts is 'not accepted by' Argument but does not name the exception. The test expects TypeError. Write 'raises TypeError (unexpected keyword argument)' so the test checks a stated contract.\",\n    \"AC23 says validation happens when '@click.option(...)' is evaluated. Make it explicit that this means the call click.option(...) itself, before it is applied to a function. Click normally builds the Option only when the decorator is applied, and test_c23 depends on the earlier timing.\"\n  ]\n}\n            CURRENT REQUIREMENT DOCUMENT (the contract):\n            # Limit retries on invalid prompt input with `max_attempts`\n\n## Background\n`click.prompt()` and `click.confirm()` ask again after every invalid answer and never give up. If a script or test pipes in bad or too little input, the program loops until the input stream ends or a person interrupts it. The only way out is end-of-input or an interrupt, and neither is a deliberate \"too many tries\" failure. Options declared with `prompt=True` have the same problem. Users want a bounded number of retries, as in `sudo`'s three password tries, so that non-interactive misuse fails fast.\n\n## User story\nAs a CLI author, I want to cap how many invalid answers a prompt or confirmation accepts, so that scripts and tests that feed wrong input fail quickly with a clear message instead of hanging.\n\n## Acceptance criteria\n\n**Default behaviour**\n1. `max_attempts` defaults to `None`. With `None`, `prompt()` and `confirm()` retry without limit and behave exactly as before this feature.\n2. Omitting `max_attempts` and passing `max_attempts=None` are equivalent. An option's `prompt_max_attempts` has the same default and the same equivalence.\n\n**Validation**\n3. `max_attempts` must be `None` or an `int` that is at least 1. Any other value raises `ValueError`. This includes `0`, negative integers, floats (even `2.0`), strings (even `\"3\"`), and booleans (`True` and `False`, which are not accepted as counts).\n4. For `click.prompt` and `click.confirm`, the `ValueError` is raised before anything is written or read. No prompt text is shown and no input is consumed.\n5. `max_attempts=1` is valid. The first invalid answer ends the prompt.\n\n**`click.prompt` counting**\n6. Each answer that fails conversion (by `type`, or by a `value_proc` that raises `click.UsageError` or a subclass such as `BadParameter`) uses up one attempt.\n7. When `confirmation_prompt` is set, each confirmation mismatch uses up one attempt. If the first answer fails conversion, that counts as one attempt and the confirmation prompt is not shown for it.\n8. A successful answer returns the converted value at once, even if it is the last permitted attempt. With `max_attempts=N`, `N-1` failures followed by a valid answer return normally.\n9. An empty answer when a `default` is set falls back to the default. If the default converts successfully, it uses up no attempt.\n10. An empty answer when no `default` is set is not an invalid answer. The prompt asks again without printing an error, as today, and it uses up no attempt.\n11. When `confirmation_prompt` is set, an empty confirmation that follows an empty first answer (the existing \"both empty\" behaviour) is not a mismatch and uses up no attempt.\n12. Attempts are counted per call. Nothing carries over between calls.\n\n**`click.confirm` counting**\n13. Each answer that is not one of `y`, `yes`, `n`, `no` (case-insensitive, surrounding whitespace ignored) uses up one attempt. These answers print `Error: invalid input`.\n14. An empty answer when `default` is `True` or `False` is valid, returns the default, and uses up no attempt.\n15. An empty answer when `default=None` is invalid today and prints `Error: invalid input`. It uses up one attempt.\n16. A valid `n`/`no` answer with `abort=True` raises `Abort` as before. That is not an invalid answer and it prints no \"too many\" message.\n\n**Failure reporting**\n17. The existing per-attempt error message is still printed before the next prompt. For `prompt` this is the conversion error (`Error: <message>`) or `Error: The two entered values do not match.`. For `confirm` it is `Error: invalid input`. These messages go to the stream they go to today (stdout, or stderr when `err=True`). The hidden-input masking of messages stays unchanged.\n18. After the last permitted attempt fails, that attempt's error message is printed first. Then the text `Error: too many invalid attempts.` is written, followed by a newline, to **stderr**. This happens whatever the `err` argument is. No further prompt is shown and no further input is read.\n19. Right after that, `click.Abort` is raised. The exception carries no message. Inside a standalone command, the usual handling prints `Aborted!` to stderr and exits with code 1.\n20. `Error: too many invalid attempts.` is printed exactly once per failed call, and never when the call succeeds or is aborted by interrupt or end-of-input. End-of-input (`EOFError`) or `KeyboardInterrupt` still raises `Abort` immediately, as today, without the \"too many\" message.\n\n**Options**\n21. `click.Option` and `@click.option` accept `prompt_max_attempts` (`int | None`, default `None`). It is used when the option prompts for its value. It is passed to the underlying `prompt` call as `max_attempts`.\n22. For an option that is a boolean flag and prompts, `prompt_max_attempts` is passed to the underlying `confirm` call as `max_attempts`.\n23. The rules in criteria 3 and 5 apply to `prompt_max_attempts`. An invalid value raises `ValueError` as soon as the call `click.Option(...)` or `click.option(...)` is evaluated. This is the call itself, before the object it returns is applied to a function as a decorator. It does not wait until the decorator is applied to a function or until the command is invoked.\n24. An option whose value is supplied on the command line, from an environment variable, or from the context's `default_map` does not prompt, so it is unaffected by `prompt_max_attempts`. An option that does not prompt at all (`prompt` not set) is likewise unaffected. An option that prompts and has its own `default` still shows the prompt, and the default is only used when the answer is empty (criterion 9). The `default` does not by itself skip the prompt, and `prompt_max_attempts` applies to that prompt as usual.\n25. When an option's prompt exhausts its attempts, the failure is the same as in criteria 18-19: the \"too many\" message, then `Abort`. For a command run normally this means `Aborted!` and exit code 1.\n26. `prompt_max_attempts` is ignored when the option does not prompt (`prompt` not set), but it is still validated under criterion 23.\n27. `prompt_max_attempts` is a keyword argument of `Option` only. It has no effect on `Argument`. Passing it to `Argument` raises `TypeError` (unexpected keyword argument).\n\n**Unchanged behaviour**\n28. All other parameters of `prompt`, `confirm` and `Option`, their output, return values and exceptions are unchanged when `max_attempts` is `None` or not exhausted.\n\n## Public interface\n- `click.prompt(text, default=None, hide_input=False, confirmation_prompt=False, type=None, value_proc=None, prompt_suffix=\": \", show_default=True, err=False, show_choices=True, max_attempts: int | None = None)`\n  - Lives in `click.termui`. It is exported as `click.prompt` (already exported). `max_attempts` is a new trailing keyword parameter. It is documented with `.. versionadded:: 8.6`.\n  - Returns the converted value, as today. Raises `ValueError` for an invalid `max_attempts`. Raises `click.Abort` when attempts are exhausted.\n- `click.confirm(text, default=False, abort=False, prompt_suffix=\": \", show_default=True, err=False, max_attempts: int | None = None)`\n  - Lives in `click.termui`. It is exported as `click.confirm`. It returns `bool`. It raises `ValueError` and `click.Abort` as above.\n- `click.Option(..., prompt_max_attempts: int | None = None)` and `@click.option(..., prompt_max_attempts=...)`\n  - `Option` lives in `click.core`. The decorator lives in `click.decorators`. The attribute is stored on the option as `prompt_max_attempts`.\n- Failure text: `Error: too many invalid attempts.` (stderr). Exception: `click.Abort`.\n\n## Examples\n\nConversion failures (default `err=False` for the per-attempt errors):\n```python\nimport click\n\n@click.command()\ndef cli():\n    age = click.prompt(\"Age\", type=int, max_attempts=2)\n    click.echo(f\"age={age}\")\n```\nInput `a\\nb\\n`. `result.exit_code == 1`, `result.output`:\n```\nAge: a\nError: 'a' is not a valid integer.\nAge: b\nError: 'b' is not a valid integer.\nError: too many invalid attempts.\nAborted!\n```\n`result.stderr` contains the last two lines.\n\nSuccess within the limit. The same command with input `a\\n7\\n`, `exit_code == 0`:\n```\nAge: a\nError: 'a' is not a valid integer.\nAge: 7\nage=7\n```\n\nDefault does not use up an attempt. With `click.prompt(\"Name\", default=\"x\", max_attempts=1)` and input `\\n`, it returns `\"x\"`. Nothing is printed except the prompt `Name [x]: `.\n\nMismatched confirmation. With `click.prompt(\"Password\", hide_input=True, confirmation_prompt=True, max_attempts=1)` and input `a\\nb\\n`, the output includes `Error: The two entered values do not match.`, then `Error: too many invalid attempts.`, then `Aborted!`. The exit code is 1.\n\nConfirm:\n```python\n@click.command()\ndef cli():\n    click.confirm(\"Continue?\", max_attempts=2)\n```\nInput `x\\nmaybe\\n` gives exit code 1 and:\n```\nContinue? [y/N]: x\nError: invalid input\nContinue? [y/N]: maybe\nError: invalid input\nError: too many invalid attempts.\nAborted!\n```\n\nOption:\n```python\n@click.command()\n@click.option(\"--n\", prompt=True, type=int, prompt_max_attempts=1)\ndef cli(n):\n    click.echo(n)\n```\nInput `x\\n` gives exit code 1 and:\n```\nN: x\nError: 'x' is not a valid integer.\nError: too many invalid attempts.\nAborted!\n```\nInput `5\\n` prints `N: 5` then `5`, with exit code 0.\n\nValidation:\n```python\nclick.prompt(\"x\", max_attempts=0)         # ValueError\nclick.confirm(\"x\", max_attempts=1.0)      # ValueError\nclick.option(\"--n\", prompt=True, prompt_max_attempts=-1)  # ValueError, raised by this call itself\nclick.Argument([\"n\"], prompt_max_attempts=1)  # TypeError (unexpected keyword argument)\n```\n\n## Out of scope\n- A default limit other than `None`, or a global or environment-based setting.\n- Changing the wording of existing error messages, the `Aborted!` handling, or the exit code.\n- A custom message or custom exception for exhaustion, or a configurable stream for the \"too many\" message.\n- Delays or back-off between attempts.\n- Limiting the silent re-asks after an empty answer that has no default.\n- Other prompting helpers (`getchar`, `edit`, pagers, and similar), and `Argument` prompting.",
+  "duration_api_ms": 44154,
+  "stop_reason": "end_turn",
+  "session_id": "df0e9e84-c021-4806-a6be-a880b64589b0",
+  "total_cost_usd": 0.33321910000000005,
+  "usage": {
+    "input_tokens": 20,
+    "cache_creation_input_tokens": 51687,
+    "cache_read_input_tokens": 717511,
+    "output_tokens": 5468,
+    "output_tokens_details": {
+      "thinking_tokens": 1119
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 51687,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 750,
+        "cache_read_input_tokens": 80701,
+        "cache_creation_input_tokens": 765,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 765
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 20,
+      "outputTokens": 5468,
+      "cacheReadInputTokens": 717511,
+      "cacheCreationInputTokens": 51687,
+      "webSearchRequests": 0,
+      "costUSD": 0.33321910000000005,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 1119,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 51687,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 11,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I fixed the test issues in `tests/test_feature_prompt_max_attempts.py` and left `src/click/` alone. The full suite passes: 2408 passed, 102 skipped, 1 xfailed.\n\n**Reviewer test issues**\n- **`test_c27_argument_rejects`:** it now also checks that `click.Option([\"--a\"], prompt_max_attempts=1)` works, next to the `Argument` `TypeError`. It can no longer pass on the pre-change code.\n- **`test_c24`, environment variable:** it uses `envvar=\"N_VAL\"`, passes no args and sets the variable. It asserts exit 0 and output `6\\n` with no prompt text.\n- **`test_c24`, default case:** it is now `test_c24_default_still_prompts_and_empty_uses_default`, which asserts the prompt `N [3]: ` is shown and an empty answer returns 3. The non-prompting case is a separate check: an option without `prompt` and with a default, which prints no prompt.\n- **`test_c20`:** it uses `CliRunner` with `standalone_mode=False` and input `bad\\nbad\\n`. It asserts `Abort` with `args == ()` and no monkeypatching.\n- **`test_c5_c6_c18_c19`:** it asserts `r.stderr == f\"{TOO_MANY}\\nAborted!\\n\"` exactly.\n- **New tests:** I added tests for the non-blocking gaps:\n  - a default that fails conversion uses up an attempt;\n  - hidden input is masked in the per-attempt error;\n  - `prompt_max_attempts=None` behaves like omitting it while actually prompting.\n\n**Document issue to fix**\n- AC24 is wrong for `default_map`. In Click an option with `prompt=True` still prompts when its value comes from `default_map`. The default only fills an empty answer, which I confirmed by running it (output `N [8]: `). The document should list only the command line and environment variables as the sources that skip the prompt. Otherwise `default_map` has to appear as a case that still prompts.\n- The reviewer's AC27 and AC23 wording points still need to go into the document: AC27 should name `TypeError`, and AC23 should say the call `click.option(...)` itself raises.",
+  "ttft_ms": 2986,
+  "type": "result",
+  "duration_ms": 78788,
+  "uuid": "395e4505-d132-4aa8-92b6-c3bb9c5653ce",
+  "ttft_stream_ms": 2572,
+  "time_to_request_ms": 374,
+  "time_to_request_phases_ms": {
+    "other": 12,
+    "system_prompt": 41,
+    "resume_other": 1,
+    "process_user_input": 4,
+    "input_attachments": 197,
+    "input_hooks": 3,
+    "conversation_append": 1,
+    "tool_pool_refresh": 3,
+    "init_message": 26,
+    "init_frame_send": 5,
+    "engine_pickup": 1,
+    "loop_entry": 8,
+    "message_prep": 4,
+    "model_config_wait": 1,
+    "autocompact": 2,
+    "request_announcements": 21,
+    "query_setup": 1,
+    "model_gates": 0,
+    "tool_schema_build": 19,
+    "message_normalization": 1,
+    "client_creation": 13,
+    "request_build": 10
+  },
+  "turn_start_resume_kind": "none",
+  "process_turn_index": 0,
+  "time_to_request_loop_lag_ms": 27,
+  "time_to_request_cpu_ms": 624,
+  "time_to_request_major_faults": 9951,
+  "input_attachments_detail": {
+    "slowest_producer": "at_mentioned_files",
+    "slowest_producer_ms": 157,
+    "cpu_ms": 391,
+    "major_faults": 4097,
+    "setup_ms": 0,
+    "prompt_producers_ms": 158,
+    "ambient_start_ms": 3,
+    "ambient_wait_ms": 31,
+    "render_ms": 2,
+    "producers": 42,
+    "token_counts": 0
+  },
+  "tool_schema_build_detail": {
+    "betas_ms": 0,
+    "waits_ms": 8,
+    "placement_ms": 1,
+    "render_ms": 9,
+    "after_ms": 1,
+    "other_ms": 0,
+    "tools": 13,
+    "new_schemas": 13
+  },
+  "message_normalization_detail": {
+    "before_ms": 0,
+    "normalize_ms": 1,
+    "images_ms": 0,
+    "post_process_ms": 0,
+    "after_ms": 0,
+    "other_ms": 0,
+    "messages": 12,
+    "wire_messages": 2
+  },
+  "request_build_detail": {
+    "records_ms": 0,
+    "system_ms": 1,
+    "headers_ms": 1,
+    "cache_break_record_ms": 2,
+    "plans_ms": 1,
+    "retry_setup_ms": 1,
+    "sent_build_ms": 4,
+    "record_attempt_ms": 0,
+    "other_ms": 0,
+    "sent_build_safety_context_ms": 0,
+    "sent_build_cache_breakpoints_ms": 1,
+    "sent_build_surrogate_scan_ms": 0
+  },
+  "first_content_frame_ms": 2573,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2026-12-29T23:12:47.065Z",
+  "_agent": "developer",
+  "_model": "sonnet",
+  "_seconds": 81
+}

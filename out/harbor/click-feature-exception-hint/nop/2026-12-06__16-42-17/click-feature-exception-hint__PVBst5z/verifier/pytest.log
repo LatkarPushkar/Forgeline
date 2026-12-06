@@ -1,0 +1,815 @@
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+................................x....................................... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 22%]
+........................................................................ [ 25%]
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF................... [ 28%]
+........................................................................ [ 31%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 42%]
+........................................................................ [ 45%]
+........................................................................ [ 48%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+........................................................................ [ 63%]
+.................sssssssssssssssssssss..................ss.............. [ 65%]
+........................................................................ [ 68%]
+........................................................................ [ 71%]
+............................................................s........... [ 74%]
+........................................................................ [ 77%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 85%]
+........................................................................ [ 88%]
+........................................................................ [ 91%]
+........................................................................ [ 94%]
+........................................................................ [ 97%]
+................................................................         [100%]
+=================================== FAILURES ===================================
+_____________________________ test_ac1_hint_stored _____________________________
+
+    def test_ac1_hint_stored():
+>       assert click.ClickException("m", hint="h").hint == "h"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: ClickException.__init__() got an unexpected keyword argument 'hint'
+
+tests/test_feature_exception_hint.py:37: TypeError
+__________________________ test_ac2_hint_default_none __________________________
+
+    def test_ac2_hint_default_none():
+>       assert click.ClickException("m").hint is None
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ClickException' object has no attribute 'hint'
+
+tests/test_feature_exception_hint.py:41: AttributeError
+________________________ test_ac3_subclasses_store_hint ________________________
+
+    def test_ac3_subclasses_store_hint():
+        ctx = click.Context(click.Command("c"))
+>       assert click.UsageError("m", ctx, hint="h").hint == "h"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: UsageError.__init__() got an unexpected keyword argument 'hint'
+
+tests/test_feature_exception_hint.py:47: TypeError
+__________________________ test_ac3_hint_keyword_only __________________________
+
+    def test_ac3_hint_keyword_only():
+        ctx = click.Context(click.Command("c"))
+>       assert click.ClickException("m", hint="h").hint == "h"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: ClickException.__init__() got an unexpected keyword argument 'hint'
+
+tests/test_feature_exception_hint.py:60: TypeError
+_______________________ test_ac3_param_hint_independent ________________________
+
+    def test_ac3_param_hint_independent():
+>       e = click.BadParameter("m", param_hint="--count", hint="h")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: BadParameter.__init__() got an unexpected keyword argument 'hint'
+
+tests/test_feature_exception_hint.py:74: TypeError
+___________________ test_ac3_no_args_is_help_show_unchanged ____________________
+
+    def test_ac3_no_args_is_help_show_unchanged():
+        @click.group()
+        def cli():
+            pass
+    
+        ctx = click.Context(cli)
+        plain = _show(NoArgsIsHelpError(ctx))
+>       exc = NoArgsIsHelpError(ctx, hint="h")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: NoArgsIsHelpError.__init__() got an unexpected keyword argument 'hint'
+
+tests/test_feature_exception_hint.py:87: TypeError
+_________________________ test_ac4_default_exit_codes __________________________
+
+    def test_ac4_default_exit_codes():
+>       assert click.ClickException("m", hint="h").exit_code == 1
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: ClickException.__init__() got an unexpected keyword argument 'hint'
+
+tests/test_feature_exception_hint.py:97: TypeError
+________________________ test_ac5_message_excludes_hint ________________________
+
+    def test_ac5_message_excludes_hint():
+>       e = click.ClickException("m", hint="h")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: ClickException.__init__() got an unexpected keyword argument 'hint'
+
+tests/test_feature_exception_hint.py:106: TypeError
+_____________ test_ac5_subclasses_message_excludes_hint[<lambda>0] _____________
+
+factory = <function <lambda> at 0x7a64bfeccfe0>
+
+    @pytest.mark.parametrize("factory", SUBCLASS_FACTORIES)
+    def test_ac5_subclasses_message_excludes_hint(factory):
+        kw = {"fix_hint": "SECRET"} if factory is SUBCLASS_FACTORIES[-1] else {"hint": "SECRET"}
+>       e = factory(**kw)
+            ^^^^^^^^^^^^^
+
+tests/test_feature_exception_hint.py:115: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+k = {'hint': 'SECRET'}
+
+>       lambda **k: click.UsageError("m", **k),
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+        lambda **k: click.BadParameter("m", **k),
+        lambda **k: click.MissingParameter("m", **k),
+        lambda **k: click.NoSuchOption("--x", **k),
+        lambda **k: click.NoSuchCommand("x", **k),
+        lambda **k: click.BadOptionUsage("--x", "m", **k),
+        lambda **k: click.BadArgumentUsage("m", **k),
+        lambda **k: click.FileError("a.txt", **k),
+    ]
+E   TypeError: UsageError.__init__() got an unexpected keyword argument 'hint'
+
+tests/test_feature_exception_hint.py:10: TypeError
+_____________ test_ac5_subclasses_message_excludes_hint[<lambda>1] _____________
+
+factory = <function <lambda> at 0x7a64bfeccf40>
+
+    @pytest.mark.parametrize("factory", SUBCLASS_FACTORIES)
+    def test_ac5_subclasses_message_excludes_hint(factory):
+        kw = {"fix_hint": "SECRET"} if factory is SUBCLASS_FACTORIES[-1] else {"hint": "SECRET"}
+>       e = factory(**kw)
+            ^^^^^^^^^^^^^
+
+tests/test_feature_exception_hint.py:115: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+k = {'hint': 'SECRET'}
+
+>       lambda **k: click.BadParameter("m", **k),
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        lambda **k: click.MissingParameter("m", **k),
+        lambda **k: click.NoSuchOption("--x", **k),
+        lambda **k: click.NoSuchCommand("x", **k),
+        lambda **k: click.BadOptionUsage("--x", "m", **k),
+        lambda **k: click.BadArgumentUsage("m", **k),
+        lambda **k: click.FileError("a.txt", **k),
+    ]
+E   TypeError: BadParameter.__init__() got an unexpected keyword argument 'hint'
+
+tests/test_feature_exception_hint.py:11: TypeError
+_____________ test_ac5_subclasses_message_excludes_hint[<lambda>2] _____________
+
+factory = <function <lambda> at 0x7a64bfeccea0>
+
+    @pytest.mark.parametrize("factory", SUBCLASS_FACTORIES)
+    def test_ac5_subclasses_message_excludes_hint(factory):
+        kw = {"fix_hint": "SECRET"} if factory is SUBCLASS_FACTORIES[-1] else {"hint": "SECRET"}
+>       e = factory(**kw)
+            ^^^^^^^^^^^^^
+
+tests/test_feature_exception_hint.py:115: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+k = {'hint': 'SECRET'}
+
+>       lambda **k: click.MissingParameter("m", **k),
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        lambda **k: click.NoSuchOption("--x", **k),
+        lambda **k: click.NoSuchCommand("x", **k),
+        lambda **k: click.BadOptionUsage("--x", "m", **k),
+        lambda **k: click.BadArgumentUsage("m", **k),
+        lambda **k: click.FileError("a.txt", **k),
+    ]
+E   TypeError: MissingParameter.__init__() got an unexpected keyword argument 'hint'
+
+tests/test_feature_exception_hint.py:12: TypeError
+_____________ test_ac5_subclasses_message_excludes_hint[<lambda>3] _____________
+
+factory = <function <lambda> at 0x7a64bfeccc20>
+
+    @pytest.mark.parametrize("factory", SUBCLASS_FACTORIES)
+    def test_ac5_subclasses_message_excludes_hint(factory):
+        kw = {"fix_hint": "SECRET"} if factory is SUBCLASS_FACTORIES[-1] else {"hint": "SECRET"}
+>       e = factory(**kw)
+            ^^^^^^^^^^^^^
+
+tests/test_feature_exception_hint.py:115: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+k = {'hint': 'SECRET'}
+
+>       lambda **k: click.NoSuchOption("--x", **k),
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        lambda **k: click.NoSuchCommand("x", **k),
+        lambda **k: click.BadOptionUsage("--x", "m", **k),
+        lambda **k: click.BadArgumentUsage("m", **k),
+        lambda **k: click.FileError("a.txt", **k),
+    ]
+E   TypeError: NoSuchOption.__init__() got an unexpected keyword argument 'hint'
+
+tests/test_feature_exception_hint.py:13: TypeError
+_____________ test_ac5_subclasses_message_excludes_hint[<lambda>4] _____________
+
+factory = <function <lambda> at 0x7a64bfeccae0>
+
+    @pytest.mark.parametrize("factory", SUBCLASS_FACTORIES)
+    def test_ac5_subclasses_message_excludes_hint(factory):
+        kw = {"fix_hint": "SECRET"} if factory is SUBCLASS_FACTORIES[-1] else {"hint": "SECRET"}
+>       e = factory(**kw)
+            ^^^^^^^^^^^^^
+
+tests/test_feature_exception_hint.py:115: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+k = {'hint': 'SECRET'}
+
+>       lambda **k: click.NoSuchCommand("x", **k),
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        lambda **k: click.BadOptionUsage("--x", "m", **k),
+        lambda **k: click.BadArgumentUsage("m", **k),
+        lambda **k: click.FileError("a.txt", **k),
+    ]
+E   TypeError: NoSuchCommand.__init__() got an unexpected keyword argument 'hint'
+
+tests/test_feature_exception_hint.py:14: TypeError
+_____________ test_ac5_subclasses_message_excludes_hint[<lambda>5] _____________
+
+factory = <function <lambda> at 0x7a64bfecc9a0>
+
+    @pytest.mark.parametrize("factory", SUBCLASS_FACTORIES)
+    def test_ac5_subclasses_message_excludes_hint(factory):
+        kw = {"fix_hint": "SECRET"} if factory is SUBCLASS_FACTORIES[-1] else {"hint": "SECRET"}
+>       e = factory(**kw)
+            ^^^^^^^^^^^^^
+
+tests/test_feature_exception_hint.py:115: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+k = {'hint': 'SECRET'}
+
+>       lambda **k: click.BadOptionUsage("--x", "m", **k),
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        lambda **k: click.BadArgumentUsage("m", **k),
+        lambda **k: click.FileError("a.txt", **k),
+    ]
+E   TypeError: BadOptionUsage.__init__() got an unexpected keyword argument 'hint'
+
+tests/test_feature_exception_hint.py:15: TypeError
+_____________ test_ac5_subclasses_message_excludes_hint[<lambda>6] _____________
+
+factory = <function <lambda> at 0x7a64bfecca40>
+
+    @pytest.mark.parametrize("factory", SUBCLASS_FACTORIES)
+    def test_ac5_subclasses_message_excludes_hint(factory):
+        kw = {"fix_hint": "SECRET"} if factory is SUBCLASS_FACTORIES[-1] else {"hint": "SECRET"}
+>       e = factory(**kw)
+            ^^^^^^^^^^^^^
+
+tests/test_feature_exception_hint.py:115: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+k = {'hint': 'SECRET'}
+
+>       lambda **k: click.BadArgumentUsage("m", **k),
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        lambda **k: click.FileError("a.txt", **k),
+    ]
+E   TypeError: UsageError.__init__() got an unexpected keyword argument 'hint'
+
+tests/test_feature_exception_hint.py:16: TypeError
+_____________ test_ac5_subclasses_message_excludes_hint[<lambda>7] _____________
+
+factory = <function <lambda> at 0x7a64bfecdc60>
+
+    @pytest.mark.parametrize("factory", SUBCLASS_FACTORIES)
+    def test_ac5_subclasses_message_excludes_hint(factory):
+        kw = {"fix_hint": "SECRET"} if factory is SUBCLASS_FACTORIES[-1] else {"hint": "SECRET"}
+>       e = factory(**kw)
+            ^^^^^^^^^^^^^
+
+tests/test_feature_exception_hint.py:115: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+k = {'fix_hint': 'SECRET'}
+
+>       lambda **k: click.FileError("a.txt", **k),
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ]
+E   TypeError: FileError.__init__() got an unexpected keyword argument 'fix_hint'
+
+tests/test_feature_exception_hint.py:17: TypeError
+______________________ test_ac5_did_you_mean_suffix_kept _______________________
+
+    def test_ac5_did_you_mean_suffix_kept():
+>       e = click.NoSuchOption("--vrebose", possibilities=["--verbose"], hint="h")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: NoSuchOption.__init__() got an unexpected keyword argument 'hint'
+
+tests/test_feature_exception_hint.py:123: TypeError
+_______________________ test_ac6_show_with_hint_to_file ________________________
+
+    def test_ac6_show_with_hint_to_file():
+>       out = _show(click.ClickException("Config not found", hint="Run 'app init' first."))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: ClickException.__init__() got an unexpected keyword argument 'hint'
+
+tests/test_feature_exception_hint.py:131: TypeError
+___________________________ test_ac6_example1_runner ___________________________
+
+    def test_ac6_example1_runner():
+        r = _run(lambda: click.ClickException("Config not found", hint="Run 'app init' first."))
+        assert r.exit_code == 1
+>       assert r.output == "Error: Config not found\nHint: Run 'app init' first.\n"
+E       assert '' == "Error: Confi...nit' first.\n"
+E         
+E         - Error: Config not found
+E         - Hint: Run 'app init' first.
+
+tests/test_feature_exception_hint.py:138: AssertionError
+____________________ test_ac7_no_hint_output_unchanged[kw0] ____________________
+
+kw = {}
+
+    @pytest.mark.parametrize("kw", [{}, {"hint": None}, {"hint": ""}])
+    def test_ac7_no_hint_output_unchanged(kw):
+        e = click.ClickException("m", **kw)
+        assert _show(e) == "Error: m\n"
+>       assert e.hint == kw.get("hint")
+               ^^^^^^
+E       AttributeError: 'ClickException' object has no attribute 'hint'
+
+tests/test_feature_exception_hint.py:146: AttributeError
+____________________ test_ac7_no_hint_output_unchanged[kw1] ____________________
+
+kw = {'hint': None}
+
+    @pytest.mark.parametrize("kw", [{}, {"hint": None}, {"hint": ""}])
+    def test_ac7_no_hint_output_unchanged(kw):
+>       e = click.ClickException("m", **kw)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: ClickException.__init__() got an unexpected keyword argument 'hint'
+
+tests/test_feature_exception_hint.py:144: TypeError
+____________________ test_ac7_no_hint_output_unchanged[kw2] ____________________
+
+kw = {'hint': ''}
+
+    @pytest.mark.parametrize("kw", [{}, {"hint": None}, {"hint": ""}])
+    def test_ac7_no_hint_output_unchanged(kw):
+>       e = click.ClickException("m", **kw)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: ClickException.__init__() got an unexpected keyword argument 'hint'
+
+tests/test_feature_exception_hint.py:144: TypeError
+__________________________ test_ac8_usage_error_order __________________________
+
+    def test_ac8_usage_error_order():
+        r = _run(
+            lambda: click.UsageError(
+                "Need a target.", click.get_current_context(), hint="Pass --target NAME."
+            )
+        )
+>       assert r.exit_code == 2
+E       assert 1 == 2
+E        +  where 1 = <Result TypeError("UsageError.__init__() got an unexpected keyword argument 'hint'")>.exit_code
+
+tests/test_feature_exception_hint.py:156: AssertionError
+_______________________ test_ac8_without_hint_unchanged ________________________
+
+    def test_ac8_without_hint_unchanged():
+        r = _run(lambda: click.UsageError("Need a target.", click.get_current_context()))
+>       assert click.UsageError("x").hint is None
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'UsageError' object has no attribute 'hint'
+
+tests/test_feature_exception_hint.py:168: AttributeError
+_____________________ test_ac8_no_help_option_no_try_line ______________________
+
+    def test_ac8_no_help_option_no_try_line():
+        @click.command(add_help_option=False)
+        def cli():
+            raise click.UsageError("x", click.get_current_context(), hint="h")
+    
+        r = CliRunner().invoke(cli, [])
+>       assert r.output == "Usage: cli [OPTIONS]\n\nError: x\nHint: h\n"
+E       AssertionError: assert '' == 'Usage: cli [... x\nHint: h\n'
+E         
+E         - Usage: cli [OPTIONS]
+E         - 
+E         - Error: x
+E         - Hint: h
+
+tests/test_feature_exception_hint.py:180: AssertionError
+_______________________________ test_ac9_no_ctx ________________________________
+
+    def test_ac9_no_ctx():
+>       assert _show(click.UsageError("m", hint="h")) == "Error: m\nHint: h\n"
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: UsageError.__init__() got an unexpected keyword argument 'hint'
+
+tests/test_feature_exception_hint.py:185: TypeError
+_______________________ test_ac10_bad_parameter_callback _______________________
+
+    def test_ac10_bad_parameter_callback():
+        def check(ctx, param, value):
+            if value < 1:
+                raise click.BadParameter("must be positive", hint="Use a value of 1 or more.")
+            return value
+    
+        @click.command()
+        @click.option("--count", type=int, callback=check)
+        def cli(count):
+            pass
+    
+        r = CliRunner().invoke(cli, ["--count", "0"])
+>       assert r.exit_code == 2
+E       assert 1 == 2
+E        +  where 1 = <Result TypeError("BadParameter.__init__() got an unexpected keyword argument 'hint'")>.exit_code
+
+tests/test_feature_exception_hint.py:201: AssertionError
+____________________ test_ac10_param_hint_not_on_hint_line _____________________
+
+    def test_ac10_param_hint_not_on_hint_line():
+>       out = _show(click.BadParameter("bad", param_hint="--zzz", hint="fix"))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: BadParameter.__init__() got an unexpected keyword argument 'hint'
+
+tests/test_feature_exception_hint.py:212: TypeError
+_________________________ test_ac10_missing_parameter __________________________
+
+    def test_ac10_missing_parameter():
+>       out = _show(click.MissingParameter(param_hint="--zzz", param_type="option", hint="fix"))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: MissingParameter.__init__() got an unexpected keyword argument 'hint'
+
+tests/test_feature_exception_hint.py:217: TypeError
+___________________________ test_ac11_multiline_hint ___________________________
+
+    def test_ac11_multiline_hint():
+>       out = _show(click.ClickException("m", hint="one\n  two\nthree"))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: ClickException.__init__() got an unexpected keyword argument 'hint'
+
+tests/test_feature_exception_hint.py:223: TypeError
+__________________________ test_ac12_label_translated __________________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a64b9a50c80>
+
+    def test_ac12_label_translated(monkeypatch):
+        import click.exceptions as ex
+    
+        monkeypatch.setattr(
+            ex, "_", lambda s: {"Hint: {hint}": "Tipp: {hint}"}.get(s, s)
+        )
+>       assert _show(click.ClickException("m", hint="h")) == "Error: m\nTipp: h\n"
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: ClickException.__init__() got an unexpected keyword argument 'hint'
+
+tests/test_feature_exception_hint.py:234: TypeError
+_________________________ test_ac13_file_error_example _________________________
+
+    def test_ac13_file_error_example():
+>       out = _show(click.FileError("a.txt", "no such file", fix_hint="Check the path."))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: FileError.__init__() got an unexpected keyword argument 'fix_hint'
+
+tests/test_feature_exception_hint.py:239: TypeError
+____________________ test_ac19_file_error_reason_unchanged _____________________
+
+    def test_ac19_file_error_reason_unchanged():
+        assert click.FileError("a.txt").format_message() == (
+            "Could not open file 'a.txt': unknown error"
+        )
+        e = click.FileError("a.txt", "denied")
+>       assert e.hint is None
+               ^^^^^^
+E       AttributeError: 'FileError' object has no attribute 'hint'
+
+tests/test_feature_exception_hint.py:250: AttributeError
+_____________________ test_ac20_fix_hint_stored_separately _____________________
+
+    def test_ac20_fix_hint_stored_separately():
+>       e = click.FileError("a.txt", "no such file", fix_hint="Check the path.")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: FileError.__init__() got an unexpected keyword argument 'fix_hint'
+
+tests/test_feature_exception_hint.py:256: TypeError
+_______________________ test_ac21_fix_hint_keyword_only ________________________
+
+    def test_ac21_fix_hint_keyword_only():
+>       assert click.FileError("a.txt", "r", fix_hint="fix").hint == "fix"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: FileError.__init__() got an unexpected keyword argument 'fix_hint'
+
+tests/test_feature_exception_hint.py:264: TypeError
+_____________________________ test_ac14_color_dim ______________________________
+
+    def test_ac14_color_dim():
+        r = _run(
+            lambda: click.ClickException("Config not found", hint="Run 'app init' first."),
+            color=True,
+        )
+>       assert r.output == (
+            "Error: Config not found\n\x1b[2mHint: Run 'app init' first.\x1b[0m\n"
+        )
+E       assert '' == "Error: Confi...rst.\x1b[0m\n"
+E         
+E         - Error: Config not found
+E         - [2mHint: Run 'app init' first.[0m
+
+tests/test_feature_exception_hint.py:275: AssertionError
+________________________ test_ac15_unstyle_gives_plain _________________________
+
+    def test_ac15_unstyle_gives_plain():
+        r = _run(
+            lambda: click.UsageError("x", click.get_current_context(), hint="h"), color=True
+        )
+>       assert "\x1b[2mHint: h\x1b[0m" in r.output
+E       assert '\x1b[2mHint: h\x1b[0m' in ''
+E        +  where '' = <Result TypeError("UsageError.__init__() got an unexpected keyword argument 'hint'")>.output
+
+tests/test_feature_exception_hint.py:284: AssertionError
+_________________________ test_ac16_color_off_no_ansi __________________________
+
+    def test_ac16_color_off_no_ansi():
+        r = _run(lambda: click.ClickException("m", hint="h"), color=False)
+>       assert r.output == "Error: m\nHint: h\n"
+E       AssertionError: assert '' == 'Error: m\nHint: h\n'
+E         
+E         - Error: m
+E         - Hint: h
+
+tests/test_feature_exception_hint.py:292: AssertionError
+___________________ test_ac16_context_color_false_overrides ____________________
+
+    def test_ac16_context_color_false_overrides():
+        @click.command(context_settings={"color": False})
+        def cli():
+            raise click.UsageError("x", click.get_current_context(), hint="h")
+    
+        r = CliRunner().invoke(cli, [], color=True)
+        assert "\x1b" not in r.output
+>       assert r.output.endswith("Error: x\nHint: h\n")
+E       assert False
+E        +  where False = <built-in method endswith of str object at 0x7a64c1db8290>('Error: x\nHint: h\n')
+E        +    where <built-in method endswith of str object at 0x7a64c1db8290> = ''.endswith
+E        +      where '' = <Result TypeError("UsageError.__init__() got an unexpected keyword argument 'hint'")>.output
+
+tests/test_feature_exception_hint.py:303: AssertionError
+_________________________ test_ac16_non_tty_file_plain _________________________
+
+    def test_ac16_non_tty_file_plain():
+>       assert "\x1b" not in _show(click.ClickException("m", hint="h"))
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: ClickException.__init__() got an unexpected keyword argument 'hint'
+
+tests/test_feature_exception_hint.py:307: TypeError
+________________________ test_ac17_runner_default_plain ________________________
+
+    def test_ac17_runner_default_plain():
+        @click.command()
+        def cli():
+            raise click.ClickException("m", hint="h")
+    
+>       assert CliRunner().invoke(cli, []).output == "Error: m\nHint: h\n"
+E       AssertionError: assert '' == 'Error: m\nHint: h\n'
+E         
+E         - Error: m
+E         - Hint: h
+
+tests/test_feature_exception_hint.py:315: AssertionError
+_______________________ test_ac18_exit_codes[<lambda>0] ________________________
+
+factory = <function <lambda> at 0x7a64bfeccfe0>
+
+    @pytest.mark.parametrize("factory", SUBCLASS_FACTORIES)
+    def test_ac18_exit_codes(factory):
+        kw = {"fix_hint": "h"} if factory is SUBCLASS_FACTORIES[-1] else {"hint": "h"}
+        r = _run(lambda: factory(**kw))
+        expected = 1 if factory is SUBCLASS_FACTORIES[-1] else 2
+>       assert r.exit_code == expected
+E       assert 1 == 2
+E        +  where 1 = <Result TypeError("UsageError.__init__() got an unexpected keyword argument 'hint'")>.exit_code
+
+tests/test_feature_exception_hint.py:324: AssertionError
+_______________________ test_ac18_exit_codes[<lambda>1] ________________________
+
+factory = <function <lambda> at 0x7a64bfeccf40>
+
+    @pytest.mark.parametrize("factory", SUBCLASS_FACTORIES)
+    def test_ac18_exit_codes(factory):
+        kw = {"fix_hint": "h"} if factory is SUBCLASS_FACTORIES[-1] else {"hint": "h"}
+        r = _run(lambda: factory(**kw))
+        expected = 1 if factory is SUBCLASS_FACTORIES[-1] else 2
+>       assert r.exit_code == expected
+E       assert 1 == 2
+E        +  where 1 = <Result TypeError("BadParameter.__init__() got an unexpected keyword argument 'hint'")>.exit_code
+
+tests/test_feature_exception_hint.py:324: AssertionError
+_______________________ test_ac18_exit_codes[<lambda>2] ________________________
+
+factory = <function <lambda> at 0x7a64bfeccea0>
+
+    @pytest.mark.parametrize("factory", SUBCLASS_FACTORIES)
+    def test_ac18_exit_codes(factory):
+        kw = {"fix_hint": "h"} if factory is SUBCLASS_FACTORIES[-1] else {"hint": "h"}
+        r = _run(lambda: factory(**kw))
+        expected = 1 if factory is SUBCLASS_FACTORIES[-1] else 2
+>       assert r.exit_code == expected
+E       assert 1 == 2
+E        +  where 1 = <Result TypeError("MissingParameter.__init__() got an unexpected keyword argument 'hint'")>.exit_code
+
+tests/test_feature_exception_hint.py:324: AssertionError
+_______________________ test_ac18_exit_codes[<lambda>3] ________________________
+
+factory = <function <lambda> at 0x7a64bfeccc20>
+
+    @pytest.mark.parametrize("factory", SUBCLASS_FACTORIES)
+    def test_ac18_exit_codes(factory):
+        kw = {"fix_hint": "h"} if factory is SUBCLASS_FACTORIES[-1] else {"hint": "h"}
+        r = _run(lambda: factory(**kw))
+        expected = 1 if factory is SUBCLASS_FACTORIES[-1] else 2
+>       assert r.exit_code == expected
+E       assert 1 == 2
+E        +  where 1 = <Result TypeError("NoSuchOption.__init__() got an unexpected keyword argument 'hint'")>.exit_code
+
+tests/test_feature_exception_hint.py:324: AssertionError
+_______________________ test_ac18_exit_codes[<lambda>4] ________________________
+
+factory = <function <lambda> at 0x7a64bfeccae0>
+
+    @pytest.mark.parametrize("factory", SUBCLASS_FACTORIES)
+    def test_ac18_exit_codes(factory):
+        kw = {"fix_hint": "h"} if factory is SUBCLASS_FACTORIES[-1] else {"hint": "h"}
+        r = _run(lambda: factory(**kw))
+        expected = 1 if factory is SUBCLASS_FACTORIES[-1] else 2
+>       assert r.exit_code == expected
+E       assert 1 == 2
+E        +  where 1 = <Result TypeError("NoSuchCommand.__init__() got an unexpected keyword argument 'hint'")>.exit_code
+
+tests/test_feature_exception_hint.py:324: AssertionError
+_______________________ test_ac18_exit_codes[<lambda>5] ________________________
+
+factory = <function <lambda> at 0x7a64bfecc9a0>
+
+    @pytest.mark.parametrize("factory", SUBCLASS_FACTORIES)
+    def test_ac18_exit_codes(factory):
+        kw = {"fix_hint": "h"} if factory is SUBCLASS_FACTORIES[-1] else {"hint": "h"}
+        r = _run(lambda: factory(**kw))
+        expected = 1 if factory is SUBCLASS_FACTORIES[-1] else 2
+>       assert r.exit_code == expected
+E       assert 1 == 2
+E        +  where 1 = <Result TypeError("BadOptionUsage.__init__() got an unexpected keyword argument 'hint'")>.exit_code
+
+tests/test_feature_exception_hint.py:324: AssertionError
+_______________________ test_ac18_exit_codes[<lambda>6] ________________________
+
+factory = <function <lambda> at 0x7a64bfecca40>
+
+    @pytest.mark.parametrize("factory", SUBCLASS_FACTORIES)
+    def test_ac18_exit_codes(factory):
+        kw = {"fix_hint": "h"} if factory is SUBCLASS_FACTORIES[-1] else {"hint": "h"}
+        r = _run(lambda: factory(**kw))
+        expected = 1 if factory is SUBCLASS_FACTORIES[-1] else 2
+>       assert r.exit_code == expected
+E       assert 1 == 2
+E        +  where 1 = <Result TypeError("UsageError.__init__() got an unexpected keyword argument 'hint'")>.exit_code
+
+tests/test_feature_exception_hint.py:324: AssertionError
+_______________________ test_ac18_exit_codes[<lambda>7] ________________________
+
+factory = <function <lambda> at 0x7a64bfecdc60>
+
+    @pytest.mark.parametrize("factory", SUBCLASS_FACTORIES)
+    def test_ac18_exit_codes(factory):
+        kw = {"fix_hint": "h"} if factory is SUBCLASS_FACTORIES[-1] else {"hint": "h"}
+        r = _run(lambda: factory(**kw))
+        expected = 1 if factory is SUBCLASS_FACTORIES[-1] else 2
+        assert r.exit_code == expected
+>       assert r.output.endswith("Hint: h\n")
+E       assert False
+E        +  where False = <built-in method endswith of str object at 0x7a64c1db8290>('Hint: h\n')
+E        +    where <built-in method endswith of str object at 0x7a64c1db8290> = ''.endswith
+E        +      where '' = <Result TypeError("FileError.__init__() got an unexpected keyword argument 'fix_hint'")>.output
+
+tests/test_feature_exception_hint.py:325: AssertionError
+____________________ test_ac18_standalone_false_propagates _____________________
+
+    def test_ac18_standalone_false_propagates():
+        @click.command()
+        def cli():
+            raise click.ClickException("m", hint="h")
+    
+        r = CliRunner().invoke(cli, [], standalone_mode=False)
+>       assert isinstance(r.exception, click.ClickException)
+E       assert False
+E        +  where False = isinstance(TypeError("ClickException.__init__() got an unexpected keyword argument 'hint'"), <class 'click.exceptions.ClickException'>)
+E        +    where TypeError("ClickException.__init__() got an unexpected keyword argument 'hint'") = <Result TypeError("ClickException.__init__() got an unexpected keyword argument 'hint'")>.exception
+E        +    and   <class 'click.exceptions.ClickException'> = click.ClickException
+
+tests/test_feature_exception_hint.py:334: AssertionError
+________________________ test_ac22_subclass_passes_hint ________________________
+
+    def test_ac22_subclass_passes_hint():
+        class MyErr(click.ClickException):
+            def __init__(self, message):
+                super().__init__(message, hint="from subclass")
+    
+>       assert _show(MyErr("boom")) == "Error: boom\nHint: from subclass\n"
+                     ^^^^^^^^^^^^^
+
+tests/test_feature_exception_hint.py:345: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = MyErr('boom'), message = 'boom'
+
+    def __init__(self, message):
+>       super().__init__(message, hint="from subclass")
+E       TypeError: ClickException.__init__() got an unexpected keyword argument 'hint'
+
+tests/test_feature_exception_hint.py:343: TypeError
+_____________________ test_ac22_overridden_format_message ______________________
+
+    def test_ac22_overridden_format_message():
+        class MyErr(click.ClickException):
+            def format_message(self):
+                return "custom"
+    
+>       assert _show(MyErr("m", hint="h")) == "Error: custom\nHint: h\n"
+                     ^^^^^^^^^^^^^^^^^^^^
+E       TypeError: ClickException.__init__() got an unexpected keyword argument 'hint'
+
+tests/test_feature_exception_hint.py:353: TypeError
+____________________ test_ac22_legacy_subclass_without_hint ____________________
+
+    def test_ac22_legacy_subclass_without_hint():
+        class Legacy(click.ClickException):
+            def __init__(self, message):
+                super().__init__(message)
+    
+        e = Legacy("m")
+>       assert e.hint is None
+               ^^^^^^
+E       AttributeError: 'Legacy' object has no attribute 'hint'
+
+tests/test_feature_exception_hint.py:362: AttributeError
+----------------- generated xml file: /logs/verifier/junit.xml -----------------
+=========================== short test summary info ============================
+FAILED tests/test_feature_exception_hint.py::test_ac1_hint_stored - TypeError...
+FAILED tests/test_feature_exception_hint.py::test_ac2_hint_default_none - Att...
+FAILED tests/test_feature_exception_hint.py::test_ac3_subclasses_store_hint
+FAILED tests/test_feature_exception_hint.py::test_ac3_hint_keyword_only - Typ...
+FAILED tests/test_feature_exception_hint.py::test_ac3_param_hint_independent
+FAILED tests/test_feature_exception_hint.py::test_ac3_no_args_is_help_show_unchanged
+FAILED tests/test_feature_exception_hint.py::test_ac4_default_exit_codes - Ty...
+FAILED tests/test_feature_exception_hint.py::test_ac5_message_excludes_hint
+FAILED tests/test_feature_exception_hint.py::test_ac5_subclasses_message_excludes_hint[<lambda>0]
+FAILED tests/test_feature_exception_hint.py::test_ac5_subclasses_message_excludes_hint[<lambda>1]
+FAILED tests/test_feature_exception_hint.py::test_ac5_subclasses_message_excludes_hint[<lambda>2]
+FAILED tests/test_feature_exception_hint.py::test_ac5_subclasses_message_excludes_hint[<lambda>3]
+FAILED tests/test_feature_exception_hint.py::test_ac5_subclasses_message_excludes_hint[<lambda>4]
+FAILED tests/test_feature_exception_hint.py::test_ac5_subclasses_message_excludes_hint[<lambda>5]
+FAILED tests/test_feature_exception_hint.py::test_ac5_subclasses_message_excludes_hint[<lambda>6]
+FAILED tests/test_feature_exception_hint.py::test_ac5_subclasses_message_excludes_hint[<lambda>7]
+FAILED tests/test_feature_exception_hint.py::test_ac5_did_you_mean_suffix_kept
+FAILED tests/test_feature_exception_hint.py::test_ac6_show_with_hint_to_file
+FAILED tests/test_feature_exception_hint.py::test_ac6_example1_runner - asser...
+FAILED tests/test_feature_exception_hint.py::test_ac7_no_hint_output_unchanged[kw0]
+FAILED tests/test_feature_exception_hint.py::test_ac7_no_hint_output_unchanged[kw1]
+FAILED tests/test_feature_exception_hint.py::test_ac7_no_hint_output_unchanged[kw2]
+FAILED tests/test_feature_exception_hint.py::test_ac8_usage_error_order - ass...
+FAILED tests/test_feature_exception_hint.py::test_ac8_without_hint_unchanged
+FAILED tests/test_feature_exception_hint.py::test_ac8_no_help_option_no_try_line
+FAILED tests/test_feature_exception_hint.py::test_ac9_no_ctx - TypeError: Usa...
+FAILED tests/test_feature_exception_hint.py::test_ac10_bad_parameter_callback
+FAILED tests/test_feature_exception_hint.py::test_ac10_param_hint_not_on_hint_line
+FAILED tests/test_feature_exception_hint.py::test_ac10_missing_parameter - Ty...
+FAILED tests/test_feature_exception_hint.py::test_ac11_multiline_hint - TypeE...
+FAILED tests/test_feature_exception_hint.py::test_ac12_label_translated - Typ...
+FAILED tests/test_feature_exception_hint.py::test_ac13_file_error_example - T...
+FAILED tests/test_feature_exception_hint.py::test_ac19_file_error_reason_unchanged
+FAILED tests/test_feature_exception_hint.py::test_ac20_fix_hint_stored_separately
+FAILED tests/test_feature_exception_hint.py::test_ac21_fix_hint_keyword_only
+FAILED tests/test_feature_exception_hint.py::test_ac14_color_dim - assert '' ...
+FAILED tests/test_feature_exception_hint.py::test_ac15_unstyle_gives_plain - ...
+FAILED tests/test_feature_exception_hint.py::test_ac16_color_off_no_ansi - As...
+FAILED tests/test_feature_exception_hint.py::test_ac16_context_color_false_overrides
+FAILED tests/test_feature_exception_hint.py::test_ac16_non_tty_file_plain - T...
+FAILED tests/test_feature_exception_hint.py::test_ac17_runner_default_plain
+FAILED tests/test_feature_exception_hint.py::test_ac18_exit_codes[<lambda>0]
+FAILED tests/test_feature_exception_hint.py::test_ac18_exit_codes[<lambda>1]
+FAILED tests/test_feature_exception_hint.py::test_ac18_exit_codes[<lambda>2]
+FAILED tests/test_feature_exception_hint.py::test_ac18_exit_codes[<lambda>3]
+FAILED tests/test_feature_exception_hint.py::test_ac18_exit_codes[<lambda>4]
+FAILED tests/test_feature_exception_hint.py::test_ac18_exit_codes[<lambda>5]
+FAILED tests/test_feature_exception_hint.py::test_ac18_exit_codes[<lambda>6]
+FAILED tests/test_feature_exception_hint.py::test_ac18_exit_codes[<lambda>7]
+FAILED tests/test_feature_exception_hint.py::test_ac18_standalone_false_propagates
+FAILED tests/test_feature_exception_hint.py::test_ac22_subclass_passes_hint
+FAILED tests/test_feature_exception_hint.py::test_ac22_overridden_format_message
+FAILED tests/test_feature_exception_hint.py::test_ac22_legacy_subclass_without_hint
+53 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 3.81s

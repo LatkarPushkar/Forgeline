@@ -1,0 +1,87 @@
+{
+  "status": "valid",
+  "error": "agent reviewer failed: You've hit your 5-hour limit \u00b7 resets 4:10pm (Asia/Kolkata)",
+  "review": {
+    "verdict": "APPROVED",
+    "test_issues": [
+      "Non-blocking: criterion 24's default_map case (an option whose value comes from ctx.default_map must not prompt) has no test. Only the command-line, envvar and no-prompt cases are covered.",
+      "Non-blocking: criterion 20's KeyboardInterrupt path has no test. Only the EOFError path is covered (test_c20_eof_no_message).",
+      "Non-blocking: the Argument TypeError assertion in test_c27_argument_rejects also passes on the pre-change code, because Parameter.__init__ has no **kwargs. The test still fails before the change, but only through its first assertion (Option accepting prompt_max_attempts).",
+      "Non-blocking: test_c11_both_empty_no_attempt can only reach the 'both empty' path with default=\"\", so it really tests criteria 9 and 11 together. That is correct, and the test's comment says why."
+    ],
+    "document_issues": [
+      "Criterion 9 says only that a default which converts successfully uses up no attempt. test_c9_default_failing_conversion_uses_attempt depends on the opposite case: a default that fails conversion uses up one attempt. This follows from criterion 6, but stating it outright would remove any doubt.",
+      "Criterion 17 says the hidden-input masking 'stays unchanged' but does not describe it. test_c17_hidden_input_masked_in_attempt_error only requires that the raw input never appears in the output, which the existing masking already guarantees, so a solver can pass without knowing how the masking works.",
+      "Non-blocking: test_c22_bool_flag_option expects 'Sure [y/N]: ' for a '--yes/--no' flag with no default. This relies on existing Click behaviour, where Option.get_default returns False for a non-required bool flag. The document's examples do not show it, but it is not new behaviour."
+    ]
+  },
+  "test_file": "tests/test_feature_prompt_max_attempts.py",
+  "ignored_changes": [],
+  "agents": [
+    {
+      "agent": "story-writer",
+      "model": "sonnet",
+      "cost_usd": 0.23420449999999998,
+      "turns": 5,
+      "seconds": 46
+    },
+    {
+      "agent": "developer",
+      "model": "sonnet",
+      "cost_usd": 0.4191386,
+      "turns": 12,
+      "seconds": 121
+    },
+    {
+      "agent": "reviewer",
+      "model": "opus",
+      "cost_usd": 0.6664058,
+      "turns": 7,
+      "seconds": 58
+    },
+    {
+      "agent": "story-writer",
+      "model": "sonnet",
+      "cost_usd": 0.1891906,
+      "turns": 1,
+      "seconds": 26
+    },
+    {
+      "agent": "developer",
+      "model": "sonnet",
+      "cost_usd": 0.33321910000000005,
+      "turns": 11,
+      "seconds": 81
+    },
+    {
+      "agent": "reviewer",
+      "model": "opus",
+      "cost_usd": 0.7870079999999998,
+      "turns": 11,
+      "seconds": 74
+    }
+  ],
+  "cost_usd": 2.629,
+  "f2p": 51,
+  "p2p": 2435,
+  "reasons": [],
+  "mutation": {
+    "mutants": 18,
+    "killed": 13,
+    "score": 0.722
+  },
+  "harbor": {
+    "nop": {
+      "reward": 0.0,
+      "expected": 0.0,
+      "ok": true,
+      "seconds": 30
+    },
+    "oracle": {
+      "reward": 1.0,
+      "expected": 1.0,
+      "ok": true,
+      "seconds": 33
+    }
+  }
+}

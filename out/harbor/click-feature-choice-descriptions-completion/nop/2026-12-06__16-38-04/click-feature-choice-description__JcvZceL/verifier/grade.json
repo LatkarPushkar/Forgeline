@@ -1,0 +1,20 @@
+{
+  "reward": 0.0,
+  "fail_to_pass_passing": 0,
+  "fail_to_pass_total": 25,
+  "pass_to_pass_failing": 0,
+  "pass_to_pass_total": 2434,
+  "first_regressions": [],
+  "feature_tests_not_passing": [
+    "tests/test_feature_choice_descriptions_completion.py::test_c10_empty_description_is_no_help",
+    "tests/test_feature_choice_descriptions_completion.py::test_c11_filtering_and_order",
+    "tests/test_feature_choice_descriptions_completion.py::test_c12_case_insensitive",
+    "tests/test_feature_choice_descriptions_completion.py::test_c13_enum_completion",
+    "tests/test_feature_choice_descriptions_completion.py::test_c14_shell_outputs",
+    "tests/test_feature_choice_descriptions_completion.py::test_c15_c17_help_lines",
+    "tests/test_feature_choice_descriptions_completion.py::test_c15_enum_names_in_help",
+    "tests/test_feature_choice_descriptions_completion.py::test_c15_undescribed_and_empty_not_listed",
+    "tests/test_feature_choice_descriptions_completion.py::test_c16_after_default_suffix",
+    "tests/test_feature_choice_descriptions_completion.py::test_c17_no_help_text"
+  ]
+}

@@ -1,2 +1,7 @@
 # Patch files must reach `git apply` byte for byte: never convert their line endings.
 *.patch -text
+
+# Harbor task files run in Linux containers: always LF (patches stay byte for byte)
+*.sh text eol=lf
+out/tasks/** text eol=lf
+out/tasks/**/*.patch -text

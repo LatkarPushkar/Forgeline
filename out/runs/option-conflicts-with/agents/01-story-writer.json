@@ -1,0 +1,182 @@
+{
+  "prompt": "TASK-FACTORY MODE (not a factory run: no Jira, no Confluence, no files to write).\n    The repository in your working directory is pallets/click at release 8.5.1. A developer will\n    implement the feature below; another engineer must be able to build it from your document alone.\n\n    FEATURE: {\n  \"id\": \"option-conflicts-with\",\n  \"title\": \"Declare mutually exclusive options with `conflicts_with`\",\n  \"area\": \"options & arguments\",\n  \"interaction\": \"decorator kwarg\",\n  \"module\": \"src/click/core.py\",\n  \"summary\": \"Users can pass `conflicts_with=[\\\"other_param\\\"]` to `@click.option` or `click.Option`. If an option and one of the options it names are both given on the command line, Click raises a `UsageError` that names both. Today every command has to write this check by hand in a callback.\",\n  \"rules\": [\n    \"The entries in `conflicts_with` are parameter names (Python identifiers) of other parameters on the same command.\",\n    \"A conflict only counts when both parameters got their value from the command line or an environment variable (`ParameterSource.COMMANDLINE` or `ENVIRONMENT`). Defaults and `default_map` values never conflict.\",\n    \"The check is symmetric: declaring it on one side is enough to catch the conflict whichever option comes first.\",\n    \"The error message names both options by their spec, for example `Option '--json' cannot be used with '--csv'.`, and exits with code 2.\",\n    \"A name in `conflicts_with` that does not match any parameter on the command raises `TypeError` when the command is invoked.\",\n    \"Conflicts are checked after all parameters are processed, so callbacks of the conflicting parameters have already run, and the error appears before the command callback runs.\",\n    \"A flag given with its secondary (off) form still counts as given.\"\n  ],\n  \"why_realistic\": \"Mutually exclusive options are one of the most requested Click features, and the click-option-group and cloup packages exist mostly to provide them.\",\n  \"not_upstream_because\": \"Nothing on main or in the 8.6.0 changelog adds conflict checking between parameters.\"\n}\n\n    Read the relevant code first. Then write the requirement document as Markdown, in this order:\n    # <title>\n    ## Background            (what users cannot do today, 2-4 sentences)\n    ## User story            (As a ... I want ... so that ...)\n    ## Acceptance criteria   (numbered, each one observable and testable: inputs -> exact outputs,\n                              messages, exit codes, exceptions; include edge cases and errors)\n    ## Public interface      (exact names, parameters with types and defaults, where it lives\n                              (module / class), how it is exported (e.g. `click.<name>`))\n    ## Examples              (small CLI programs and the exact output, using click.testing.CliRunner semantics)\n    ## Out of scope\n    Rules: describe behaviour, never implementation (no code for the body, no private helper names);\n    every rule the tests could check must be stated; keep existing behaviour unchanged unless a criterion\n    says otherwise. Reply with ONLY the Markdown document.",
+  "duration_api_ms": 32235,
+  "stop_reason": "end_turn",
+  "session_id": "57bf5347-95d0-4891-bda3-e4984a2e40c3",
+  "total_cost_usd": 0.3155111,
+  "usage": {
+    "input_tokens": 8,
+    "cache_creation_input_tokens": 64082,
+    "cache_read_input_tokens": 187271,
+    "output_tokens": 4044,
+    "output_tokens_details": {
+      "thinking_tokens": 334
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 64082,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 3374,
+        "cache_read_input_tokens": 63634,
+        "cache_creation_input_tokens": 448,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 448
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 8,
+      "outputTokens": 4044,
+      "cacheReadInputTokens": 187271,
+      "cacheCreationInputTokens": 64082,
+      "webSearchRequests": 0,
+      "costUSD": 0.3155111,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 334,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 64082,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 5,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "# Declare mutually exclusive options with `conflicts_with`\n\n## Background\nClick has no built-in way to say that two options cannot be used together. Every command that needs this has to write a callback that looks at other parameters and raises an error itself. That is repetitive. It also depends on the order Click processes the parameters in, and each author words the error differently. Packages such as click-option-group and cloup exist mostly to fill this gap.\n\n## User story\nAs a CLI author, I want to declare on an option which other parameters it cannot be combined with, so that Click rejects the conflicting invocation with a consistent usage error and my command callback only runs with valid input.\n\n## Acceptance criteria\n1. `click.option(..., conflicts_with=[...])` and `click.Option(..., conflicts_with=[...])` both accept a new keyword argument `conflicts_with`. Each entry is a string naming another parameter on the same command. The name is the parameter's Python identifier (`Parameter.name`), not its option string. For example, use `\"csv\"`, not `\"--csv\"`.\n2. `conflicts_with` defaults to `None`. An option without it, or with an empty list or tuple, behaves exactly as before. No conflict checking happens and no new errors can occur.\n3. `conflicts_with` accepts any sequence of strings (list or tuple). A bare string is not a supported form.\n4. A conflict exists when the declaring option and a named parameter both have a value whose source is `ParameterSource.COMMANDLINE` or `ParameterSource.ENVIRONMENT`.\n   - With `@click.option(\"--json\", conflicts_with=[\"csv\"])` and `@click.option(\"--csv\")`, running `--json --csv x` fails.\n   - If `--json` is given on the command line and `CSV=x` is set in the environment (for `--csv`, via `envvar` or `auto_envvar_prefix`), it also fails.\n   - If both come from environment variables, it also fails.\n5. A value whose source is `DEFAULT`, `DEFAULT_MAP` or `PROMPT` never counts as given and never causes a conflict.\n   - If `--csv` only has a `default=...` and `--json` is passed, there is no error.\n   - If `--csv` only has a `default_map` entry and `--json` is passed, there is no error.\n   - If both have only defaults, there is no error.\n6. The check is symmetric. When only one side declares `conflicts_with`, the conflict is detected whichever option appears first on the command line. For example, `--csv x --json` and `--json --csv x` both fail.\n7. If both sides declare each other, a single conflicting invocation produces exactly one error message, not two.\n8. On conflict, Click raises `click.UsageError` (via the usual usage-error path). In `CliRunner`, `result.exit_code == 2`. The output contains the usual `Usage:` line and `Try '<prog> --help' for help.`, followed by `Error: Option '--json' cannot be used with '--csv'.`\n   - Each option is named by its declared option strings in single quotes, joined by ` / ` when there are several, in declaration order. This is the same format Click uses elsewhere in error messages for a parameter. For an option declared as `-j/--json`, the name is `'-j' / '--json'`.\n   - The declaring option comes first in the sentence and the named option second.\n   - If the named parameter is an argument (no option strings), its human-readable name is used.\n9. A name in `conflicts_with` that matches no parameter on the same command raises `TypeError` when the command is invoked (for example through `CliRunner.invoke` or `main()`). This happens even if the declaring option was not given. The message includes the unknown name. `--help` is not affected: help is eager and exits before this check.\n10. A name that refers to the declaring parameter itself is also a mismatch with intent. It raises `TypeError` in the same way.\n11. Conflicts are checked after all parameters of the command have been processed, so every callback of every parameter (including the conflicting ones) has already run when the error is raised. Side effects from those callbacks, such as `click.echo` output, are therefore visible. A conflict error appears before the command callback runs, and the command callback never runs when there is a conflict.\n12. A failure raised by a parameter callback or by type conversion is reported as before and takes precedence, because it happens during processing. A conflict is only reported if processing finished without error.\n13. Flags count as given when set from the command line or environment, including the secondary (off) form. With `@click.option(\"--shout/--no-shout\", conflicts_with=[\"quiet\"])` and `--quiet`, running `--no-shout --quiet` fails just as `--shout --quiet` does.\n14. Flags and options that only have their default value (flag not passed) never conflict, even when the default is `True`.\n15. Multiple names: `conflicts_with=[\"a\", \"b\"]` reports a conflict if any named parameter was given. If several conflict at once, the error names the declaring option and the first conflicting parameter in the order listed in `conflicts_with`. Only one error is raised.\n16. `multiple=True` options, `count=True` options and `nargs>1` options count as given when they have a value from the command line or environment, subject to criterion 4.\n17. Conflicts are only checked between parameters of the same command. A parameter on a parent group is not looked up from a subcommand's `conflicts_with`. Naming it raises `TypeError` as in criterion 9.\n18. When `Context.resilient_parsing` is true (for example during shell completion), no conflict error is raised.\n19. `conflicts_with` appears in `Option.to_info_dict()` under the key `\"conflicts_with\"`. It is a list of the names, or `None` when not set. All other keys are unchanged.\n20. Existing behaviour (required checks, missing-parameter errors, `--help`, eager options, deprecated options, prompts) is unchanged for options that don't use `conflicts_with`.\n\n## Public interface\n- `click.option(*param_decls, conflicts_with: Sequence[str] | None = None, **attrs)`. The decorator forwards the keyword to `click.Option`.\n- `click.Option.__init__(..., conflicts_with: Sequence[str] | None = None, ...)` in `src/click/core.py`.\n- The value is stored as the public attribute `Option.conflicts_with`, normalised to a list of names or `None`.\n- No new top-level exports. `click.Option` and `click.option` already exist.\n- Errors: `click.UsageError` (exit code 2) for a conflict, and the built-in `TypeError` for an unknown name.\n\n## Examples\n\nBasic conflict:\n```python\nimport click\nfrom click.testing import CliRunner\n\n@click.command()\n@click.option(\"--json\", \"json_\", is_flag=True, conflicts_with=[\"csv\"])\n@click.option(\"--csv\", is_flag=True)\ndef export(json_, csv):\n    click.echo(\"ok\")\n\nr = CliRunner()\nr.invoke(export, [\"--json\"]).output          # \"ok\\n\", exit_code 0\nr.invoke(export, [\"--csv\"]).output           # \"ok\\n\", exit_code 0\nres = r.invoke(export, [\"--csv\", \"--json\"])\nres.exit_code                                 # 2\nres.output\n# Usage: export [OPTIONS]\n# Try 'export --help' for help.\n#\n# Error: Option '--json' cannot be used with '--csv'.\n```\n\nParameter name versus option string, with an environment variable:\n```python\n@click.command()\n@click.option(\"--output-json\", \"as_json\", is_flag=True, conflicts_with=[\"as_csv\"])\n@click.option(\"--output-csv\", \"as_csv\", is_flag=True, envvar=\"AS_CSV\")\ndef cmd(as_json, as_csv): ...\n\nCliRunner().invoke(cmd, [\"--output-json\"], env={\"AS_CSV\": \"1\"}).exit_code   # 2\n```\n\nDefaults never conflict:\n```python\n@click.command()\n@click.option(\"--a\", conflicts_with=[\"b\"])\n@click.option(\"--b\", default=\"x\")\ndef cmd(a, b):\n    click.echo(f\"{a} {b}\")\n\nCliRunner().invoke(cmd, [\"--a\", \"1\"]).output   # \"1 x\\n\"\n```\n\nUnknown name:\n```python\n@click.command()\n@click.option(\"--a\", conflicts_with=[\"nope\"])\ndef cmd(a): ...\n\nres = CliRunner().invoke(cmd, [])\ntype(res.exception)   # TypeError, message mentions 'nope'\n```\n\nSecondary flag form:\n```python\n@click.command()\n@click.option(\"--shout/--no-shout\", conflicts_with=[\"quiet\"])\n@click.option(\"--quiet\", is_flag=True)\ndef cmd(shout, quiet): ...\n\nCliRunner().invoke(cmd, [\"--no-shout\", \"--quiet\"]).exit_code   # 2\n```\n\n## Out of scope\n- Option groups, \"at least one of\" or \"exactly one of\" requirements, and dependencies such as `requires`.\n- Conflicts involving the values of options (only whether they were given).\n- Checking conflicts across a group and its subcommands.\n- Changing how conflicts are shown in `--help`.\n- Accepting option strings (`--csv`) in place of parameter names.\n- Configurable error text or localisation changes beyond the standard `_()` translation of the message.\n- Applying the same keyword to `click.Argument`.",
+  "ttft_ms": 2603,
+  "type": "result",
+  "duration_ms": 32786,
+  "uuid": "761c1570-e63a-4d0c-916f-60e2517d6a1f",
+  "ttft_stream_ms": 2090,
+  "time_to_request_ms": 263,
+  "time_to_request_phases_ms": {
+    "other": 16,
+    "system_prompt": 33,
+    "resume_other": 1,
+    "process_user_input": 4,
+    "input_attachments": 36,
+    "input_hooks": 4,
+    "conversation_append": 0,
+    "tool_pool_refresh": 4,
+    "init_message": 27,
+    "init_frame_send": 6,
+    "engine_pickup": 1,
+    "loop_entry": 13,
+    "message_prep": 6,
+    "model_config_wait": 2,
+    "autocompact": 6,
+    "request_announcements": 29,
+    "query_setup": 3,
+    "model_gates": 3,
+    "tool_schema_build": 39,
+    "message_normalization": 3,
+    "client_creation": 7,
+    "request_build": 20
+  },
+  "turn_start_resume_kind": "none",
+  "process_turn_index": 0,
+  "time_to_request_loop_lag_ms": 148,
+  "time_to_request_cpu_ms": 329,
+  "time_to_request_major_faults": 7717,
+  "input_attachments_detail": {
+    "slowest_producer": "skill_listing",
+    "slowest_producer_ms": 24,
+    "cpu_ms": 63,
+    "major_faults": 1169,
+    "setup_ms": 1,
+    "prompt_producers_ms": 0,
+    "ambient_start_ms": 5,
+    "ambient_wait_ms": 24,
+    "render_ms": 3,
+    "producers": 42,
+    "token_counts": 0
+  },
+  "tool_schema_build_detail": {
+    "betas_ms": 1,
+    "waits_ms": 14,
+    "placement_ms": 6,
+    "render_ms": 16,
+    "after_ms": 2,
+    "other_ms": 0,
+    "tools": 13,
+    "new_schemas": 13
+  },
+  "message_normalization_detail": {
+    "before_ms": 1,
+    "normalize_ms": 1,
+    "images_ms": 0,
+    "post_process_ms": 1,
+    "after_ms": 0,
+    "other_ms": 0,
+    "messages": 13,
+    "wire_messages": 2
+  },
+  "request_build_detail": {
+    "records_ms": 0,
+    "system_ms": 1,
+    "headers_ms": 1,
+    "cache_break_record_ms": 6,
+    "plans_ms": 4,
+    "retry_setup_ms": 0,
+    "sent_build_ms": 7,
+    "record_attempt_ms": 1,
+    "other_ms": 0,
+    "sent_build_safety_context_ms": 0,
+    "sent_build_cache_breakpoints_ms": 1,
+    "sent_build_surrogate_scan_ms": 1
+  },
+  "first_content_frame_ms": 2093,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2026-12-29T23:12:47.065Z",
+  "_agent": "story-writer",
+  "_model": "sonnet",
+  "_seconds": 36
+}

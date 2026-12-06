@@ -1,0 +1,96 @@
+diff --git a/src/click/testing.py b/src/click/testing.py
+index 58696e9..1ce6846 100644
+--- a/src/click/testing.py
++++ b/src/click/testing.py
+@@ -8,6 +8,7 @@ import pdb
+ import shlex
+ import sys
+ import tempfile
++import traceback
+ import typing as t
+ from types import TracebackType
+ 
+@@ -248,6 +249,9 @@ class Result:
+ 
+     .. versionadded:: 8.0
+         Added ``return_value``.
++
++    .. versionadded:: 8.6.0
++        Added :meth:`check_exit_code`.
+     """
+ 
+     runner: CliRunner
+@@ -279,6 +283,30 @@ class Result:
+         self.exception = exception
+         self.exc_info = exc_info
+ 
++    def check_exit_code(self, code: int) -> Result:
++        """Assert that the exit code equals ``code``.
++
++        Returns this result so calls can be chained. On a mismatch, raises
++        :exc:`AssertionError` whose message holds the expected and actual
++        codes, the captured stdout and stderr, and the traceback of the
++        exception when there is one other than ``SystemExit``.
++
++        :param code: The expected exit code.
++
++        .. versionadded:: 8.6.0
++        """
++        if code == self.exit_code:
++            return self
++
++        parts = [f"Expected exit code {code}, got {self.exit_code}."]
++        parts.append(f"stdout:\n{self.stdout}")
++        parts.append(f"stderr:\n{self.stderr}")
++        exc = self.exception
++        if exc is not None and not isinstance(exc, SystemExit):
++            tb = "".join(traceback.format_exception(type(exc), exc, exc.__traceback__))
++            parts.append(f"traceback:\n{tb}")
++        raise AssertionError("\n".join(parts))
++
+     @property
+     def output(self) -> str:
+         """The terminal output as unicode string, as the user would see it.
+@@ -600,6 +628,7 @@ class CliRunner:
+         env: cabc.Mapping[str, str | None] | None = None,
+         catch_exceptions: bool | None = None,
+         color: bool = False,
++        expected_exit_code: int | None = None,
+         **extra: t.Any,
+     ) -> Result:
+         """Invokes a command in an isolated environment.  The arguments are
+@@ -622,6 +651,13 @@ class CliRunner:
+         :param extra: the keyword arguments to pass to :meth:`main`.
+         :param color: whether the output should contain color codes. The
+                       application can still override this explicitly.
++        :param expected_exit_code: If not :data:`None`, the exit code is checked
++            with :meth:`Result.check_exit_code` after the invocation, raising
++            :exc:`AssertionError` with the output and any traceback on a
++            mismatch.
++
++        .. versionadded:: 8.6.0
++            The ``expected_exit_code`` parameter.
+ 
+         .. versionadded:: 8.2
+             The result object has the ``output_bytes`` attribute with
+@@ -726,7 +762,7 @@ class CliRunner:
+                 stderr = outstreams[1].getvalue()
+                 output = outstreams[2].getvalue()
+ 
+-        return Result(
++        result = Result(
+             runner=self,
+             stdout_bytes=stdout,
+             stderr_bytes=stderr,
+@@ -737,6 +773,11 @@ class CliRunner:
+             exc_info=exc_info,  # type: ignore
+         )
+ 
++        if expected_exit_code is not None:
++            result.check_exit_code(expected_exit_code)
++
++        return result
++
+     @contextlib.contextmanager
+     def isolated_filesystem(
+         self, temp_dir: str | os.PathLike[str] | None = None

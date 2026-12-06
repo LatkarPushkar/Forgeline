@@ -1,0 +1,182 @@
+{
+  "prompt": "TASK-FACTORY MODE (not a factory run: no Jira, no Confluence, no files to write).\n    The repository in your working directory is pallets/click at release 8.5.1. A developer will\n    implement the feature below; another engineer must be able to build it from your document alone.\n\n    FEATURE: {\n  \"id\": \"context-call-on-success\",\n  \"title\": \"`Context.call_on_success` runs callbacks only when the command finished without error\",\n  \"area\": \"context & invocation\",\n  \"interaction\": \"new method\",\n  \"module\": \"src/click/core.py\",\n  \"summary\": \"`ctx.call_on_success(f)` registers a callback that runs when the context closes, but only if the invocation completed normally. Examples are committing a transaction or writing a cache. `call_on_close` runs no matter what, so commands today have to track success themselves.\",\n  \"rules\": [\n    \"Callbacks run in LIFO order, before the `call_on_close` callbacks, when the context exits without an exception.\",\n    \"Any exception skips them: `ClickException`, `Abort`, or any other. `Exit(0)` and `SystemExit(0)` count as success and `Exit(n != 0)` as failure.\",\n    \"An exception raised by a success callback propagates, and the remaining success callbacks are skipped, but the close callbacks still run.\",\n    \"The method returns the callback, so it can be used as a decorator.\",\n    \"Inside a group with subcommands, each context checks its own outcome. A failing subcommand means the parent's success callbacks do not run.\",\n    \"Callbacks run at most once, even when the context is entered more than once.\"\n  ],\n  \"why_realistic\": \"Separating commit from cleanup is a standard resource-management pattern, and it fits next to the existing `call_on_close` and `with_resource` APIs.\",\n  \"not_upstream_because\": \"No upstream change touches Context teardown or adds success-only callbacks.\"\n}\n\n    Read the relevant code first. Then write the requirement document as Markdown, in this order:\n    # <title>\n    ## Background            (what users cannot do today, 2-4 sentences)\n    ## User story            (As a ... I want ... so that ...)\n    ## Acceptance criteria   (numbered, each one observable and testable: inputs -> exact outputs,\n                              messages, exit codes, exceptions; include edge cases and errors)\n    ## Public interface      (exact names, parameters with types and defaults, where it lives\n                              (module / class), how it is exported (e.g. `click.<name>`))\n    ## Examples              (small CLI programs and the exact output, using click.testing.CliRunner semantics)\n    ## Out of scope\n    Rules: describe behaviour, never implementation (no code for the body, no private helper names);\n    every rule the tests could check must be stated; keep existing behaviour unchanged unless a criterion\n    says otherwise. Reply with ONLY the Markdown document.",
+  "duration_api_ms": 29310,
+  "stop_reason": "end_turn",
+  "session_id": "e2f803d6-5fa3-426c-bf7b-d77ebbc54a8e",
+  "total_cost_usd": 0.2004165,
+  "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 36789,
+    "cache_read_input_tokens": 157785,
+    "output_tokens": 3747,
+    "output_tokens_details": {
+      "thinking_tokens": 238
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 36789,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 3388,
+        "cache_read_input_tokens": 64855,
+        "cache_creation_input_tokens": 2523,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 2523
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 6,
+      "outputTokens": 3747,
+      "cacheReadInputTokens": 157785,
+      "cacheCreationInputTokens": 36789,
+      "webSearchRequests": 0,
+      "costUSD": 0.2004165,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 238,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 36789,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 3,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "# `Context.call_on_success` runs callbacks only when the command finished without error\n\n## Background\n`Context.call_on_close` registers cleanup callbacks that run when a context closes, whether the command succeeded or failed. A command that wants to do something only after a successful run has to track success itself. Examples are committing a transaction or writing a cache file. There is currently no supported way to say \"run this only if nothing went wrong\". Users work around it with flags set at the end of the command body, which breaks when subcommands, `Exit`, or `Abort` are involved.\n\n## User story\nAs a command author, I want to register callbacks that run only if the invocation completed without error, so that I can commit work on success and still rely on `call_on_close` for unconditional cleanup, without tracking success manually.\n\n## Acceptance criteria\n\n1. `ctx.call_on_success(f)` registers `f` as a success callback on `ctx`. Registering does not call `f`.\n2. `f` is called with no arguments. Its return value is ignored.\n3. When the context exits normally (the `with ctx:` block, or command invocation through `main`, raises nothing), each registered success callback is called exactly once.\n4. Several success callbacks run in LIFO order. The last one registered runs first. Example: registering A, B, C gives the call order C, B, A.\n5. All success callbacks run before any `call_on_close` callback and before any resource registered with `with_resource` is exited. Success callbacks run before the close callbacks no matter the order in which the two kinds were registered.\n6. Any exception that leaves the context body skips all success callbacks. This covers:\n   - `click.ClickException` and its subclasses, such as `UsageError`, `BadParameter` and `MissingParameter`\n   - `click.Abort`\n   - `click.exceptions.Exit` with a non-zero code\n   - `SystemExit` with a non-zero code\n   - any other exception, such as `ValueError` or `KeyboardInterrupt`\n\n   The `call_on_close` callbacks still run in every one of these cases, as today.\n7. `click.exceptions.Exit` with code 0 counts as success, so the success callbacks run. `SystemExit(0)` and `SystemExit(None)` also count as success. `Exit(n)` and `SystemExit(n)` with any `n != 0` count as failure and skip the callbacks.\n8. A command that calls `ctx.exit()` or `ctx.exit(0)` runs its success callbacks. A command that calls `ctx.exit(1)`, `ctx.fail(...)` or `ctx.abort()` does not.\n9. If a success callback raises an exception:\n   - the exception propagates out of the context exit\n   - the success callbacks that have not yet run are skipped\n   - all `call_on_close` callbacks and `with_resource` exits still run\n   - the exception reaches the caller as if the body had raised it. Under `main` in standalone mode, it is handled like any other exception from the command.\n10. Callbacks that already ran before the failing callback stay run. They are not run again.\n11. `call_on_success(f)` returns `f` itself, unchanged, so it works as a decorator. A function decorated this way keeps its name, and calling it directly behaves normally.\n12. Each context checks only its own outcome. For a group with a subcommand:\n    - If the subcommand finishes normally, success callbacks registered on the subcommand context and on the group context both run. The subcommand's run when the subcommand context closes, and the group's when the group context closes.\n    - If the subcommand raises or exits non-zero, the subcommand's success callbacks do not run, and the parent's success callbacks do not run either. The exception propagates through the parent context's exit.\n    - A failure in the group's own callback does not retroactively affect a subcommand context that has already closed.\n13. Success callbacks run at most once. If the context is entered more than once (nested `with ctx:`, or re-entered with `ctx.scope()`), teardown happens only when the outermost exit is reached, and the callbacks run once at that point. After they have run, they are not run again by a later `ctx.close()` or a later exit of the same context.\n14. `ctx.close()` called directly, with no exception in flight, counts as a normal completion. It runs the success callbacks first, then the close callbacks, and each at most once.\n15. `ctx.scope(cleanup=False)` does not run success callbacks on exit, because it does not close the context. Success callbacks remain registered until the real close.\n16. When the context is reused after closing (a new teardown cycle begins), callbacks registered after the previous close are run in the next normal close. Callbacks from an earlier cycle that already ran are not run again.\n17. A context with no success callbacks behaves exactly as before. Existing `call_on_close` and `with_resource` semantics, ordering and exception handling are unchanged.\n18. `call_on_success` raises no error when called on a context that has already closed. The callback is simply run at the next normal close.\n19. A success callback may itself call `ctx.call_on_close(...)`. The close callback it registers runs during the same teardown. A success callback may also call `ctx.call_on_success(...)`. The behaviour of the latter is unspecified, and tests must not depend on it.\n\n## Public interface\n- `click.Context.call_on_success(self, f: Callable[..., Any]) -> Callable[..., Any]`\n  - Lives in `click.core.Context`, in the same place and style as `call_on_close`.\n  - Parameter `f`: a callable taking no arguments. It has no default and is required.\n  - Returns `f`.\n  - No new top-level export is needed. It is reachable through the existing `click.Context`.\n- No change to the signatures of `call_on_close`, `with_resource`, `close` or `scope`.\n- The docs should list the new method next to `call_on_close`, with a `versionadded` note for the next release. The changelog should have an entry.\n\n## Examples\n\n**Commit on success, cleanup always**\n```python\nimport click\nfrom click.testing import CliRunner\n\n@click.command()\n@click.option(\"--fail\", is_flag=True)\n@click.pass_context\ndef cli(ctx, fail):\n    ctx.call_on_close(lambda: click.echo(\"close\"))\n    ctx.call_on_success(lambda: click.echo(\"commit\"))\n    if fail:\n        raise click.ClickException(\"boom\")\n    click.echo(\"work\")\n\nr = CliRunner().invoke(cli, [])\n# r.output == \"work\\ncommit\\nclose\\n\"; r.exit_code == 0\n\nr = CliRunner().invoke(cli, [\"--fail\"])\n# r.output == \"close\\nError: boom\\n\"; r.exit_code == 1\n```\nFor the failing run, the `Error:` line goes to stderr. When stderr is mixed into the output, the order is `close` and then the error line.\n\n**LIFO order and decorator use**\n```python\n@click.command()\n@click.pass_context\ndef cli(ctx):\n    @ctx.call_on_success\n    def a():\n        click.echo(\"a\")\n\n    @ctx.call_on_success\n    def b():\n        click.echo(\"b\")\n\n# invoke -> output \"b\\na\\n\", exit code 0\n```\n\n**Exit codes**\n```python\n@click.command()\n@click.argument(\"code\", type=int)\n@click.pass_context\ndef cli(ctx, code):\n    ctx.call_on_success(lambda: click.echo(\"ok\"))\n    ctx.exit(code)\n\n# invoke(cli, [\"0\"]) -> output \"ok\\n\", exit_code 0\n# invoke(cli, [\"3\"]) -> output \"\",     exit_code 3\n```\n\n**Group with subcommand**\n```python\n@click.group()\n@click.pass_context\ndef cli(ctx):\n    ctx.call_on_success(lambda: click.echo(\"group ok\"))\n\n@cli.command()\n@click.option(\"--fail\", is_flag=True)\n@click.pass_context\ndef sub(ctx, fail):\n    ctx.call_on_success(lambda: click.echo(\"sub ok\"))\n    if fail:\n        raise click.Abort()\n\n# invoke(cli, [\"sub\"])          -> \"sub ok\\ngroup ok\\n\", exit 0\n# invoke(cli, [\"sub\", \"--fail\"]) -> neither line printed; exit_code 1, output \"Aborted!\\n\"\n```\n\n**Failing success callback**\n```python\n@click.command()\n@click.pass_context\ndef cli(ctx):\n    ctx.call_on_close(lambda: click.echo(\"close\"))\n    ctx.call_on_success(lambda: click.echo(\"first\"))   # registered first, runs last\n    def bad():\n        raise RuntimeError(\"x\")\n    ctx.call_on_success(bad)                           # runs first and raises\n\n# invoke(cli, []) -> \"first\" is never printed, \"close\" is printed,\n# result.exception is the RuntimeError, exit_code == 1\n```\n\n**At most once**\n```python\nctx = click.Context(click.Command(\"x\"))\ncalls = []\nctx.call_on_success(lambda: calls.append(1))\nwith ctx:\n    with ctx:\n        pass\nctx.close()\n# calls == [1]\n```\n\n## Out of scope\n- A callback registered for failure only, or one that receives the exception or outcome.\n- Passing arguments to the callbacks (`*args`, `**kwargs`).\n- Changing `call_on_close`, `with_resource` or `close`, other than the interaction described above.\n- Any change to how `main` maps exceptions to exit codes or messages.\n- Interleaving success callbacks with resources registered through `with_resource`. They always run before the resources exit.\n- Async callbacks, thread-safety guarantees, and removing or unregistering a callback.",
+  "ttft_ms": 2623,
+  "type": "result",
+  "duration_ms": 29613,
+  "uuid": "5bf855d5-2169-4faf-b66f-24aa82fe757c",
+  "ttft_stream_ms": 2344,
+  "time_to_request_ms": 157,
+  "time_to_request_phases_ms": {
+    "other": 7,
+    "system_prompt": 18,
+    "resume_other": 1,
+    "process_user_input": 2,
+    "input_attachments": 13,
+    "input_hooks": 1,
+    "conversation_append": 1,
+    "tool_pool_refresh": 2,
+    "init_message": 14,
+    "init_frame_send": 3,
+    "engine_pickup": 1,
+    "loop_entry": 5,
+    "message_prep": 1,
+    "model_config_wait": 1,
+    "autocompact": 2,
+    "request_announcements": 38,
+    "query_setup": 0,
+    "model_gates": 24,
+    "tool_schema_build": 13,
+    "message_normalization": 1,
+    "client_creation": 2,
+    "request_build": 7
+  },
+  "turn_start_resume_kind": "none",
+  "process_turn_index": 0,
+  "time_to_request_loop_lag_ms": 20,
+  "time_to_request_cpu_ms": 234,
+  "time_to_request_major_faults": 10232,
+  "input_attachments_detail": {
+    "slowest_producer": "skill_listing",
+    "slowest_producer_ms": 8,
+    "cpu_ms": 0,
+    "major_faults": 939,
+    "setup_ms": 0,
+    "prompt_producers_ms": 0,
+    "ambient_start_ms": 2,
+    "ambient_wait_ms": 8,
+    "render_ms": 1,
+    "producers": 42,
+    "token_counts": 0
+  },
+  "tool_schema_build_detail": {
+    "betas_ms": 0,
+    "waits_ms": 5,
+    "placement_ms": 1,
+    "render_ms": 6,
+    "after_ms": 1,
+    "other_ms": 0,
+    "tools": 13,
+    "new_schemas": 13
+  },
+  "message_normalization_detail": {
+    "before_ms": 0,
+    "normalize_ms": 1,
+    "images_ms": 0,
+    "post_process_ms": 0,
+    "after_ms": 0,
+    "other_ms": 0,
+    "messages": 12,
+    "wire_messages": 2
+  },
+  "request_build_detail": {
+    "records_ms": 0,
+    "system_ms": 2,
+    "headers_ms": 0,
+    "cache_break_record_ms": 2,
+    "plans_ms": 0,
+    "retry_setup_ms": 1,
+    "sent_build_ms": 2,
+    "record_attempt_ms": 0,
+    "other_ms": 0,
+    "sent_build_safety_context_ms": 0,
+    "sent_build_cache_breakpoints_ms": 0,
+    "sent_build_surrogate_scan_ms": 1
+  },
+  "first_content_frame_ms": 2345,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2026-12-29T23:12:47.065Z",
+  "_agent": "story-writer",
+  "_model": "sonnet",
+  "_seconds": 31
+}

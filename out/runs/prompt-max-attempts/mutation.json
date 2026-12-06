@@ -1,0 +1,151 @@
+{
+  "mutants": 18,
+  "killed": 13,
+  "score": 0.722,
+  "results": [
+    {
+      "file": "src/click/core.py",
+      "line": 2920,
+      "operator": "or-to-and",
+      "original": "Must be ``None`` or an integer of at least 1.",
+      "mutant": "Must be ``None`` and an integer of at least 1.",
+      "killed": false
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 3544,
+      "operator": "return-none",
+      "original": "return confirm(",
+      "mutant": "return None",
+      "killed": false
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 129,
+      "operator": "negate-if",
+      "original": "if max_attempts is None:",
+      "mutant": "if not (max_attempts is None):",
+      "killed": true
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 133,
+      "operator": "or-to-and",
+      "original": "or isinstance(max_attempts, bool)",
+      "mutant": "and isinstance(max_attempts, bool)",
+      "killed": true
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 134,
+      "operator": "lt-to-le",
+      "original": "or max_attempts < 1",
+      "mutant": "or max_attempts <= 1",
+      "killed": true
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 134,
+      "operator": "or-to-and",
+      "original": "or max_attempts < 1",
+      "mutant": "and max_attempts < 1",
+      "killed": true
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 136,
+      "operator": "or-to-and",
+      "original": "raise ValueError(\"'max_attempts' must be None or an integer >= 1.\")",
+      "mutant": "raise ValueError(\"'max_attempts' must be None and an integer >= 1.\")",
+      "killed": false
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 136,
+      "operator": "drop-raise",
+      "original": "raise ValueError(\"'max_attempts' must be None or an integer >= 1.\")",
+      "mutant": "pass",
+      "killed": true
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 140,
+      "operator": "true-false",
+      "original": "echo(_(\"Error: too many invalid attempts.\"), err=True)",
+      "mutant": "echo(_(\"Error: too many invalid attempts.\"), err=False)",
+      "killed": true
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 141,
+      "operator": "drop-raise",
+      "original": "raise Abort()",
+      "mutant": "pass",
+      "killed": true
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 228,
+      "operator": "or-to-and",
+      "original": "giving up. ``None`` retries without limit. Must be ``None`` or an",
+      "mutant": "giving up. ``None`` retries without limit. Must be ``None`` and an",
+      "killed": false
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 304,
+      "operator": "negate-if",
+      "original": "if max_attempts is not None and attempts >= max_attempts:",
+      "mutant": "if not (max_attempts is not None and attempts >= max_attempts):",
+      "killed": true
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 304,
+      "operator": "and-to-or",
+      "original": "if max_attempts is not None and attempts >= max_attempts:",
+      "mutant": "if max_attempts is not None or attempts >= max_attempts:",
+      "killed": true
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 318,
+      "operator": "negate-if",
+      "original": "if max_attempts is not None and attempts >= max_attempts:",
+      "mutant": "if not (max_attempts is not None and attempts >= max_attempts):",
+      "killed": true
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 318,
+      "operator": "and-to-or",
+      "original": "if max_attempts is not None and attempts >= max_attempts:",
+      "mutant": "if max_attempts is not None or attempts >= max_attempts:",
+      "killed": true
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 346,
+      "operator": "or-to-and",
+      "original": "giving up. ``None`` retries without limit. Must be ``None`` or an",
+      "mutant": "giving up. ``None`` retries without limit. Must be ``None`` and an",
+      "killed": false
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 384,
+      "operator": "negate-if",
+      "original": "if max_attempts is not None and attempts >= max_attempts:",
+      "mutant": "if not (max_attempts is not None and attempts >= max_attempts):",
+      "killed": true
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 384,
+      "operator": "and-to-or",
+      "original": "if max_attempts is not None and attempts >= max_attempts:",
+      "mutant": "if max_attempts is not None or attempts >= max_attempts:",
+      "killed": true
+    }
+  ]
+}

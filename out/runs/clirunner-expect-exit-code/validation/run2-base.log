@@ -1,0 +1,306 @@
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+................................x....................................... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 26%]
+FFFFFFFFFFFFFFFFF....................................................... [ 29%]
+........................................................................ [ 31%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+......................................................ssssssssssssssssss [ 63%]
+sss..................ss................................................. [ 66%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+.........................s.............................................. [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 95%]
+........................................................................ [ 98%]
+.............................                                            [100%]
+=================================== FAILURES ===================================
+________________________ test_ac1_ac2_default_no_check _________________________
+
+    def test_ac1_ac2_default_no_check():
+        assert runner.invoke(hello, []).exit_code == 2
+        r = runner.invoke(hello, [], expected_exit_code=None)
+>       assert r.exit_code == 2
+E       assert 1 == 2
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'expected_exit_code'")>.exit_code
+
+tests/test_feature_clirunner_expect_exit_code.py:40: AssertionError
+________________________ test_ac3_match_returns_result _________________________
+
+    def test_ac3_match_returns_result():
+        r = runner.invoke(hello, ["World"], expected_exit_code=0)
+>       assert r.output == "Hello World\n"
+E       AssertionError: assert '' == 'Hello World\n'
+E         
+E         - Hello World
+
+tests/test_feature_clirunner_expect_exit_code.py:45: AssertionError
+______________________ test_ac4_zero_is_real_expectation _______________________
+
+    def test_ac4_zero_is_real_expectation():
+>       with pytest.raises(AssertionError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'AssertionError'>
+
+tests/test_feature_clirunner_expect_exit_code.py:52: Failed
+_________________________ test_ac5_ac6_message_content _________________________
+
+    def test_ac5_ac6_message_content():
+>       with pytest.raises(AssertionError) as ei:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'AssertionError'>
+
+tests/test_feature_clirunner_expect_exit_code.py:57: Failed
+_________________________ test_ac6_traceback_included __________________________
+
+    def test_ac6_traceback_included():
+>       with pytest.raises(AssertionError) as ei:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'AssertionError'>
+
+tests/test_feature_clirunner_expect_exit_code.py:66: Failed
+_______________________ test_ac7_systemexit_no_traceback _______________________
+
+    def test_ac7_systemexit_no_traceback():
+>       with pytest.raises(AssertionError) as ei:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'AssertionError'>
+
+tests/test_feature_clirunner_expect_exit_code.py:76: Failed
+______________________ test_ac8_normal_exit_no_traceback _______________________
+
+    def test_ac8_normal_exit_no_traceback():
+>       with pytest.raises(AssertionError) as ei:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'AssertionError'>
+
+tests/test_feature_clirunner_expect_exit_code.py:85: Failed
+____________________________ test_ac9_empty_streams ____________________________
+
+    def test_ac9_empty_streams():
+>       with pytest.raises(AssertionError) as ei:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'AssertionError'>
+
+tests/test_feature_clirunner_expect_exit_code.py:93: Failed
+______________________ test_ac10_exit_code_normalisation _______________________
+
+    def test_ac10_exit_code_normalisation():
+        runner.invoke(leave, ["text"], expected_exit_code=1)
+>       with pytest.raises(AssertionError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'AssertionError'>
+
+tests/test_feature_clirunner_expect_exit_code.py:100: Failed
+_______________________ test_ac11_catch_exceptions_true ________________________
+
+    def test_ac11_catch_exceptions_true():
+        r = runner.invoke(boom, catch_exceptions=True, expected_exit_code=1)
+        assert r.exit_code == 1
+>       with pytest.raises(AssertionError, match="ValueError: kaboom"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'AssertionError'>
+
+tests/test_feature_clirunner_expect_exit_code.py:115: Failed
+_________________ test_ac12_catch_exceptions_false_propagates __________________
+
+    def test_ac12_catch_exceptions_false_propagates():
+        with pytest.raises(ValueError, match="kaboom"):
+>           runner.invoke(boom, catch_exceptions=False, expected_exit_code=0)
+
+tests/test_feature_clirunner_expect_exit_code.py:121: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/testing.py:686: in invoke
+    return_value = cli.main(args=args or (), prog_name=prog_name, **extra)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1559: in main
+    with self.make_context(prog_name, args, **extra) as ctx:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Command boom>, info_name = 'boom', args = [], parent = None
+extra = {'expected_exit_code': 0}
+
+    def make_context(
+        self,
+        info_name: str | None,
+        args: list[str],
+        parent: Context | None = None,
+        **extra: t.Any,
+    ) -> Context:
+        """This function when given an info name and arguments will kick
+        off the parsing and create a new :class:`Context`.  It does not
+        invoke the actual command callback though.
+    
+        To quickly customize the context class used without overriding
+        this method, set the :attr:`context_class` attribute.
+    
+        :param info_name: the info name for this invocation.  Generally this
+                          is the most descriptive name for the script or
+                          command.  For the toplevel script it's usually
+                          the name of the script, for commands below it's
+                          the name of the command.
+        :param args: the arguments to parse as list of strings.
+        :param parent: the parent context if available.
+        :param extra: extra keyword arguments forwarded to the context
+                      constructor.
+    
+        .. versionchanged:: 8.0
+            Added the :attr:`context_class` attribute.
+        """
+        for key, value in self.context_settings.items():
+            if key not in extra:
+                extra[key] = value
+    
+>       ctx = self.context_class(self, info_name=info_name, parent=parent, **extra)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Context.__init__() got an unexpected keyword argument 'expected_exit_code'
+
+src/click/core.py:1361: TypeError
+____________________ test_ac13_constructor_catch_exceptions ____________________
+
+    def test_ac13_constructor_catch_exceptions():
+        r = CliRunner(catch_exceptions=False)
+        with pytest.raises(ValueError, match="kaboom"):
+>           r.invoke(boom, expected_exit_code=0)
+
+tests/test_feature_clirunner_expect_exit_code.py:130: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/testing.py:686: in invoke
+    return_value = cli.main(args=args or (), prog_name=prog_name, **extra)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1559: in main
+    with self.make_context(prog_name, args, **extra) as ctx:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Command boom>, info_name = 'boom', args = [], parent = None
+extra = {'expected_exit_code': 0}
+
+    def make_context(
+        self,
+        info_name: str | None,
+        args: list[str],
+        parent: Context | None = None,
+        **extra: t.Any,
+    ) -> Context:
+        """This function when given an info name and arguments will kick
+        off the parsing and create a new :class:`Context`.  It does not
+        invoke the actual command callback though.
+    
+        To quickly customize the context class used without overriding
+        this method, set the :attr:`context_class` attribute.
+    
+        :param info_name: the info name for this invocation.  Generally this
+                          is the most descriptive name for the script or
+                          command.  For the toplevel script it's usually
+                          the name of the script, for commands below it's
+                          the name of the command.
+        :param args: the arguments to parse as list of strings.
+        :param parent: the parent context if available.
+        :param extra: extra keyword arguments forwarded to the context
+                      constructor.
+    
+        .. versionchanged:: 8.0
+            Added the :attr:`context_class` attribute.
+        """
+        for key, value in self.context_settings.items():
+            if key not in extra:
+                extra[key] = value
+    
+>       ctx = self.context_class(self, info_name=info_name, parent=parent, **extra)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Context.__init__() got an unexpected keyword argument 'expected_exit_code'
+
+src/click/core.py:1361: TypeError
+_______________ test_ac14_command_runs_even_if_expectation_wrong _______________
+
+    def test_ac14_command_runs_even_if_expectation_wrong():
+        calls = []
+    
+        @click.command()
+        def cmd():
+            calls.append(1)
+    
+>       with pytest.raises(AssertionError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'AssertionError'>
+
+tests/test_feature_clirunner_expect_exit_code.py:142: Failed
+__________________________ test_ac15_check_exit_code ___________________________
+
+    def test_ac15_check_exit_code():
+        r = runner.invoke(hello, ["Ada"])
+>       assert r.check_exit_code(0) is r
+               ^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'check_exit_code'
+
+tests/test_feature_clirunner_expect_exit_code.py:149: AttributeError
+_________________________ test_ac16_identical_messages _________________________
+
+    def test_ac16_identical_messages():
+>       with pytest.raises(AssertionError) as a:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'AssertionError'>
+
+tests/test_feature_clirunner_expect_exit_code.py:159: Failed
+_______________________ test_ac17_check_does_not_modify ________________________
+
+    def test_ac17_check_does_not_modify():
+        r = runner.invoke(boom)
+        before = (r.exit_code, r.exception, r.output, r.stdout, r.stderr)
+        for _ in range(2):
+            with pytest.raises(AssertionError):
+>               r.check_exit_code(0)
+                ^^^^^^^^^^^^^^^^^
+E               AttributeError: 'Result' object has no attribute 'check_exit_code'
+
+tests/test_feature_clirunner_expect_exit_code.py:171: AttributeError
+_______________________ test_ac18_not_forwarded_to_main ________________________
+
+    def test_ac18_not_forwarded_to_main():
+        r = runner.invoke(ok, expected_exit_code=0)
+>       assert r.exception is None
+E       assert TypeError("Context.__init__() got an unexpected keyword argument 'expected_exit_code'") is None
+E        +  where TypeError("Context.__init__() got an unexpected keyword argument 'expected_exit_code'") = <Result TypeError("Context.__init__() got an unexpected keyword argument 'expected_exit_code'")>.exception
+
+tests/test_feature_clirunner_expect_exit_code.py:179: AssertionError
+-------------- generated xml file: /task/validation/run2-base.xml --------------
+=========================== short test summary info ============================
+FAILED tests/test_feature_clirunner_expect_exit_code.py::test_ac1_ac2_default_no_check
+FAILED tests/test_feature_clirunner_expect_exit_code.py::test_ac3_match_returns_result
+FAILED tests/test_feature_clirunner_expect_exit_code.py::test_ac4_zero_is_real_expectation
+FAILED tests/test_feature_clirunner_expect_exit_code.py::test_ac5_ac6_message_content
+FAILED tests/test_feature_clirunner_expect_exit_code.py::test_ac6_traceback_included
+FAILED tests/test_feature_clirunner_expect_exit_code.py::test_ac7_systemexit_no_traceback
+FAILED tests/test_feature_clirunner_expect_exit_code.py::test_ac8_normal_exit_no_traceback
+FAILED tests/test_feature_clirunner_expect_exit_code.py::test_ac9_empty_streams
+FAILED tests/test_feature_clirunner_expect_exit_code.py::test_ac10_exit_code_normalisation
+FAILED tests/test_feature_clirunner_expect_exit_code.py::test_ac11_catch_exceptions_true
+FAILED tests/test_feature_clirunner_expect_exit_code.py::test_ac12_catch_exceptions_false_propagates
+FAILED tests/test_feature_clirunner_expect_exit_code.py::test_ac13_constructor_catch_exceptions
+FAILED tests/test_feature_clirunner_expect_exit_code.py::test_ac14_command_runs_even_if_expectation_wrong
+FAILED tests/test_feature_clirunner_expect_exit_code.py::test_ac15_check_exit_code
+FAILED tests/test_feature_clirunner_expect_exit_code.py::test_ac16_identical_messages
+FAILED tests/test_feature_clirunner_expect_exit_code.py::test_ac17_check_does_not_modify
+FAILED tests/test_feature_clirunner_expect_exit_code.py::test_ac18_not_forwarded_to_main
+17 failed, 2435 passed, 24 skipped, 31000 deselected, 1 xfailed in 5.54s

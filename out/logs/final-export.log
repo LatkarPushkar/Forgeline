@@ -1,0 +1,7 @@
+[16:38:03] [choice-descriptions-completion] exported out\tasks\click-feature-choice-descriptions-completion
+[16:38:03] [clirunner-expect-exit-code] exported out\tasks\click-feature-clirunner-expect-exit-code
+[16:38:03] [context-call-on-success] exported out\tasks\click-feature-context-call-on-success
+[16:38:03] [duration-param-type] exported out\tasks\click-feature-duration-param-type
+[16:38:03] [exception-hint] exported out\tasks\click-feature-exception-hint
+[16:38:03] [option-conflicts-with] exported out\tasks\click-feature-option-conflicts-with
+[16:38:03] [prompt-max-attempts] exported out\tasks\click-feature-prompt-max-attempts

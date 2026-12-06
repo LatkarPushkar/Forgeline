@@ -1,0 +1,12 @@
+{
+    "jobs_dir": "C:\\Users\\PushKar\\Desktop\\forgeline-click\\out\\harbor\\click-feature-choice-descriptions-completion\\oracle",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "C:\\Users\\PushKar\\Desktop\\forgeline-click\\out\\tasks\\click-feature-choice-descriptions-completion"
+        }
+    ]
+}

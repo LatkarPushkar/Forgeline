@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "C:\\Users\\PushKar\\Desktop\\forgeline-click\\out\\tasks\\click-feature-duration-param-type"
+    },
+    "trial_name": "click-feature-duration-param-typ__SppPnw5",
+    "trials_dir": "C:\\Users\\PushKar\\Desktop\\forgeline-click\\out\\harbor\\click-feature-duration-param-type\\nop\\2026-12-06__16-41-13",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "79709dd5-e77f-47ef-b785-d4d021f3c592"
+}

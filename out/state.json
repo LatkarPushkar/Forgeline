@@ -1,0 +1,255 @@
+{
+  "baseline": {
+    "repo": "pallets/click",
+    "url": "https://github.com/pallets/click.git",
+    "ref": "8.5.1",
+    "commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+    "license": "BSD-3-Clause",
+    "passed": 2356,
+    "failed": 0,
+    "skipped": 103,
+    "upstream_main_checked": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+    "at": "2026-12-06T14:24:13",
+    "docker": {
+      "image": "forgeline-click-env:cf19179e8e2f",
+      "passed": 0,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "proposal": {
+    "candidates": [
+      {
+        "id": "option-conflicts-with",
+        "title": "Declare mutually exclusive options with `conflicts_with`",
+        "area": "options & arguments",
+        "interaction": "decorator kwarg",
+        "module": "src/click/core.py",
+        "summary": "Users can pass `conflicts_with=[\"other_param\"]` to `@click.option` or `click.Option`. If an option and one of the options it names are both given on the command line, Click raises a `UsageError` that names both. Today every command has to write this check by hand in a callback.",
+        "rules": [
+          "The entries in `conflicts_with` are parameter names (Python identifiers) of other parameters on the same command.",
+          "A conflict only counts when both parameters got their value from the command line or an environment variable (`ParameterSource.COMMANDLINE` or `ENVIRONMENT`). Defaults and `default_map` values never conflict.",
+          "The check is symmetric: declaring it on one side is enough to catch the conflict whichever option comes first.",
+          "The error message names both options by their spec, for example `Option '--json' cannot be used with '--csv'.`, and exits with code 2.",
+          "A name in `conflicts_with` that does not match any parameter on the command raises `TypeError` when the command is invoked.",
+          "Conflicts are checked after all parameters are processed, so callbacks of the conflicting parameters have already run, and the error appears before the command callback runs.",
+          "A flag given with its secondary (off) form still counts as given."
+        ],
+        "why_realistic": "Mutually exclusive options are one of the most requested Click features, and the click-option-group and cloup packages exist mostly to provide them.",
+        "not_upstream_because": "Nothing on main or in the 8.6.0 changelog adds conflict checking between parameters."
+      },
+      {
+        "id": "duration-param-type",
+        "title": "`click.Duration` parameter type that parses human durations into `timedelta`",
+        "area": "parameter types & validation",
+        "interaction": "new param type",
+        "module": "src/click/types.py",
+        "summary": "Adds `click.Duration(min=None, max=None)`, which turns strings like `90s`, `1h30m`, `2d` or `1.5h` into a `datetime.timedelta`. Users no longer need to write their own parser for timeout or interval options.",
+        "rules": [
+          "Accepted units are `w`, `d`, `h`, `m`, `s` and `ms`, case-insensitive. Units can be combined in descending order (`1h30m`), and each number may have a fraction (`1.5h`).",
+          "A bare number with no unit means seconds.",
+          "A `timedelta` passed in as a value (for example from a default) is returned unchanged.",
+          "An empty string, an unknown unit, a repeated unit, units out of order, or a negative value fail with a `BadParameter` message that shows the rejected input.",
+          "Optional `min`/`max` bounds take `timedelta` values. A value outside them fails with a message that shows the bound, like `IntRange`.",
+          "The metavar is `DURATION`, and `to_info_dict` includes `min` and `max`."
+        ],
+        "why_realistic": "Timeouts and intervals are common CLI inputs. Click already ships rich types such as `DateTime`, `IntRange` and `Path`, and this type is self-contained in the same style.",
+        "not_upstream_because": "There is no duration or timedelta type in src/click/types.py, and none was added on main."
+      },
+      {
+        "id": "option-help-sections",
+        "title": "Group options into named help sections with `help_section`",
+        "area": "help & formatting",
+        "interaction": "decorator kwarg",
+        "module": "src/click/core.py",
+        "summary": "`@click.option(..., help_section=\"Network\")` places the option under its own heading on the help page instead of the single `Options` section. Large CLIs can then organize `--help` output without subclassing `Command.format_options`.",
+        "rules": [
+          "Options without `help_section` stay in the default `Options` section, which is written first.",
+          "Named sections follow, in the order their first option was declared, and options inside a section keep their declaration order.",
+          "The automatic `--help` option always stays in the default section.",
+          "Hidden options are left out. A section whose options are all hidden is not written at all.",
+          "Positional arguments are not affected and keep their own section.",
+          "`help_section` appears in `Option.to_info_dict()`.",
+          "Passing `help_section` on an `Argument` raises `TypeError`."
+        ],
+        "why_realistic": "Sectioned help is a long-standing request that third-party packages (cloup, click-option-group) fill today. It only touches the help formatting path.",
+        "not_upstream_because": "Upstream changes to help formatting after 8.5.1 only concern hyphenated-word line breaks. Option sections were never added."
+      },
+      {
+        "id": "prompt-max-attempts",
+        "title": "Limit retries on invalid prompt input with `max_attempts`",
+        "area": "prompts & confirmation",
+        "interaction": "function kwarg",
+        "module": "src/click/termui.py",
+        "summary": "`click.prompt(..., max_attempts=3)` and `click.confirm(..., max_attempts=3)` stop asking after N invalid answers and raise `click.Abort`. Today the prompt loops forever on bad input, which hangs scripts and tests that pipe in the wrong data.",
+        "rules": [
+          "The default `max_attempts=None` keeps the current behaviour of retrying forever.",
+          "`max_attempts` must be an int of at least 1. Any other value raises `ValueError`.",
+          "Each answer that fails conversion, and each mismatched confirmation when `confirmation_prompt` is set, uses up one attempt.",
+          "The error message for each failed attempt is still printed before the next prompt.",
+          "After the last failed attempt, Click prints `Error: too many invalid attempts.` to stderr and raises `Abort`.",
+          "An empty answer that falls back to the default is valid and uses up no attempt.",
+          "Options declared with `prompt=True` accept `prompt_max_attempts=` and pass it through."
+        ],
+        "why_realistic": "A bounded number of retries is standard in CLI prompts (sudo stops after 3 tries), and it makes non-interactive misuse fail fast.",
+        "not_upstream_because": "The prompt loop in termui.py has no attempt limit, and no upstream change touches it."
+      },
+      {
+        "id": "style-hyperlink",
+        "title": "Terminal hyperlinks via `click.style(..., link=url)`",
+        "area": "output & styling",
+        "interaction": "function kwarg",
+        "module": "src/click/termui.py",
+        "summary": "`click.style(\"docs\", link=\"https://example.com\")` and `click.secho(..., link=...)` wrap the text in an OSC 8 hyperlink escape, so terminals that support it show clickable text. Like the other styles, `echo` strips the escape when color is off.",
+        "rules": [
+          "The output is `\\x1b]8;;URL\\x1b\\\\TEXT\\x1b]8;;\\x1b\\\\`, combined with any other style codes.",
+          "`click.unstyle` and `echo(color=False)` remove the OSC 8 sequences and keep only the plain text.",
+          "A URL that contains control characters or ESC raises `ValueError`.",
+          "`link=None` (the default) changes nothing.",
+          "With `reset=False`, the closing OSC 8 sequence is still written, so a link never runs on into later text."
+        ],
+        "why_realistic": "OSC 8 links are widely supported by modern terminals, and libraries such as rich already offer them. The `style` and `unstyle` code makes this easy to add.",
+        "not_upstream_because": "There is no OSC 8 or link support in termui.py, and none was added on main."
+      },
+      {
+        "id": "clirunner-expect-exit-code",
+        "title": "`CliRunner.invoke(..., expected_exit_code=...)` asserts the exit status with a useful failure message",
+        "area": "testing utilities (CliRunner)",
+        "interaction": "testing API",
+        "module": "src/click/testing.py",
+        "summary": "Tests can pass `expected_exit_code=0` (or any int) to `invoke`. If the command exits with a different code, an `AssertionError` is raised that includes the command's output and the traceback of any unexpected exception. Today a failing test shows only `assert 1 == 0`.",
+        "rules": [
+          "The default `expected_exit_code=None` performs no check.",
+          "On a mismatch, the `AssertionError` message contains the expected code, the actual code, the captured stdout and stderr, and the formatted traceback when `result.exception` is not a `SystemExit`.",
+          "On a match, the normal `Result` is returned.",
+          "Also adds `Result.check_exit_code(code)`, which does the same check after the fact and returns the `Result` so calls can be chained.",
+          "It works with `catch_exceptions=True`. With `catch_exceptions=False`, an exception propagates before the check runs."
+        ],
+        "why_realistic": "Nearly every Click test asserts `result.exit_code == 0` and then has to print the output to debug a failure. This removes that boilerplate.",
+        "not_upstream_because": "The only upstream CliRunner changes are `context_settings` and `^D`/`^Z` echoing. Neither checks exit codes."
+      },
+      {
+        "id": "choice-descriptions-completion",
+        "title": "Per-choice descriptions in `click.Choice` shown in shell completion and help",
+        "area": "shell completion",
+        "interaction": "param type kwarg",
+        "module": "src/click/types.py",
+        "summary": "`click.Choice([\"fast\", \"safe\"], descriptions={\"fast\": \"Skip checks\"})` attaches help text to each choice. Completion items carry the text as `CompletionItem.help`, so zsh and fish show it next to the candidate, and the option's help line can list it.",
+        "rules": [
+          "Every key in `descriptions` must be one of the choices, otherwise `ValueError` is raised at construction. For Enum choices, keys may be the members or their names.",
+          "`Choice.shell_complete` returns `CompletionItem(value, help=description)`. Choices without a description get `help=None`.",
+          "Case-insensitive matching behaves as before.",
+          "With `show_choices=True`, the help page lists each described choice as `name: description` on its own indented line under the option.",
+          "`to_info_dict` includes `descriptions`.",
+          "Bash completion output, which has no help field, is unchanged."
+        ],
+        "why_realistic": "The completion protocol already supports help text for each item, but Choice never fills it in. Per-choice descriptions are a common need for CLIs with mode-style options.",
+        "not_upstream_because": "Choice on main has no descriptions, and upstream made no completion changes after 8.5.1."
+      },
+      {
+        "id": "context-call-on-success",
+        "title": "`Context.call_on_success` runs callbacks only when the command finished without error",
+        "area": "context & invocation",
+        "interaction": "new method",
+        "module": "src/click/core.py",
+        "summary": "`ctx.call_on_success(f)` registers a callback that runs when the context closes, but only if the invocation completed normally. Examples are committing a transaction or writing a cache. `call_on_close` runs no matter what, so commands today have to track success themselves.",
+        "rules": [
+          "Callbacks run in LIFO order, before the `call_on_close` callbacks, when the context exits without an exception.",
+          "Any exception skips them: `ClickException`, `Abort`, or any other. `Exit(0)` and `SystemExit(0)` count as success and `Exit(n != 0)` as failure.",
+          "An exception raised by a success callback propagates, and the remaining success callbacks are skipped, but the close callbacks still run.",
+          "The method returns the callback, so it can be used as a decorator.",
+          "Inside a group with subcommands, each context checks its own outcome. A failing subcommand means the parent's success callbacks do not run.",
+          "Callbacks run at most once, even when the context is entered more than once."
+        ],
+        "why_realistic": "Separating commit from cleanup is a standard resource-management pattern, and it fits next to the existing `call_on_close` and `with_resource` APIs.",
+        "not_upstream_because": "No upstream change touches Context teardown or adds success-only callbacks."
+      },
+      {
+        "id": "deprecated-envvar",
+        "title": "Accept old environment variable names with a warning via `deprecated_envvar`",
+        "area": "environment variables & defaults",
+        "interaction": "decorator kwarg",
+        "module": "src/click/core.py",
+        "summary": "`@click.option(\"--token\", envvar=\"APP_TOKEN\", deprecated_envvar=[\"OLD_TOKEN\"])` still reads the old variable names but prints a deprecation warning that names the replacement. A CLI can rename its environment variables without breaking users.",
+        "rules": [
+          "The current `envvar` names are checked first. Deprecated names are only checked when none of them is set to a non-empty value.",
+          "When a deprecated variable supplies the value, a warning is printed to stderr: `DeprecationWarning: The environment variable 'OLD_TOKEN' is deprecated, use 'APP_TOKEN' instead.`",
+          "The value source is reported as `ParameterSource.ENVIRONMENT`.",
+          "Values from deprecated variables are split for `multiple`/`nargs` options exactly like values from current ones.",
+          "When `envvar` is not set and `auto_envvar_prefix` provides the name, the message names that generated variable.",
+          "`show_envvar` does not list deprecated names in help, and `to_info_dict` includes them."
+        ],
+        "why_realistic": "Renaming environment variables is a common migration pain, and Click already supports deprecation for options and commands.",
+        "not_upstream_because": "The 8.6.0 deprecation work covers parameter names and spec wording, not environment variables."
+      },
+      {
+        "id": "command-aliases",
+        "title": "Command aliases via `@group.command(aliases=[...])`",
+        "area": "commands & groups",
+        "interaction": "decorator kwarg",
+        "module": "src/click/core.py",
+        "summary": "Commands can declare `aliases=[\"ls\"]`, and `Group.get_command` resolves an alias to its command. Help shows aliases next to the command name (`list (ls)`), and completion offers them. Today users must subclass `Group` and override `get_command`.",
+        "rules": [
+          "`Command(aliases=...)` takes a sequence of strings, and `Group.add_command` registers each alias.",
+          "An alias that clashes with an existing command name or alias in the same group raises `ValueError` at registration.",
+          "`list_commands` returns only the main names. The help listing shows each command once, as `name (alias1, alias2)`.",
+          "`ctx.info_name` keeps the alias the user typed, but `ctx.command.name` is the main name.",
+          "Shell completion offers aliases that match the incomplete value, but not for hidden commands.",
+          "The 'No such command' suggestions include aliases.",
+          "Removing a command from `group.commands` also stops its aliases from resolving."
+        ],
+        "why_realistic": "Aliases are among the most requested Click features. The docs even contain a recipe for an AliasedGroup subclass.",
+        "not_upstream_because": "Upstream only offers the docs recipe. Group on main still has no aliases parameter."
+      },
+      {
+        "id": "path-extensions",
+        "title": "Restrict `click.Path` to file extensions with `extensions=`",
+        "area": "file & path handling",
+        "interaction": "param type kwarg",
+        "module": "src/click/types.py",
+        "summary": "`click.Path(extensions=[\".json\", \".yaml\"])` rejects paths that do not end in one of the given suffixes, with a clear error. Shell completion keeps directories and offers only files with those suffixes.",
+        "rules": [
+          "The check is case-insensitive and runs on the final suffix, or on the full multi-part suffix when an entry contains several dots (`.tar.gz`).",
+          "Entries must start with `.`, otherwise `ValueError` is raised at construction.",
+          "`-` (stdin/stdout) passes when `allow_dash=True`.",
+          "When `exists=False` is allowed, a path that does not exist is still checked against the extensions.",
+          "Directories are not checked when `file_okay=False`. Combining `extensions` with `file_okay=False` raises `ValueError`.",
+          "The error message lists the allowed extensions: `'data.txt' must have one of the extensions: .json, .yaml.`",
+          "`to_info_dict` includes `extensions`."
+        ],
+        "why_realistic": "Validating input file types is common, and `Path` already checks existence, permissions and file versus directory.",
+        "not_upstream_because": "The only upstream change near Path/File (#3918) is a docs fix about receiving a file object. No suffix checking was added."
+      },
+      {
+        "id": "exception-hint",
+        "title": "`ClickException(hint=...)` adds a 'Hint:' line to error output",
+        "area": "exceptions & exit codes",
+        "interaction": "exception kwarg",
+        "module": "src/click/exceptions.py",
+        "summary": "`raise click.ClickException(\"Config not found\", hint=\"Run 'app init' first.\")` prints the error and then a separate `Hint:` line, styled dimly when color is on. `UsageError` and `BadParameter` accept it too, so commands can tell users how to fix a problem without packing it into the message.",
+        "rules": [
+          "`hint` is an optional keyword on `ClickException` and all its subclasses, stored as `exc.hint`.",
+          "`show()` prints `Error: <message>` and then `Hint: <hint>` on stderr. Without a hint, the output is exactly as before.",
+          "For `UsageError`, the hint follows the error line, which in turn follows the usage and the 'Try --help' lines.",
+          "`format_message()` is unchanged. The hint is only added by `show()`.",
+          "With color on, the hint is dim and is stripped by `unstyle`. With color off, it is plain text.",
+          "Exit codes are unchanged.",
+          "`FileError` keeps its existing positional `hint` parameter for the reason, and its new `fix_hint` keyword does not change that meaning."
+        ],
+        "why_realistic": "Actionable error hints are a CLI usability best practice, as in git and cargo, and the change fits in `ClickException.show`.",
+        "not_upstream_because": "Upstream exception changes after 8.5.1 only reword how options are named (spec instead of name). Nothing adds a hint field."
+      }
+    ],
+    "selected": [
+      "option-conflicts-with",
+      "duration-param-type",
+      "prompt-max-attempts",
+      "clirunner-expect-exit-code",
+      "exception-hint",
+      "choice-descriptions-completion",
+      "context-call-on-success"
+    ],
+    "cost_usd": 0.6914484,
+    "model": "opus"
+  }
+}

@@ -1,0 +1,7 @@
+[14:26:38] [context-call-on-success] story-writer writing the requirements
+[14:27:08] [context-call-on-success] developer implementing + writing tests
+[14:28:23] [context-call-on-success] reviewer test audit, round 1
+[14:28:59] [context-call-on-success] story-writer amending the document
+[14:29:22] [context-call-on-success] developer fix round
+[14:29:45] [context-call-on-success] reviewer test audit, round 2
+[14:30:29] [context-call-on-success] built (review: CHANGES_REQUESTED, $1.835)

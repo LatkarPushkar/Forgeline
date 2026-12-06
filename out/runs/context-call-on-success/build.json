@@ -1,0 +1,88 @@
+{
+  "status": "valid",
+  "review": {
+    "verdict": "CHANGES_REQUESTED",
+    "test_issues": [
+      "AC20 is only half tested, and the requirement document has a worked example for the missing half ('Skipped callbacks are discarded': register a callback, raise ValueError in `with ctx:`, catch it, call `ctx.close()`, expect calls == []). test_ac10 only covers the case where a success callback itself fails. No test covers a callback that is skipped because the body raised or the context exited non-zero. A solver that clears `_success_callbacks` only on the success path would leave those callbacks registered, and a later `ctx.close()` would run them. That breaks AC20 and the example, yet every hidden test still passes. Fix: add the example from the document as a test, and parametrize it over at least ValueError, Exit(1) and SystemExit(2).",
+      "AC20 / AC8: the case where `ctx.exit(n)` with n != 0 discards the callbacks has no test. That close happens early, inside `exit()`. Fix: add a direct test where `ctx.exit(1)` is raised inside `with ctx:` and caught, then `ctx.close()` is called and calls must stay [].",
+      "AC8, second half: no test checks that callbacks run inside the `ctx.exit(0)` call itself rather than at the later exit of the `with` block. Fix: a direct-context test that catches Exit inside the `with ctx:` block and asserts calls == ['ok'] before the block ends. Without it, an implementation that leaves `exit()` unchanged (plain `self.close()`) and relies on the outer exit treating Exit(0) as success is not told apart for the 'early' wording. The CliRunner test passes either way. This one is optional if AC8's second sentence is dropped from the document.",
+      "Not blocking: test_ac5 asserts only `sorted(calls[1:])` for close callbacks vs. resources. That is acceptable because the document leaves their relative order to the existing `ExitStack` semantics (AC17)."
+    ],
+    "document_issues": [
+      "AC7 says a non-integer `SystemExit` code counts as failure. The reference `_is_success` uses `code == 0`, so `SystemExit(0.0)` (and `SystemExit(False)`) count as success. Either tighten the reference to `isinstance(code, int) and code == 0` (with a decision on bool), or narrow AC7's wording. No test covers this today, so it is a consistency issue, not a fairness issue.",
+      "AC9 does not say what happens when a `with_resource` context manager suppresses the exception raised by a success callback. The reference then swallows the error (`if success_error is not None and not exit_result`). Either state this explicitly or add it to Out of scope, so that no future test relies on it.",
+      "Not blocking, and the behaviour predates this change: `Context.__exit__` calls `pop_context()` after `_close_with_exception_info`. When a success callback raises, `pop_context` is skipped and the context stays on the global stack, the same as when a close callback raises today. No test depends on this. Wrapping the close in try/finally in the reference would be safer."
+    ]
+  },
+  "test_file": "tests/test_feature_context_call_on_success.py",
+  "ignored_changes": [
+    " M CHANGES.md"
+  ],
+  "agents": [
+    {
+      "agent": "story-writer",
+      "model": "sonnet",
+      "cost_usd": 0.2004165,
+      "turns": 3,
+      "seconds": 31
+    },
+    {
+      "agent": "developer",
+      "model": "sonnet",
+      "cost_usd": 0.34340239999999994,
+      "turns": 9,
+      "seconds": 75
+    },
+    {
+      "agent": "reviewer",
+      "model": "opus",
+      "cost_usd": 0.5093976,
+      "turns": 3,
+      "seconds": 36
+    },
+    {
+      "agent": "story-writer",
+      "model": "sonnet",
+      "cost_usd": 0.1814869,
+      "turns": 1,
+      "seconds": 23
+    },
+    {
+      "agent": "developer",
+      "model": "sonnet",
+      "cost_usd": 0.19011889999999998,
+      "turns": 3,
+      "seconds": 23
+    },
+    {
+      "agent": "reviewer",
+      "model": "opus",
+      "cost_usd": 0.4099846,
+      "turns": 1,
+      "seconds": 44
+    }
+  ],
+  "cost_usd": 1.835,
+  "f2p": 39,
+  "p2p": 2436,
+  "reasons": [],
+  "mutation": {
+    "mutants": 20,
+    "killed": 16,
+    "score": 0.8
+  },
+  "harbor": {
+    "nop": {
+      "reward": 0.0,
+      "expected": 0.0,
+      "ok": true,
+      "seconds": 31
+    },
+    "oracle": {
+      "reward": 1.0,
+      "expected": 1.0,
+      "ok": true,
+      "seconds": 33
+    }
+  }
+}

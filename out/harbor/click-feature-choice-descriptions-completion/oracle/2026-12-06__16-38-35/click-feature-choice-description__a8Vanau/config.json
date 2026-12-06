@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "C:\\Users\\PushKar\\Desktop\\forgeline-click\\out\\tasks\\click-feature-choice-descriptions-completion"
+    },
+    "trial_name": "click-feature-choice-description__a8Vanau",
+    "trials_dir": "C:\\Users\\PushKar\\Desktop\\forgeline-click\\out\\harbor\\click-feature-choice-descriptions-completion\\oracle\\2026-12-06__16-38-35",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "c36d4f69-d65c-4a99-a896-978bcd132cc6"
+}

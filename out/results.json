@@ -1,0 +1,466 @@
+{
+  "baseline": {
+    "repo": "pallets/click",
+    "url": "https://github.com/pallets/click.git",
+    "ref": "8.5.1",
+    "commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+    "license": "BSD-3-Clause",
+    "passed": 2356,
+    "failed": 0,
+    "skipped": 103,
+    "upstream_main_checked": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+    "at": "2026-12-06T14:24:13",
+    "docker": {
+      "image": "forgeline-click-env:cf19179e8e2f",
+      "passed": 0,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "tasks": [
+    {
+      "task": "click-feature-option-conflicts-with",
+      "feature": {
+        "id": "option-conflicts-with",
+        "title": "Declare mutually exclusive options with `conflicts_with`",
+        "area": "options & arguments",
+        "interaction": "decorator kwarg",
+        "module": "src/click/core.py",
+        "summary": "Users can pass `conflicts_with=[\"other_param\"]` to `@click.option` or `click.Option`. If an option and one of the options it names are both given on the command line, Click raises a `UsageError` that names both. Today every command has to write this check by hand in a callback.",
+        "rules": [
+          "The entries in `conflicts_with` are parameter names (Python identifiers) of other parameters on the same command.",
+          "A conflict only counts when both parameters got their value from the command line or an environment variable (`ParameterSource.COMMANDLINE` or `ENVIRONMENT`). Defaults and `default_map` values never conflict.",
+          "The check is symmetric: declaring it on one side is enough to catch the conflict whichever option comes first.",
+          "The error message names both options by their spec, for example `Option '--json' cannot be used with '--csv'.`, and exits with code 2.",
+          "A name in `conflicts_with` that does not match any parameter on the command raises `TypeError` when the command is invoked.",
+          "Conflicts are checked after all parameters are processed, so callbacks of the conflicting parameters have already run, and the error appears before the command callback runs.",
+          "A flag given with its secondary (off) form still counts as given."
+        ],
+        "why_realistic": "Mutually exclusive options are one of the most requested Click features, and the click-option-group and cloup packages exist mostly to provide them.",
+        "not_upstream_because": "Nothing on main or in the 8.6.0 changelog adds conflict checking between parameters."
+      },
+      "status": "valid",
+      "error": "agent reviewer failed: You've hit your 5-hour limit \u00b7 resets 4:10pm (Asia/Kolkata)",
+      "review": {
+        "verdict": "CHANGES_REQUESTED",
+        "test_issues": [
+          "AC21 has no test. Nothing checks that a conflict error is reported ahead of the 'Got unexpected extra argument' error. An implementation that ran the conflict check after the extra-args check in parse_args would still pass the whole suite. Add a test: a command with --json (declared with conflicts_with=['csv']) and --csv, invoked as ['--json', '--csv', 'surplus']. Assert the output contains \"Error: Option '--json' cannot be used with '--csv'.\" and does not contain 'unexpected extra argument'.",
+          "test_ac20_unrelated_behaviour_unchanged also passes on the pre-change code because it never uses conflicts_with, so it fails the red-before-green rule. Either make it a real regression guard (e.g. a required option next to an option that declares conflicts_with, checking the 'Missing option' error still wins when no conflict happens) or label it explicitly as a regression guard that is exempt from red-before-green.",
+          "test_ac10_self_reference_raises_type_error only checks the exception type. AC10 says the message includes the name in quotes. Add: assert \"'a'\" in str(res.exception).",
+          "test_ac9_unknown_name_raises_type_error checks for 'nope' but not \"'nope'\". AC9 says the name appears in quotes, so tighten the assertion to \"'nope'\" (test_ac17 already does this for 'g').",
+          "AC2/AC19 say to_info_dict() reports None when an empty list or tuple was given, but no test covers it. Add: assert click.Option(['--a'], conflicts_with=[]).to_info_dict()['conflicts_with'] is None.",
+          "AC9 says the TypeError happens 'even if the declaring option was not given'. test_ac9 invokes with [] and so covers this. AC17 is only tested with --g given, which is fine, but AC9 is never tested with the named parameter given and the declaring option absent. That would catch an implementation that only validates names when a conflict is evaluated. This is minor and optional.",
+          "Note (non-blocking): the reference implementation in core.py (_check_conflicts, called in parse_args after handle_parse_result and before the extra-args fail, skipped under resilient_parsing) looks correct. It does not hard-code test answers, and it applies opts-only hints, the Argument human_readable_name, declaration-order single error and first-listed-name order. The diff given in the prompt was truncated (a whole-file CRLF/LF rewrite), so I reviewed the working-tree file directly. A whole-file line-ending rewrite should not ship as the reference diff."
+        ],
+        "document_issues": [
+          "AC8 says Click 'raises click.UsageError', but test_ac8_message_format asserts isinstance(res.exception, SystemExit). That is standard CliRunner behaviour, but the document should say that under CliRunner the UsageError becomes SystemExit(2), or the test should drop that assertion. Otherwise a solver could reasonably expect result.exception to be a UsageError.",
+          "AC18 and test_ac18 depend on ctx.params still holding the parsed values (json_ True, csv True) under resilient_parsing. That is existing Click behaviour, but the document only says 'no conflict error is raised'. Add a sentence that values are parsed and stored as usual.",
+          "AC10 says it raises 'in the same way' as AC9, but it does not say whether the self-reference check also happens when the option is not given. Spell out 'even if the declaring option was not given' for AC10 too, since the test invokes with []."
+        ]
+      },
+      "test_file": "tests/test_feature_option_conflicts_with.py",
+      "ignored_changes": [
+        " M tests/test_info_dict.py"
+      ],
+      "cost_usd": 2.552,
+      "f2p": 31,
+      "p2p": 2435,
+      "reasons": [],
+      "repaired": true,
+      "mutation": {
+        "mutants": 13,
+        "killed": 12,
+        "score": 0.923
+      },
+      "harbor": {
+        "nop": {
+          "reward": 0.0,
+          "expected": 0.0,
+          "ok": true,
+          "seconds": 31
+        },
+        "oracle": {
+          "reward": 1.0,
+          "expected": 1.0,
+          "ok": true,
+          "seconds": 32
+        }
+      }
+    },
+    {
+      "task": "click-feature-duration-param-type",
+      "feature": {
+        "id": "duration-param-type",
+        "title": "`click.Duration` parameter type that parses human durations into `timedelta`",
+        "area": "parameter types & validation",
+        "interaction": "new param type",
+        "module": "src/click/types.py",
+        "summary": "Adds `click.Duration(min=None, max=None)`, which turns strings like `90s`, `1h30m`, `2d` or `1.5h` into a `datetime.timedelta`. Users no longer need to write their own parser for timeout or interval options.",
+        "rules": [
+          "Accepted units are `w`, `d`, `h`, `m`, `s` and `ms`, case-insensitive. Units can be combined in descending order (`1h30m`), and each number may have a fraction (`1.5h`).",
+          "A bare number with no unit means seconds.",
+          "A `timedelta` passed in as a value (for example from a default) is returned unchanged.",
+          "An empty string, an unknown unit, a repeated unit, units out of order, or a negative value fail with a `BadParameter` message that shows the rejected input.",
+          "Optional `min`/`max` bounds take `timedelta` values. A value outside them fails with a message that shows the bound, like `IntRange`.",
+          "The metavar is `DURATION`, and `to_info_dict` includes `min` and `max`."
+        ],
+        "why_realistic": "Timeouts and intervals are common CLI inputs. Click already ships rich types such as `DateTime`, `IntRange` and `Path`, and this type is self-contained in the same style.",
+        "not_upstream_because": "There is no duration or timedelta type in src/click/types.py, and none was added on main."
+      },
+      "status": "valid",
+      "review": {
+        "verdict": "APPROVED",
+        "test_issues": [
+          "Non-blocking: test_parse_error_not_range_error asserts that the word \"range\" does not appear in the parse-error message. The document only says a parse error is 'reported as a parse error, not a range error', and it never bans the word. A solver who wrote a message like \"'abc' is not a valid duration (expected a number in range ...)\" would fail this test. The risk is low, but the test could instead check that the message is not of the form '... is not in the range ...'.",
+          "Non-blocking: criterion 26 (no existing type changes behaviour) has no test of its own. It relies on the existing suite as regression coverage. That is acceptable because the criterion only says nothing else may change."
+        ],
+        "document_issues": [
+          "Minor: the document gives the exact range-error format (crit 17) but not the wording of the parse-error message, only that it contains the input as repr. The tests check only for the repr, so this is consistent. Saying that the parse message must not use the range-error form would make crit 19 fully checkable.",
+          "Minor: crit 10-15 say the stderr output contains the error text, but the tests check result.output, which merges stdout and stderr in current Click. These are equivalent in practice, so it is not blocking."
+        ]
+      },
+      "test_file": "tests/test_feature_duration_param_type.py",
+      "ignored_changes": [],
+      "cost_usd": 1.278,
+      "f2p": 70,
+      "p2p": 2434,
+      "reasons": [],
+      "harbor": {
+        "nop": {
+          "reward": 0.0,
+          "expected": 0.0,
+          "ok": true,
+          "seconds": 31
+        },
+        "oracle": {
+          "reward": 1.0,
+          "expected": 1.0,
+          "ok": true,
+          "seconds": 32
+        }
+      },
+      "mutation": {
+        "mutants": 20,
+        "killed": 19,
+        "score": 0.95
+      }
+    },
+    {
+      "task": "click-feature-prompt-max-attempts",
+      "feature": {
+        "id": "prompt-max-attempts",
+        "title": "Limit retries on invalid prompt input with `max_attempts`",
+        "area": "prompts & confirmation",
+        "interaction": "function kwarg",
+        "module": "src/click/termui.py",
+        "summary": "`click.prompt(..., max_attempts=3)` and `click.confirm(..., max_attempts=3)` stop asking after N invalid answers and raise `click.Abort`. Today the prompt loops forever on bad input, which hangs scripts and tests that pipe in the wrong data.",
+        "rules": [
+          "The default `max_attempts=None` keeps the current behaviour of retrying forever.",
+          "`max_attempts` must be an int of at least 1. Any other value raises `ValueError`.",
+          "Each answer that fails conversion, and each mismatched confirmation when `confirmation_prompt` is set, uses up one attempt.",
+          "The error message for each failed attempt is still printed before the next prompt.",
+          "After the last failed attempt, Click prints `Error: too many invalid attempts.` to stderr and raises `Abort`.",
+          "An empty answer that falls back to the default is valid and uses up no attempt.",
+          "Options declared with `prompt=True` accept `prompt_max_attempts=` and pass it through."
+        ],
+        "why_realistic": "A bounded number of retries is standard in CLI prompts (sudo stops after 3 tries), and it makes non-interactive misuse fail fast.",
+        "not_upstream_because": "The prompt loop in termui.py has no attempt limit, and no upstream change touches it."
+      },
+      "status": "valid",
+      "error": "agent reviewer failed: You've hit your 5-hour limit \u00b7 resets 4:10pm (Asia/Kolkata)",
+      "review": {
+        "verdict": "APPROVED",
+        "test_issues": [
+          "Non-blocking: criterion 24's default_map case (an option whose value comes from ctx.default_map must not prompt) has no test. Only the command-line, envvar and no-prompt cases are covered.",
+          "Non-blocking: criterion 20's KeyboardInterrupt path has no test. Only the EOFError path is covered (test_c20_eof_no_message).",
+          "Non-blocking: the Argument TypeError assertion in test_c27_argument_rejects also passes on the pre-change code, because Parameter.__init__ has no **kwargs. The test still fails before the change, but only through its first assertion (Option accepting prompt_max_attempts).",
+          "Non-blocking: test_c11_both_empty_no_attempt can only reach the 'both empty' path with default=\"\", so it really tests criteria 9 and 11 together. That is correct, and the test's comment says why."
+        ],
+        "document_issues": [
+          "Criterion 9 says only that a default which converts successfully uses up no attempt. test_c9_default_failing_conversion_uses_attempt depends on the opposite case: a default that fails conversion uses up one attempt. This follows from criterion 6, but stating it outright would remove any doubt.",
+          "Criterion 17 says the hidden-input masking 'stays unchanged' but does not describe it. test_c17_hidden_input_masked_in_attempt_error only requires that the raw input never appears in the output, which the existing masking already guarantees, so a solver can pass without knowing how the masking works.",
+          "Non-blocking: test_c22_bool_flag_option expects 'Sure [y/N]: ' for a '--yes/--no' flag with no default. This relies on existing Click behaviour, where Option.get_default returns False for a non-required bool flag. The document's examples do not show it, but it is not new behaviour."
+        ]
+      },
+      "test_file": "tests/test_feature_prompt_max_attempts.py",
+      "ignored_changes": [],
+      "cost_usd": 2.629,
+      "f2p": 51,
+      "p2p": 2435,
+      "reasons": [],
+      "mutation": {
+        "mutants": 18,
+        "killed": 13,
+        "score": 0.722
+      },
+      "harbor": {
+        "nop": {
+          "reward": 0.0,
+          "expected": 0.0,
+          "ok": true,
+          "seconds": 30
+        },
+        "oracle": {
+          "reward": 1.0,
+          "expected": 1.0,
+          "ok": true,
+          "seconds": 33
+        }
+      }
+    },
+    {
+      "task": "click-feature-clirunner-expect-exit-code",
+      "feature": {
+        "id": "clirunner-expect-exit-code",
+        "title": "`CliRunner.invoke(..., expected_exit_code=...)` asserts the exit status with a useful failure message",
+        "area": "testing utilities (CliRunner)",
+        "interaction": "testing API",
+        "module": "src/click/testing.py",
+        "summary": "Tests can pass `expected_exit_code=0` (or any int) to `invoke`. If the command exits with a different code, an `AssertionError` is raised that includes the command's output and the traceback of any unexpected exception. Today a failing test shows only `assert 1 == 0`.",
+        "rules": [
+          "The default `expected_exit_code=None` performs no check.",
+          "On a mismatch, the `AssertionError` message contains the expected code, the actual code, the captured stdout and stderr, and the formatted traceback when `result.exception` is not a `SystemExit`.",
+          "On a match, the normal `Result` is returned.",
+          "Also adds `Result.check_exit_code(code)`, which does the same check after the fact and returns the `Result` so calls can be chained.",
+          "It works with `catch_exceptions=True`. With `catch_exceptions=False`, an exception propagates before the check runs."
+        ],
+        "why_realistic": "Nearly every Click test asserts `result.exit_code == 0` and then has to print the output to debug a failure. This removes that boilerplate.",
+        "not_upstream_because": "The only upstream CliRunner changes are `context_settings` and `^D`/`^Z` echoing. Neither checks exit codes."
+      },
+      "status": "valid",
+      "error": "agent developer failed: You've hit your 5-hour limit \u00b7 resets 4:10pm (Asia/Kolkata)",
+      "review": {
+        "verdict": "CHANGES_REQUESTED",
+        "test_issues": [
+          "The `leave` command declares `@click.argument(\"code\")` with no type, so `code` is a str. `raise SystemExit(\"3\")` therefore has a non-integer code. Under AC10.2 the actual exit code is 1, and Click writes \"3\\n\" to stdout. In test_ac5_ac6_message_content the regex match for `3` passes only because the stdout text \"3\" appears in the message. It never checks the actual code, which is 1. An implementation that leaves the actual exit code out of the message, against AC6.1, would still pass this test. Fix: declare the argument as `type=int` (the AC10 string case can use a separate command) and assert both 0 and 3 against the codes part of the message, not against stdout.",
+          "The same str-code problem affects other tests. In test_ac4_zero_is_real_expectation, `leave [\"1\"]` exits 1 only by coincidence (a non-int code maps to 1); it never sends an integer `SystemExit(1)`. test_ac16_identical_messages tests the string path, not an ordinary integer exit. Fix: use an int-typed command so these tests exercise an ordinary integer `SystemExit` as intended.",
+          "test_ac9_empty_streams asserts only that the expected code 5 appears. AC9 says the message 'still states the expected and actual codes', but the actual code 0 is not asserted. Add a word-bounded check for 0. This is safe because stdout and stderr are empty.",
+          "test_ac8 and test_ac9 check that a code appears in the message by searching the whole message for that number on its own. This is a weak check: digits in captured output or in the traceback can match it. Prefer commands with no numeric output, or check that both numbers appear near each other.",
+          "Implementation note (not a test fault): the src diff replaces all ~796 lines of testing.py. That looks like line-ending (CRLF/LF) churn, not the ~45 lines that actually changed. The reference diff should show only the real change. The logic itself is correct: `check_exit_code` returns self on a match, builds expected/actual + stdout + stderr, and adds a `traceback.format_exception` section only for an exception that is not None and not a SystemExit. `invoke` calls it after the Result is built, and `expected_exit_code` is a named parameter, so it never reaches `**extra`. Nothing in it is hard-coded to the tests.",
+          "Pre-change failure check: OK. On the old code `expected_exit_code` reaches `Context` through `**extra` as an unexpected keyword. With catch_exceptions=True that becomes exit code 1, so test_ac1, test_ac3 and test_ac18 fail. test_ac12 and test_ac13 fail because a TypeError is raised, not ValueError. test_ac19 is a regression guard and is expected to pass both before and after the change."
+        ],
+        "document_issues": [
+          "The Docs section says `CHANGES.rst` gets an entry, but the repo's changelog is `CHANGES.md` (it is the file modified in the working tree). Correct the file name.",
+          "AC10.2 together with Click's behaviour means `SystemExit(\"<string>\")` writes the string to stdout. The document should say that this echoed text is part of the captured stdout that appears in the message. The examples would also be clearer if they used int-typed exit codes, so solvers and test authors don't mix up the echoed text with the exit code."
+        ]
+      },
+      "test_file": "tests/test_feature_clirunner_expect_exit_code.py",
+      "ignored_changes": [
+        " M CHANGES.md"
+      ],
+      "cost_usd": 2.105,
+      "f2p": 17,
+      "p2p": 2435,
+      "reasons": [],
+      "mutation": {
+        "mutants": 11,
+        "killed": 8,
+        "score": 0.727
+      },
+      "harbor": {
+        "nop": {
+          "reward": 0.0,
+          "expected": 0.0,
+          "ok": true,
+          "seconds": 31
+        },
+        "oracle": {
+          "reward": 1.0,
+          "expected": 1.0,
+          "ok": true,
+          "seconds": 32
+        }
+      }
+    },
+    {
+      "task": "click-feature-exception-hint",
+      "feature": {
+        "id": "exception-hint",
+        "title": "`ClickException(hint=...)` adds a 'Hint:' line to error output",
+        "area": "exceptions & exit codes",
+        "interaction": "exception kwarg",
+        "module": "src/click/exceptions.py",
+        "summary": "`raise click.ClickException(\"Config not found\", hint=\"Run 'app init' first.\")` prints the error and then a separate `Hint:` line, styled dimly when color is on. `UsageError` and `BadParameter` accept it too, so commands can tell users how to fix a problem without packing it into the message.",
+        "rules": [
+          "`hint` is an optional keyword on `ClickException` and all its subclasses, stored as `exc.hint`.",
+          "`show()` prints `Error: <message>` and then `Hint: <hint>` on stderr. Without a hint, the output is exactly as before.",
+          "For `UsageError`, the hint follows the error line, which in turn follows the usage and the 'Try --help' lines.",
+          "`format_message()` is unchanged. The hint is only added by `show()`.",
+          "With color on, the hint is dim and is stripped by `unstyle`. With color off, it is plain text.",
+          "Exit codes are unchanged.",
+          "`FileError` keeps its existing positional `hint` parameter for the reason, and its new `fix_hint` keyword does not change that meaning."
+        ],
+        "why_realistic": "Actionable error hints are a CLI usability best practice, as in git and cargo, and the change fits in `ClickException.show`.",
+        "not_upstream_because": "Upstream exception changes after 8.5.1 only reword how options are named (spec instead of name). Nothing adds a hint field."
+      },
+      "status": "valid",
+      "error": "agent developer failed: You've hit your 5-hour limit \u00b7 resets 4:10pm (Asia/Kolkata)",
+      "review": {
+        "verdict": "APPROVED",
+        "test_issues": [
+          "Non-blocking: test_ac16_non_tty_file_plain is weak on its own. It only checks that a StringIO buffer contains no '\\x1b', and an implementation that never styles the hint would also pass it. The color path is pinned by test_ac14_color_dim and test_ac15_unstyle_gives_plain, and the opt-out by test_ac16_context_color_false_overrides, so AC16 is still covered.",
+          "Non-blocking: test_ac5_subclasses_message_excludes_hint and test_ac18_exit_codes pick out FileError with `factory is SUBCLASS_FACTORIES[-1]`. This works, but it breaks silently if the list is reordered. Pairing each factory with its keyword name explicitly would be sturdier.",
+          "Every test was checked against a stated criterion or the public interface. None is a tautology, and each one fails on the pre-change code: either hint=/fix_hint= raises TypeError or reading `.hint` raises AttributeError. The expected outputs match what the current code prints. UsageError.show adds the 'Try' line plus a newline only when the command has a help option, so the no-help-option case gives 'Usage: cli [OPTIONS]\\n\\nError: x\\nHint: h\\n'. A string param_hint is shown unquoted, so 'Invalid value for --count: m' is right. MissingParameter gives 'Missing option --zzz.'. The AC12 test monkeypatches `click.exceptions._`, and the document allows this because it says the hint line must be built with that module-level alias.",
+          "The reference implementation is plausible and correct, with no hard-coded test answers. `_show_hint` skips the line when the hint is empty or None (AC7) and wraps it in style(dim=True), which gives the trailing reset before the newline (AC14). UsageError uses ctx.color when it has a context and show_color otherwise (AC16). NoArgsIsHelpError.show is untouched (AC3). FileError passes fix_hint through as the hint (AC19-21)."
+        ],
+        "document_issues": []
+      },
+      "test_file": "tests/test_feature_exception_hint.py",
+      "ignored_changes": [],
+      "cost_usd": 2.046,
+      "f2p": 53,
+      "p2p": 2434,
+      "reasons": [],
+      "mutation": {
+        "mutants": 3,
+        "killed": 2,
+        "score": 0.667
+      },
+      "harbor": {
+        "nop": {
+          "reward": 0.0,
+          "expected": 0.0,
+          "ok": true,
+          "seconds": 30
+        },
+        "oracle": {
+          "reward": 1.0,
+          "expected": 1.0,
+          "ok": true,
+          "seconds": 33
+        }
+      }
+    },
+    {
+      "task": "click-feature-choice-descriptions-completion",
+      "feature": {
+        "id": "choice-descriptions-completion",
+        "title": "Per-choice descriptions in `click.Choice` shown in shell completion and help",
+        "area": "shell completion",
+        "interaction": "param type kwarg",
+        "module": "src/click/types.py",
+        "summary": "`click.Choice([\"fast\", \"safe\"], descriptions={\"fast\": \"Skip checks\"})` attaches help text to each choice. Completion items carry the text as `CompletionItem.help`, so zsh and fish show it next to the candidate, and the option's help line can list it.",
+        "rules": [
+          "Every key in `descriptions` must be one of the choices, otherwise `ValueError` is raised at construction. For Enum choices, keys may be the members or their names.",
+          "`Choice.shell_complete` returns `CompletionItem(value, help=description)`. Choices without a description get `help=None`.",
+          "Case-insensitive matching behaves as before.",
+          "With `show_choices=True`, the help page lists each described choice as `name: description` on its own indented line under the option.",
+          "`to_info_dict` includes `descriptions`.",
+          "Bash completion output, which has no help field, is unchanged."
+        ],
+        "why_realistic": "The completion protocol already supports help text for each item, but Choice never fills it in. Per-choice descriptions are a common need for CLIs with mode-style options.",
+        "not_upstream_because": "Choice on main has no descriptions, and upstream made no completion changes after 8.5.1."
+      },
+      "status": "valid",
+      "review": {
+        "verdict": "APPROVED",
+        "test_issues": [
+          "Non-blocking: I could not run the hidden tests here because the sandbox asked for approval before running pytest. I checked them by reading the code. The expected help indents (24 spaces for `--mode [fast|safe]`, 23 for `--mode [RED|BLUE]`) match HelpFormatter.write_dl: first_col = min(width, col_max) + 2, the help column is current_indent + first_col, and description lines sit 2 spaces further in. The orchestrator should still run the red-before-green check with taskmode/validate.mjs before shipping the task.",
+          "Non-blocking: every test fails on the old code. HELP_CHOICE is built with `descriptions=` at module level, so importing the test file raises TypeError on 8.5.1 and all tests error out. That includes test_c19, which on its own is only a regression guard (it would pass on the old code without that import error). Its real job is to stop an implementation that adds lines when there are no descriptions, so that is acceptable.",
+          "Nit: `_complete` creates a ShellComplete instance and immediately overwrites it. The first line is dead code.",
+          "Nit: `_items(choice, incomplete=\"\", **kw)` takes `**kw` and never uses it.",
+          "Nit: test_c19's second assertion strips the options section by chained replace() calls and checks there is no ': ' left. It works, but it breaks easily: it would fail if the default `--help` text ever contained ': '. Comparing the whole output with the old version's output would be clearer."
+        ],
+        "document_issues": [
+          "Minor: criterion 16 says the lines are 'indented two spaces further than the option's help text column'. Where that column sits depends on the widest option spec in the section, not just this option. The criterion 17 example settles it for the tests (`--mode` is the widest option there), but a sentence saying the column is the shared one for the whole section would remove the guesswork.",
+          "Minor: criterion 21 ('shown as given and not reflowed') does not say how the text after a `\\n` is indented. The reference indents it to the description column. The test only checks that 'two\\n' appears, so any choice passes, but the document could say so.",
+          "Minor: criterion 14 gives the fish and zsh formats, but the exact string returned by `ShellComplete.complete()` (joined with '\\n', no trailing newline) comes from the existing Click code, not the document. A solver who reuses the existing format_completion/complete path will match it, so this is fair."
+        ],
+        "implementation_notes": [
+          "The reference is plausible and contains no hard-coded test answers. `_resolve_descriptions` reads name keys first and exact member keys second, so a member key wins (criterion 5). Unknown keys raise ValueError with repr(key) in the message. Matching uses `key in self.choices` and ignores case_sensitive and token_normalize_func (criterion 6). The result is in choice order, which gives the help order criterion 16 asks for.",
+          "shell_complete looks descriptions up by the original choice, so case-insensitive completion returns the casefolded value with the right help (criterion 12). `help=d or None` turns an empty description into None (criteria 7 and 10).",
+          "Non-blocking design risk: the help lines travel inside the help string, after a RAW_LINES_MARKER ('\\x1f\\n') that HelpFormatter.write_dl splits on. Anything else that reads Option.get_help_record() (custom formatters, sphinx-click-style doc generators, subclasses that override write_dl) will see the raw \\x1f and the description lines mixed into the help text. An explicit extra-lines channel would be sturdier. This does not affect whether the task is fair."
+        ]
+      },
+      "test_file": "tests/test_feature_choice_descriptions_completion.py",
+      "ignored_changes": [],
+      "cost_usd": 1.582,
+      "f2p": 25,
+      "p2p": 2434,
+      "reasons": [],
+      "repaired": true,
+      "mutation": {
+        "mutants": 20,
+        "killed": 19,
+        "score": 0.95
+      },
+      "harbor": {
+        "nop": {
+          "reward": 0.0,
+          "expected": 0.0,
+          "ok": true,
+          "seconds": 31
+        },
+        "oracle": {
+          "reward": 1.0,
+          "expected": 1.0,
+          "ok": true,
+          "seconds": 32
+        }
+      }
+    },
+    {
+      "task": "click-feature-context-call-on-success",
+      "feature": {
+        "id": "context-call-on-success",
+        "title": "`Context.call_on_success` runs callbacks only when the command finished without error",
+        "area": "context & invocation",
+        "interaction": "new method",
+        "module": "src/click/core.py",
+        "summary": "`ctx.call_on_success(f)` registers a callback that runs when the context closes, but only if the invocation completed normally. Examples are committing a transaction or writing a cache. `call_on_close` runs no matter what, so commands today have to track success themselves.",
+        "rules": [
+          "Callbacks run in LIFO order, before the `call_on_close` callbacks, when the context exits without an exception.",
+          "Any exception skips them: `ClickException`, `Abort`, or any other. `Exit(0)` and `SystemExit(0)` count as success and `Exit(n != 0)` as failure.",
+          "An exception raised by a success callback propagates, and the remaining success callbacks are skipped, but the close callbacks still run.",
+          "The method returns the callback, so it can be used as a decorator.",
+          "Inside a group with subcommands, each context checks its own outcome. A failing subcommand means the parent's success callbacks do not run.",
+          "Callbacks run at most once, even when the context is entered more than once."
+        ],
+        "why_realistic": "Separating commit from cleanup is a standard resource-management pattern, and it fits next to the existing `call_on_close` and `with_resource` APIs.",
+        "not_upstream_because": "No upstream change touches Context teardown or adds success-only callbacks."
+      },
+      "status": "valid",
+      "review": {
+        "verdict": "CHANGES_REQUESTED",
+        "test_issues": [
+          "AC20 is only half tested, and the requirement document has a worked example for the missing half ('Skipped callbacks are discarded': register a callback, raise ValueError in `with ctx:`, catch it, call `ctx.close()`, expect calls == []). test_ac10 only covers the case where a success callback itself fails. No test covers a callback that is skipped because the body raised or the context exited non-zero. A solver that clears `_success_callbacks` only on the success path would leave those callbacks registered, and a later `ctx.close()` would run them. That breaks AC20 and the example, yet every hidden test still passes. Fix: add the example from the document as a test, and parametrize it over at least ValueError, Exit(1) and SystemExit(2).",
+          "AC20 / AC8: the case where `ctx.exit(n)` with n != 0 discards the callbacks has no test. That close happens early, inside `exit()`. Fix: add a direct test where `ctx.exit(1)` is raised inside `with ctx:` and caught, then `ctx.close()` is called and calls must stay [].",
+          "AC8, second half: no test checks that callbacks run inside the `ctx.exit(0)` call itself rather than at the later exit of the `with` block. Fix: a direct-context test that catches Exit inside the `with ctx:` block and asserts calls == ['ok'] before the block ends. Without it, an implementation that leaves `exit()` unchanged (plain `self.close()`) and relies on the outer exit treating Exit(0) as success is not told apart for the 'early' wording. The CliRunner test passes either way. This one is optional if AC8's second sentence is dropped from the document.",
+          "Not blocking: test_ac5 asserts only `sorted(calls[1:])` for close callbacks vs. resources. That is acceptable because the document leaves their relative order to the existing `ExitStack` semantics (AC17)."
+        ],
+        "document_issues": [
+          "AC7 says a non-integer `SystemExit` code counts as failure. The reference `_is_success` uses `code == 0`, so `SystemExit(0.0)` (and `SystemExit(False)`) count as success. Either tighten the reference to `isinstance(code, int) and code == 0` (with a decision on bool), or narrow AC7's wording. No test covers this today, so it is a consistency issue, not a fairness issue.",
+          "AC9 does not say what happens when a `with_resource` context manager suppresses the exception raised by a success callback. The reference then swallows the error (`if success_error is not None and not exit_result`). Either state this explicitly or add it to Out of scope, so that no future test relies on it.",
+          "Not blocking, and the behaviour predates this change: `Context.__exit__` calls `pop_context()` after `_close_with_exception_info`. When a success callback raises, `pop_context` is skipped and the context stays on the global stack, the same as when a close callback raises today. No test depends on this. Wrapping the close in try/finally in the reference would be safer."
+        ]
+      },
+      "test_file": "tests/test_feature_context_call_on_success.py",
+      "ignored_changes": [
+        " M CHANGES.md"
+      ],
+      "cost_usd": 1.835,
+      "f2p": 39,
+      "p2p": 2436,
+      "reasons": [],
+      "mutation": {
+        "mutants": 20,
+        "killed": 16,
+        "score": 0.8
+      },
+      "harbor": {
+        "nop": {
+          "reward": 0.0,
+          "expected": 0.0,
+          "ok": true,
+          "seconds": 31
+        },
+        "oracle": {
+          "reward": 1.0,
+          "expected": 1.0,
+          "ok": true,
+          "seconds": 33
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+pytest exit code: 0
+........................................................................ [ 94%]
+........................................................................ [ 97%]
+................................................................         [100%]
+----------------- generated xml file: /logs/verifier/junit.xml -----------------
+2487 passed, 24 skipped, 31000 deselected, 1 xfailed in 3.46s
+{
+  "reward": 1.0,
+  "fail_to_pass_passing": 53,
+  "fail_to_pass_total": 53,
+  "pass_to_pass_failing": 0,
+  "pass_to_pass_total": 2434,
+  "first_regressions": [],
+  "feature_tests_not_passing": []
+}

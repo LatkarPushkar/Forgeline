@@ -1,0 +1,105 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..65f2715 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -508,6 +508,7 @@ class Context:
+         self.show_default = show_default
+ 
+         self._close_callbacks = []
++        self._success_callbacks: list[t.Callable[..., t.Any]] = []
+         self._depth = 0
+         self._parameter_source = {}
+         # Tracks whether the option that currently owns each parameter slot in
+@@ -690,8 +691,28 @@ class Context:
+         """
+         return self._exit_stack.callback(f)
+ 
++    def call_on_success(self, f: t.Callable[..., t.Any]) -> t.Callable[..., t.Any]:
++        """Register a function to be called, with no arguments, when the
++        context tears down without an error. Callbacks run in LIFO order,
++        before any :meth:`call_on_close` callback and before resources
++        registered with :meth:`with_resource` are exited.
++
++        They are skipped if an exception leaves the context, except for
++        :exc:`Exit` or :exc:`SystemExit` with a zero code. If a callback
++        raises, the remaining ones are skipped, the close callbacks still
++        run, and the exception propagates.
++
++        :param f: The function to execute on successful teardown.
++        :return: ``f``, unchanged.
++
++        .. versionadded:: 8.6
++        """
++        self._success_callbacks.append(f)
++        return f
++
+     def close(self) -> None:
+-        """Invoke all close callbacks registered with
++        """Invoke all success callbacks registered with
++        :meth:`call_on_success`, then all close callbacks registered with
+         :meth:`call_on_close`, and exit all context managers entered
+         with :meth:`with_resource`.
+         """
+@@ -702,6 +723,7 @@ class Context:
+         exc_type: type[BaseException] | None,
+         exc_value: BaseException | None,
+         tb: TracebackType | None,
++        failed: bool = False,
+     ) -> bool | None:
+         """Unwind the exit stack by calling its :meth:`__exit__` providing the exception
+         information to allow for exception handling by the various resources registered
+@@ -709,12 +731,45 @@ class Context:
+ 
+         :return: Whatever ``exit_stack.__exit__()`` returns.
+         """
++        success_error: BaseException | None = None
++
++        if not failed and self._is_success(exc_type, exc_value):
++            try:
++                while self._success_callbacks:
++                    self._success_callbacks.pop()()
++            except BaseException as e:
++                success_error = e
++                exc_type, exc_value, tb = type(e), e, e.__traceback__
++            finally:
++                # Skip any callbacks that did not get to run.
++                self._success_callbacks.clear()
++        else:
++            self._success_callbacks.clear()
++
+         exit_result = self._exit_stack.__exit__(exc_type, exc_value, tb)
+         # In case the context is reused, create a new exit stack.
+         self._exit_stack = ExitStack()
+ 
++        if success_error is not None and not exit_result:
++            raise success_error
++
+         return exit_result
+ 
++    @staticmethod
++    def _is_success(
++        exc_type: type[BaseException] | None, exc_value: BaseException | None
++    ) -> bool:
++        if exc_type is None:
++            return True
++
++        if isinstance(exc_value, Exit):
++            return exc_value.exit_code == 0
++
++        if isinstance(exc_value, SystemExit):
++            return exc_value.code is None or exc_value.code == 0
++
++        return False
++
+     @property
+     def command_path(self) -> str:
+         """The computed command path.  This is used for the ``usage``
+@@ -827,7 +882,7 @@ class Context:
+             Callbacks and context managers registered with :meth:`call_on_close`
+             and :meth:`with_resource` are closed before exiting.
+         """
+-        self.close()
++        self._close_with_exception_info(None, None, None, failed=code != 0)
+         raise Exit(code)
+ 
+     def get_usage(self) -> str:

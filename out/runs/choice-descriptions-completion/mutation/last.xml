@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="8" skipped="0" tests="25" time="0.119" timestamp="2026-12-06T16:45:37.619262+05:30" hostname="DESKTOP-IILBSER"><testcase classname="tests.test_feature_choice_descriptions_completion" name="test_c1_default_none_and_empty" file="tests\test_feature_choice_descriptions_completion.py" line="37" time="0.000" /><testcase classname="tests.test_feature_choice_descriptions_completion" name="test_c2_partial_descriptions_ok" file="tests\test_feature_choice_descriptions_completion.py" line="43" time="0.000" /><testcase classname="tests.test_feature_choice_descriptions_completion" name="test_c3_unknown_key_raises" file="tests\test_feature_choice_descriptions_completion.py" line="48" time="0.000" /><testcase classname="tests.test_feature_choice_descriptions_completion" name="test_c4_enum_member_or_name_keys" file="tests\test_feature_choice_descriptions_completion.py" line="53" time="0.000" /><testcase classname="tests.test_feature_choice_descriptions_completion" name="test_c5_member_and_name_member_wins" file="tests\test_feature_choice_descriptions_completion.py" line="61" time="0.000" /><testcase classname="tests.test_feature_choice_descriptions_completion" name="test_c6_exact_matching_ignores_case_insensitivity" file="tests\test_feature_choice_descriptions_completion.py" line="68" time="0.000" /><testcase classname="tests.test_feature_choice_descriptions_completion" name="test_c8_c9_completion_items" file="tests\test_feature_choice_descriptions_completion.py" line="73" time="0.000"><failure message="TypeError: 'NoneType' object is not iterable">def test_c8_c9_completion_items():
+        c = click.Choice(["fast", "safe"], descriptions={"fast": "Skip checks"})
+        items = _items(c)
+&gt;       assert [(i.value, i.help) for i in items] == [
+                                           ^^^^^
+            ("fast", "Skip checks"),
+            ("safe", None),
+        ]
+E       TypeError: 'NoneType' object is not iterable
+
+tests\test_feature_choice_descriptions_completion.py:77: TypeError</failure></testcase><testcase classname="tests.test_feature_choice_descriptions_completion" name="test_c10_empty_description_is_no_help" file="tests\test_feature_choice_descriptions_completion.py" line="82" time="0.000"><failure message="TypeError: 'NoneType' object is not subscriptable">def test_c10_empty_description_is_no_help():
+        c = click.Choice(["fast", "safe"], descriptions={"fast": ""})
+&gt;       assert _items(c)[0].help is None
+               ^^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not subscriptable
+
+tests\test_feature_choice_descriptions_completion.py:85: TypeError</failure></testcase><testcase classname="tests.test_feature_choice_descriptions_completion" name="test_c11_filtering_and_order" file="tests\test_feature_choice_descriptions_completion.py" line="87" time="0.000"><failure message="TypeError: 'NoneType' object is not iterable">def test_c11_filtering_and_order():
+        c = click.Choice(["bb", "ba", "ca"], descriptions={"ba": "x"})
+&gt;       assert [(i.value, i.help) for i in _items(c, "b")] == [("bb", None), ("ba", "x")]
+                                           ^^^^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not iterable
+
+tests\test_feature_choice_descriptions_completion.py:90: TypeError</failure></testcase><testcase classname="tests.test_feature_choice_descriptions_completion" name="test_c12_case_insensitive" file="tests\test_feature_choice_descriptions_completion.py" line="92" time="0.000"><failure message="TypeError: 'NoneType' object is not iterable">def test_c12_case_insensitive():
+        c = click.Choice(["Fast"], case_sensitive=False, descriptions={"Fast": "Skip"})
+        items = _items(c, "FA")
+&gt;       assert [(i.value, i.help) for i in items] == [("fast", "Skip")]
+                                           ^^^^^
+E       TypeError: 'NoneType' object is not iterable
+
+tests\test_feature_choice_descriptions_completion.py:96: TypeError</failure></testcase><testcase classname="tests.test_feature_choice_descriptions_completion" name="test_c13_enum_completion" file="tests\test_feature_choice_descriptions_completion.py" line="98" time="0.000"><failure message="TypeError: 'NoneType' object is not iterable">def test_c13_enum_completion():
+        c = click.Choice(Color, descriptions={"BLUE": "b"})
+&gt;       assert [(i.value, i.help) for i in _items(c)] == [("RED", None), ("BLUE", "b")]
+                                           ^^^^^^^^^
+E       TypeError: 'NoneType' object is not iterable
+
+tests\test_feature_choice_descriptions_completion.py:101: TypeError</failure></testcase><testcase classname="tests.test_feature_choice_descriptions_completion" name="test_c14_shell_outputs" file="tests\test_feature_choice_descriptions_completion.py" line="103" time="0.001"><failure message="TypeError: 'NoneType' object is not iterable">def test_c14_shell_outputs():
+        plain = _cmd(click.Choice(["fast", "safe"]))
+        desc = _cmd(click.Choice(["fast", "safe"], descriptions={"fast": "Skip checks"}))
+&gt;       assert _complete(desc, "bash") == _complete(plain, "bash")
+               ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_feature_choice_descriptions_completion.py:107: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_feature_choice_descriptions_completion.py:30: in _complete
+    return comp.complete()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;click.shell_completion.BashComplete object at 0x0000022C55FBAC90&gt;
+
+    def complete(self) -&gt; str:
+        """Produce the completion data to send back to the shell.
+    
+        By default this calls :meth:`get_completion_args`, gets the
+        completions, then calls :meth:`format_completion` for each
+        completion.
+        """
+        args, incomplete = self.get_completion_args()
+        completions = self.get_completions(args, incomplete)
+&gt;       out = [self.format_completion(item) for item in completions]
+                                                        ^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not iterable
+
+src\click\shell_completion.py:384: TypeError</failure></testcase><testcase classname="tests.test_feature_choice_descriptions_completion" name="test_c15_c17_help_lines" file="tests\test_feature_choice_descriptions_completion.py" line="121" time="0.002" /><testcase classname="tests.test_feature_choice_descriptions_completion" name="test_c15_undescribed_and_empty_not_listed" file="tests\test_feature_choice_descriptions_completion.py" line="130" time="0.001" /><testcase classname="tests.test_feature_choice_descriptions_completion" name="test_c16_after_default_suffix" file="tests\test_feature_choice_descriptions_completion.py" line="137" time="0.001" /><testcase classname="tests.test_feature_choice_descriptions_completion" name="test_c17_no_help_text" file="tests\test_feature_choice_descriptions_completion.py" line="146" time="0.000" /><testcase classname="tests.test_feature_choice_descriptions_completion" name="test_c15_enum_names_in_help" file="tests\test_feature_choice_descriptions_completion.py" line="155" time="0.001" /><testcase classname="tests.test_feature_choice_descriptions_completion" name="test_c18_show_choices_false" file="tests\test_feature_choice_descriptions_completion.py" line="160" time="0.001"><failure message="TypeError: 'NoneType' object is not subscriptable">def test_c18_show_choices_false():
+        c = click.Choice(["fast", "safe"], descriptions={"fast": "Skip checks"})
+        out = _help(_cmd(c, help="Run mode.", show_choices=False))
+        assert "Skip checks" not in out
+&gt;       assert _items(c)[0].help == "Skip checks"
+               ^^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not subscriptable
+
+tests\test_feature_choice_descriptions_completion.py:165: TypeError</failure></testcase><testcase classname="tests.test_feature_choice_descriptions_completion" name="test_c19_no_descriptions_help_unchanged" file="tests\test_feature_choice_descriptions_completion.py" line="167" time="0.001" /><testcase classname="tests.test_feature_choice_descriptions_completion" name="test_c20_argument_help_unlisted_completion_kept" file="tests\test_feature_choice_descriptions_completion.py" line="175" time="0.001"><failure message="TypeError: 'NoneType' object is not subscriptable">def test_c20_argument_help_unlisted_completion_kept():
+        @click.command()
+        @click.argument("m", type=HELP_CHOICE)
+        def cli(m):
+            pass
+    
+        assert "Skip checks" not in _help(cli)
+        items = HELP_CHOICE.shell_complete(click.Context(cli), cli.params[0], "")
+&gt;       assert items[0].help == "Skip checks"
+               ^^^^^^^^
+E       TypeError: 'NoneType' object is not subscriptable
+
+tests\test_feature_choice_descriptions_completion.py:184: TypeError</failure></testcase><testcase classname="tests.test_feature_choice_descriptions_completion" name="test_c21_newline_not_reflowed" file="tests\test_feature_choice_descriptions_completion.py" line="186" time="0.001" /><testcase classname="tests.test_feature_choice_descriptions_completion" name="test_c22_info_dict" file="tests\test_feature_choice_descriptions_completion.py" line="193" time="0.000" /><testcase classname="tests.test_feature_choice_descriptions_completion" name="test_c23_command_info_dict" file="tests\test_feature_choice_descriptions_completion.py" line="204" time="0.000" /><testcase classname="tests.test_feature_choice_descriptions_completion" name="test_c24_unchanged_messages" file="tests\test_feature_choice_descriptions_completion.py" line="211" time="0.001" /><testcase classname="tests.test_feature_choice_descriptions_completion" name="test_c25_positional_compat_and_attribute" file="tests\test_feature_choice_descriptions_completion.py" line="221" time="0.000" /></testsuite></testsuites>

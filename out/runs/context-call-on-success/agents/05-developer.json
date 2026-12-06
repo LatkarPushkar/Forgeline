@@ -1,0 +1,182 @@
+{
+  "prompt": "TASK-FACTORY MODE. The reviewer requested changes to your feature work in this working directory.\n            Fix them (tests in tests/test_feature_context_call_on_success.py, implementation in src/click/ only), keep the suite green\n            (PYTHONPATH=src \"C:/Users/PushKar/Desktop/forgeline-click/work/venv-click/Scripts/python.exe\" -m pytest -p no:cacheprovider -q), then reply with a short summary.\n            REVIEWER: {\n  \"verdict\": \"CHANGES_REQUESTED\",\n  \"test_issues\": [\n    \"test_ac10_ran_callbacks_not_rerun: the second assert checks that the skipped callback 'a' (registered before the failing callback, so it never ran) does not run on a later ctx.close(). No acceptance criterion says this. AC9 says callbacks that have not yet run are 'skipped', AC10 covers only callbacks that already ran, and AC13/AC16 cover callbacks that 'already ran'. A solver could keep skipped callbacks registered for the next normal close and still meet every stated criterion, yet fail this test. Fix the document (see document_issues) or remove that assert.\",\n    \"test_ac17_no_success_callbacks_unchanged also passes on the pre-change code because it never calls call_on_success. A regression guard is fine to keep, but it adds nothing to the fail-before/pass-after proof. Count it as a non-gating regression test, or make it check that close callbacks still run in LIFO order next to a context that has had success callbacks.\",\n    \"test_ac6 parametrizes SystemExit('msg') as a failure. AC7 does say 'any n != 0' is a failure, which covers a string code, but AC6 only says 'non-zero code', which most readers take to mean an integer. Either list SystemExit('msg') explicitly in AC6/AC7 or drop that parameter.\",\n    \"test_ac5 only checks sorted(calls[1:]). That is correct, since AC5 does not order close callbacks against resources. Note that it therefore pins nothing about AC17's ordering claim.\"\n  ],\n  \"document_issues\": [\n    \"The document does not say what happens to success callbacks that are skipped, whether by a body exception (AC6), a non-zero exit (AC7/AC8) or a failing success callback (AC9). The tests (test_ac10) and the reference (_success_callbacks.clear() on both branches) assume every teardown discards all registered success callbacks, whether they ran or not, so a later close() or exit never runs them. Add an AC such as: 'Every teardown cycle, successful or not, consumes all success callbacks registered before it; callbacks skipped because of a failure are discarded and never run on a later close.'\",\n    \"AC7 should name non-integer SystemExit codes (for example SystemExit('msg')) as failures, because a test depends on it.\",\n    \"Reference note: ctx.exit(code) now calls _close_with_exception_info(..., failed=code != 0) before raising Exit. That is consistent with AC8, but the document does not say that ctx.exit closes the context early, so success callbacks run inside exit() and not at the outer __exit__. The tests don't observe the difference, so this is not blocking.\",\n    \"Reference diff hygiene: the working copy of src/click/core.py has CRLF line endings and HEAD has LF, so the supplied diff is a whole-file rewrite (-3825/+3880) that is unreviewable and got cut off. The real change is +57/-2 (git diff --stat). Normalize the file back to LF before freezing the task, or the task's patch will rewrite every line.\"\n  ]\n}\n            CURRENT REQUIREMENT DOCUMENT (the contract):\n            # `Context.call_on_success` runs callbacks only when the command finished without error\n\n## Background\n`Context.call_on_close` registers cleanup callbacks that run when a context closes, whether the command succeeded or failed. A command that wants to do something only after a successful run has to track success itself. Examples are committing a transaction or writing a cache file. There is currently no supported way to say \"run this only if nothing went wrong\". Users work around it with flags set at the end of the command body, which breaks when subcommands, `Exit`, or `Abort` are involved.\n\n## User story\nAs a command author, I want to register callbacks that run only if the invocation completed without error, so that I can commit work on success and still rely on `call_on_close` for unconditional cleanup, without tracking success manually.\n\n## Acceptance criteria\n\n1. `ctx.call_on_success(f)` registers `f` as a success callback on `ctx`. Registering does not call `f`.\n2. `f` is called with no arguments. Its return value is ignored.\n3. When the context exits normally (the `with ctx:` block, or command invocation through `main`, raises nothing), each registered success callback is called exactly once.\n4. Several success callbacks run in LIFO order. The last one registered runs first. Example: registering A, B, C gives the call order C, B, A.\n5. All success callbacks run before any `call_on_close` callback and before any resource registered with `with_resource` is exited. Success callbacks run before the close callbacks no matter the order in which the two kinds were registered.\n6. Any exception that leaves the context body skips all success callbacks. This covers:\n   - `click.ClickException` and its subclasses, such as `UsageError`, `BadParameter` and `MissingParameter`\n   - `click.Abort`\n   - `click.exceptions.Exit` with a non-zero code\n   - `SystemExit` with a non-zero code\n   - any other exception, such as `ValueError` or `KeyboardInterrupt`\n\n   The `call_on_close` callbacks still run in every one of these cases, as today.\n7. `click.exceptions.Exit` with code 0 counts as success, so the success callbacks run. `SystemExit(0)` and `SystemExit(None)` also count as success. `Exit(n)` and `SystemExit(n)` with any integer `n != 0` count as failure and skip the callbacks. A `SystemExit` whose code is not an integer, such as `SystemExit(\"msg\")`, also counts as failure and skips the callbacks.\n8. A command that calls `ctx.exit()` or `ctx.exit(0)` runs its success callbacks. A command that calls `ctx.exit(1)`, `ctx.fail(...)` or `ctx.abort()` does not. `ctx.exit(code)` closes the context early, before the `Exit` exception is raised, so the success callbacks (when the code is 0) run inside the `exit()` call itself and not at the later exit of the enclosing `with` block.\n9. If a success callback raises an exception:\n   - the exception propagates out of the context exit\n   - the success callbacks that have not yet run are skipped\n   - all `call_on_close` callbacks and `with_resource` exits still run\n   - the exception reaches the caller as if the body had raised it. Under `main` in standalone mode, it is handled like any other exception from the command.\n10. Callbacks that already ran before the failing callback stay run. They are not run again.\n11. `call_on_success(f)` returns `f` itself, unchanged, so it works as a decorator. A function decorated this way keeps its name, and calling it directly behaves normally.\n12. Each context checks only its own outcome. For a group with a subcommand:\n    - If the subcommand finishes normally, success callbacks registered on the subcommand context and on the group context both run. The subcommand's run when the subcommand context closes, and the group's when the group context closes.\n    - If the subcommand raises or exits non-zero, the subcommand's success callbacks do not run, and the parent's success callbacks do not run either. The exception propagates through the parent context's exit.\n    - A failure in the group's own callback does not retroactively affect a subcommand context that has already closed.\n13. Success callbacks run at most once. If the context is entered more than once (nested `with ctx:`, or re-entered with `ctx.scope()`), teardown happens only when the outermost exit is reached, and the callbacks run once at that point. After they have run, they are not run again by a later `ctx.close()` or a later exit of the same context.\n14. `ctx.close()` called directly, with no exception in flight, counts as a normal completion. It runs the success callbacks first, then the close callbacks, and each at most once.\n15. `ctx.scope(cleanup=False)` does not run success callbacks on exit, because it does not close the context. Success callbacks remain registered until the real close.\n16. When the context is reused after closing (a new teardown cycle begins), callbacks registered after the previous close are run in the next normal close. Callbacks from an earlier cycle that already ran are not run again.\n17. A context with no success callbacks behaves exactly as before. Existing `call_on_close` and `with_resource` semantics, ordering and exception handling are unchanged.\n18. `call_on_success` raises no error when called on a context that has already closed. The callback is simply run at the next normal close.\n19. A success callback may itself call `ctx.call_on_close(...)`. The close callback it registers runs during the same teardown. A success callback may also call `ctx.call_on_success(...)`. The behaviour of the latter is unspecified, and tests must not depend on it.\n20. Every teardown cycle, successful or not, consumes all success callbacks registered before it. Callbacks skipped because of a failure (a body exception, a non-zero exit, or a failing success callback) are discarded and never run on a later close. Only callbacks registered after that teardown can run at a later normal close, as described in AC16 and AC18.\n\n## Public interface\n- `click.Context.call_on_success(self, f: Callable[..., Any]) -> Callable[..., Any]`\n  - Lives in `click.core.Context`, in the same place and style as `call_on_close`.\n  - Parameter `f`: a callable taking no arguments. It has no default and is required.\n  - Returns `f`.\n  - No new top-level export is needed. It is reachable through the existing `click.Context`.\n- No change to the signatures of `call_on_close`, `with_resource`, `close` or `scope`.\n- The docs should list the new method next to `call_on_close`, with a `versionadded` note for the next release. The changelog should have an entry.\n\n## Examples\n\n**Commit on success, cleanup always**\n```python\nimport click\nfrom click.testing import CliRunner\n\n@click.command()\n@click.option(\"--fail\", is_flag=True)\n@click.pass_context\ndef cli(ctx, fail):\n    ctx.call_on_close(lambda: click.echo(\"close\"))\n    ctx.call_on_success(lambda: click.echo(\"commit\"))\n    if fail:\n        raise click.ClickException(\"boom\")\n    click.echo(\"work\")\n\nr = CliRunner().invoke(cli, [])\n# r.output == \"work\\ncommit\\nclose\\n\"; r.exit_code == 0\n\nr = CliRunner().invoke(cli, [\"--fail\"])\n# r.output == \"close\\nError: boom\\n\"; r.exit_code == 1\n```\nFor the failing run, the `Error:` line goes to stderr. When stderr is mixed into the output, the order is `close` and then the error line.\n\n**LIFO order and decorator use**\n```python\n@click.command()\n@click.pass_context\ndef cli(ctx):\n    @ctx.call_on_success\n    def a():\n        click.echo(\"a\")\n\n    @ctx.call_on_success\n    def b():\n        click.echo(\"b\")\n\n# invoke -> output \"b\\na\\n\", exit code 0\n```\n\n**Exit codes**\n```python\n@click.command()\n@click.argument(\"code\", type=int)\n@click.pass_context\ndef cli(ctx, code):\n    ctx.call_on_success(lambda: click.echo(\"ok\"))\n    ctx.exit(code)\n\n# invoke(cli, [\"0\"]) -> output \"ok\\n\", exit_code 0\n# invoke(cli, [\"3\"]) -> output \"\",     exit_code 3\n```\n\n**Group with subcommand**\n```python\n@click.group()\n@click.pass_context\ndef cli(ctx):\n    ctx.call_on_success(lambda: click.echo(\"group ok\"))\n\n@cli.command()\n@click.option(\"--fail\", is_flag=True)\n@click.pass_context\ndef sub(ctx, fail):\n    ctx.call_on_success(lambda: click.echo(\"sub ok\"))\n    if fail:\n        raise click.Abort()\n\n# invoke(cli, [\"sub\"])          -> \"sub ok\\ngroup ok\\n\", exit 0\n# invoke(cli, [\"sub\", \"--fail\"]) -> neither line printed; exit_code 1, output \"Aborted!\\n\"\n```\n\n**Failing success callback**\n```python\n@click.command()\n@click.pass_context\ndef cli(ctx):\n    ctx.call_on_close(lambda: click.echo(\"close\"))\n    ctx.call_on_success(lambda: click.echo(\"first\"))   # registered first, runs last\n    def bad():\n        raise RuntimeError(\"x\")\n    ctx.call_on_success(bad)                           # runs first and raises\n\n# invoke(cli, []) -> \"first\" is never printed, \"close\" is printed,\n# result.exception is the RuntimeError, exit_code == 1\n```\n\n**At most once**\n```python\nctx = click.Context(click.Command(\"x\"))\ncalls = []\nctx.call_on_success(lambda: calls.append(1))\nwith ctx:\n    with ctx:\n        pass\nctx.close()\n# calls == [1]\n```\n\n**Skipped callbacks are discarded**\n```python\nctx = click.Context(click.Command(\"x\"))\ncalls = []\nctx.call_on_success(lambda: calls.append(1))\ntry:\n    with ctx:\n        raise ValueError(\"boom\")\nexcept ValueError:\n    pass\nctx.close()\n# calls == []  (the callback was skipped by the failure and discarded; the later close does not run it)\n```\n\n## Out of scope\n- A callback registered for failure only, or one that receives the exception or outcome.\n- Passing arguments to the callbacks (`*args`, `**kwargs`).\n- Changing `call_on_close`, `with_resource` or `close`, other than the interaction described above.\n- Any change to how `main` maps exceptions to exit codes or messages.\n- Interleaving success callbacks with resources registered through `with_resource`. They always run before the resources exit.\n- Async callbacks, thread-safety guarantees, and removing or unregistering a callback.",
+  "duration_api_ms": 12884,
+  "stop_reason": "end_turn",
+  "session_id": "ca4262f0-b638-4540-aede-ed12beefae3f",
+  "total_cost_usd": 0.19011889999999998,
+  "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 39822,
+    "cache_read_input_tokens": 164489,
+    "output_tokens": 1437,
+    "output_tokens_details": {
+      "thinking_tokens": 143
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 39822,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 451,
+        "cache_read_input_tokens": 68701,
+        "cache_creation_input_tokens": 900,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 900
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 6,
+      "outputTokens": 1437,
+      "cacheReadInputTokens": 164489,
+      "cacheCreationInputTokens": 39822,
+      "webSearchRequests": 0,
+      "costUSD": 0.19011889999999998,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 143,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 39822,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 3,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I fixed the one reviewer item that needed a code change, and the full suite passes (2397 passed, 102 skipped, 1 xfailed).\n\n- **Line endings:** I converted `src/click/core.py` back to LF. The diff against HEAD is now +57/\u22122 instead of a whole-file rewrite. Git warns that it may convert the file back to CRLF the next time it touches it, so check `git diff --stat` again before you freeze the task.\n- **`test_ac17`:** I renamed it to `test_ac17_close_callbacks_unchanged_lifo`. It now registers two close callbacks and a success callback, and asserts the order `ok, close2, close1`. It also keeps the old check that close callbacks still run when the body raises. Unlike the old version, it fails on the pre-change code.\n- **Other test issues:** The updated requirement document already covers them, so I left those tests alone.\n  - `test_ac10`'s second assert is now backed by AC20.\n  - `test_ac6`'s `SystemExit(\"msg\")` case is now listed in AC7.\n  - `test_ac5` is unchanged; as the reviewer noted, it pins nothing about AC17's ordering claim, and the new `test_ac17` now covers that.\n- **Implementation:** `core.py` needed no behavior change. Its success-callback clearing on both branches already matches AC20.",
+  "ttft_ms": 3441,
+  "type": "result",
+  "duration_ms": 21685,
+  "uuid": "00c041f5-f455-4849-a35a-e5c57a41b5b3",
+  "ttft_stream_ms": 2179,
+  "time_to_request_ms": 319,
+  "time_to_request_phases_ms": {
+    "other": 8,
+    "system_prompt": 31,
+    "resume_other": 0,
+    "process_user_input": 3,
+    "input_attachments": 155,
+    "input_hooks": 2,
+    "conversation_append": 0,
+    "tool_pool_refresh": 4,
+    "init_message": 21,
+    "init_frame_send": 7,
+    "engine_pickup": 1,
+    "loop_entry": 13,
+    "message_prep": 4,
+    "model_config_wait": 2,
+    "autocompact": 2,
+    "request_announcements": 12,
+    "query_setup": 1,
+    "model_gates": 0,
+    "tool_schema_build": 42,
+    "message_normalization": 1,
+    "client_creation": 3,
+    "request_build": 7
+  },
+  "turn_start_resume_kind": "none",
+  "process_turn_index": 0,
+  "time_to_request_loop_lag_ms": 62,
+  "time_to_request_cpu_ms": 390,
+  "time_to_request_major_faults": 13474,
+  "input_attachments_detail": {
+    "slowest_producer": "at_mentioned_files",
+    "slowest_producer_ms": 113,
+    "cpu_ms": 172,
+    "major_faults": 5390,
+    "setup_ms": 1,
+    "prompt_producers_ms": 115,
+    "ambient_start_ms": 4,
+    "ambient_wait_ms": 30,
+    "render_ms": 2,
+    "producers": 42,
+    "token_counts": 0
+  },
+  "tool_schema_build_detail": {
+    "betas_ms": 0,
+    "waits_ms": 29,
+    "placement_ms": 2,
+    "render_ms": 9,
+    "after_ms": 1,
+    "other_ms": 1,
+    "tools": 13,
+    "new_schemas": 13
+  },
+  "message_normalization_detail": {
+    "before_ms": 0,
+    "normalize_ms": 1,
+    "images_ms": 0,
+    "post_process_ms": 0,
+    "after_ms": 0,
+    "other_ms": 0,
+    "messages": 12,
+    "wire_messages": 2
+  },
+  "request_build_detail": {
+    "records_ms": 0,
+    "system_ms": 1,
+    "headers_ms": 1,
+    "cache_break_record_ms": 1,
+    "plans_ms": 1,
+    "retry_setup_ms": 0,
+    "sent_build_ms": 3,
+    "record_attempt_ms": 0,
+    "other_ms": 0,
+    "sent_build_safety_context_ms": 0,
+    "sent_build_cache_breakpoints_ms": 0,
+    "sent_build_surrogate_scan_ms": 1
+  },
+  "first_content_frame_ms": 2179,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2026-12-29T23:12:47.065Z",
+  "_agent": "developer",
+  "_model": "sonnet",
+  "_seconds": 23
+}

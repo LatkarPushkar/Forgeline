@@ -1,0 +1,182 @@
+{
+  "prompt": "TASK-FACTORY MODE (not a factory run: no Jira, no git commits, no pushes, no deploys).\n    You are implementing a NEW feature in pallets/click (working directory, release 8.5.1).\n    The requirement document is below; it is the contract.\n\n    # Per-choice descriptions in `click.Choice`, shown in shell completion and help\n\n## Background\n`click.Choice` restricts a value to a fixed set, but each choice is only a bare string. The shell completion protocol already lets every `CompletionItem` carry a `help` string, and zsh and fish display it next to the candidate. `Choice.shell_complete` never fills it in, so mode-style options such as `--mode fast|safe` cannot explain their values. The help page has no place to explain them either.\n\n## User story\nAs a CLI author, I want to attach a short description to each choice of a `click.Choice` so that users see what each value means in shell completion (zsh, fish) and in `--help`.\n\n## Acceptance criteria\n\n### Construction and validation\n1. `click.Choice` accepts a new optional keyword argument `descriptions`. Its default is `None`, which means no descriptions. With `descriptions=None` or `descriptions={}`, every behaviour is identical to Click 8.5.1.\n2. `descriptions` is a mapping from a choice to its description string. `Choice([\"fast\", \"safe\"], descriptions={\"fast\": \"Skip checks\"})` constructs without error. Not every choice needs a description.\n3. If any key in `descriptions` is not one of the choices, construction raises `ValueError`. Example: `Choice([\"fast\", \"safe\"], descriptions={\"slow\": \"x\"})` raises `ValueError`. The message names the offending key, for example it contains `'slow'`.\n4. For choices that are `enum.Enum` members, a key may be the member itself (`Color.RED`) or the member's name as a string (`\"RED\"`). Both forms are equivalent, and a valid key of either form never raises. A string that is neither a member name nor a choice raises `ValueError`.\n5. If a member and its name are both given as keys, the construction does not fail. The result has one description per choice, and the member key takes precedence.\n6. Key matching at construction is exact against the original choices (or enum member names). It is not subject to `case_sensitive` or `token_normalize_func`. With `case_sensitive=False`, `descriptions={\"FAST\": \"x\"}` for choices `[\"fast\"]` still raises `ValueError`.\n7. Description values are used as given. An empty string is treated as having no description for completion, in the same way as `None` (see criterion 10), and it is not listed in help (see criterion 15).\n\n### Shell completion\n8. `Choice.shell_complete(ctx, param, incomplete)` returns `CompletionItem` objects. A choice with a description is returned as `CompletionItem(value, help=description)`. A choice without one is returned with `help=None`.\n9. Example: for `Choice([\"fast\", \"safe\"], descriptions={\"fast\": \"Skip checks\"})` and `incomplete=\"\"`, the result is, in order, `[CompletionItem(\"fast\", help=\"Skip checks\"), CompletionItem(\"safe\", help=None)]`.\n10. A choice with an empty-string description gets `help=None`.\n11. Filtering and ordering are unchanged. Only choices whose normalized value starts with `incomplete` are returned, in the original choice order.\n12. Case-insensitive matching behaves as before. With `case_sensitive=False` and `descriptions={\"fast\": \"Skip checks\"}`, `incomplete=\"FA\"` returns one item. Its `value` is the normalized (casefolded) form `\"fast\"` and its `help` is `\"Skip checks\"`. The description lookup uses the original choice, not the normalized text.\n13. For Enum choices, the completion `value` is the member name, as today, and `help` is the description keyed by the member or by its name.\n14. Bash completion output is unchanged. Bash has no help field, so the output for the same program is byte-for-byte identical with or without descriptions. Zsh output uses the description as the help line. For fish, the output is `plain,<value>\\t<description>`. For choices without a description, zsh and fish output is unchanged from today.\n\n### Help page\n15. When `show_choices=True` (the default) on an option whose type is a `Choice` with at least one non-empty description, `--help` lists each described choice on its own line under that option's help entry. Each line has the form `name: description`. `name` is the normalized choice value shown in the metavar, which is the enum member's name for enums. Choices without a description, or with an empty one, are not listed.\n16. The lines appear after the option's help text, including any `[default: ...]` / `[required]` suffix. They appear in the order of `choices`. Each line is indented two spaces further than the option's help text column. The lines are never merged into one paragraph, and they do not appear on the option's first line.\n17. Example: for `--mode [fast|safe]` with help `Run mode.` and `descriptions={\"fast\": \"Skip checks\", \"safe\": \"Run all checks\"}`, the entry is:\n    ```\n      --mode [fast|safe]  Run mode.\n                            fast: Skip checks\n                            safe: Run all checks\n    ```\n    If the option has no help text of its own, the choice lines still appear under the option, and the first line of the entry is the option spec alone.\n18. With `show_choices=False`, no choice descriptions are shown in the help page. The help is identical to a choice with no descriptions. Completion still returns the descriptions.\n19. A `Choice` with no descriptions produces help output identical to Click 8.5.1.\n20. Arguments (`click.argument`) are unchanged. Their help line does not list descriptions, but completion help is still provided.\n21. Description text containing `\\n` is shown as given and not reflowed. Callers should pass single-line text. Completion for fish and zsh already collapses newlines.\n\n### Introspection\n22. `Choice.to_info_dict()` includes a `\"descriptions\"` key. It is a plain `dict` mapping each described choice to its description. For Enum choices the keys are the same member or name keys the caller supplied, normalized to the member. It is `{}` when none were given. Existing keys (`choices`, `case_sensitive`, and the base keys) are unchanged.\n23. A `Command.to_info_dict()` containing such an option carries the `descriptions` entry inside the option's `type` dict.\n\n### Other behaviours\n24. Conversion, error messages (`'x' is not one of 'fast', 'safe'.`), missing-value messages, metavar, `repr` and prompts are unchanged by `descriptions`.\n25. `Choice.descriptions` is readable as a public attribute after construction. It is a mapping keyed by the original choice objects. An empty mapping means no descriptions.\n\n## Public interface\n- `click.Choice(choices: Iterable[T], case_sensitive: bool = True, descriptions: Mapping[T | str, str] | None = None)`. It lives in `click.types.Choice` and is already exported as `click.Choice`.\n- `descriptions`: optional. Keys are choices (or Enum member names). Values are `str`. It is keyword-capable and is the last parameter, so existing positional calls still work.\n- Attribute: `Choice.descriptions: Mapping[T, str]`.\n- `Choice.to_info_dict()` gains `\"descriptions\"` (the type dict `ChoiceInfoDict` gains `descriptions`).\n- `Choice.shell_complete` keeps its signature. Only the `help` of the returned items changes.\n- Raises `ValueError` for an unknown key.\n- No new top-level exports.\n\n## Examples\n\nCompletion:\n```python\nimport click\nfrom click.shell_completion import ShellComplete\n\n@click.command()\n@click.option(\"--mode\", type=click.Choice(\n    [\"fast\", \"safe\"], descriptions={\"fast\": \"Skip checks\"}))\ndef cli(mode): ...\n\nctx = click.Context(cli)\nitems = click.Choice([\"fast\", \"safe\"],\n                     descriptions={\"fast\": \"Skip checks\"}).shell_complete(\n    ctx, cli.params[0], \"\")\n# [CompletionItem('fast', help='Skip checks'), CompletionItem('safe', help=None)]\n```\nFish output for `--mode \"\"` completion:\n```\nplain,fast\tSkip checks\nplain,safe\n```\nZsh output (type, value, help per item):\n```\nplain\nfast\nSkip checks\nplain\nsafe\n_\n```\nBash output:\n```\nplain,fast\nplain,safe\n```\n\nHelp:\n```python\n@click.command()\n@click.option(\"--mode\", type=click.Choice(\n    [\"fast\", \"safe\"],\n    descriptions={\"fast\": \"Skip checks\", \"safe\": \"Run all checks\"}),\n    help=\"Run mode.\")\ndef cli(mode): ...\n```\n`CliRunner().invoke(cli, [\"--help\"]).output` contains:\n```\n  --mode [fast|safe]  Run mode.\n                        fast: Skip checks\n                        safe: Run all checks\n```\n\nError:\n```python\nclick.Choice([\"fast\", \"safe\"], descriptions={\"slow\": \"x\"})\n# ValueError: ... 'slow' ...\n```\n\nInfo dict:\n```python\nclick.Choice([\"a\", \"b\"], descriptions={\"a\": \"A\"}).to_info_dict()[\"descriptions\"]\n# {'a': 'A'}\n```\n\n## Out of scope\n- Descriptions for other types (`IntRange`, `Path`, etc.), or for `click.Choice` used through `click.prompt` text.\n- Translating descriptions, or other localisation changes.\n- Changing the bash completion script or protocol.\n- Wrapping, markup or styling of descriptions beyond the plain `name: description` lines.\n- Listing descriptions in the usage line, in error messages, or in `Argument` help.\n- Runtime validation of the description text beyond requiring strings.\n\n    Do exactly this:\n    1. Implement the feature in src/click/ only (export new public names from src/click/__init__.py if\n       the document says `click.<name>`). Keep every existing behaviour and public signature working.\n    2. Write the feature tests in ONE new file: tests/test_feature_choice_descriptions_completion.py. Use pytest and click.testing.CliRunner.\n       - One or more tests per acceptance criterion, named after it; assert exact outputs/values/exit codes.\n       - Test only behaviour the document states. No network, no sleeps, no OS-specific paths.\n       - Every test must FAIL on the code as it was before your change (no tautologies, no tests that\n         only check that something exists while passing today).\n       - Do not edit any existing test file. Warnings are errors in this suite (filterwarnings=error).\n    3. Run the whole suite and fix everything until it is green:  PYTHONPATH=src \"C:/Users/PushKar/Desktop/forgeline-click/work/venv-click/Scripts/python.exe\" -m pytest -p no:cacheprovider -q\n    4. Reply with a short summary: files changed, tests written (count), suite result.",
+  "duration_api_ms": 112419,
+  "stop_reason": "end_turn",
+  "session_id": "2bf10f2b-d2eb-41d7-bffa-474366124726",
+  "total_cost_usd": 0.572005,
+  "usage": {
+    "input_tokens": 44,
+    "cache_creation_input_tokens": 64178,
+    "cache_read_input_tokens": 1765250,
+    "output_tokens": 13868,
+    "output_tokens_details": {
+      "thinking_tokens": 2380
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 64178,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 744,
+        "cache_read_input_tokens": 93218,
+        "cache_creation_input_tokens": 739,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 739
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 44,
+      "outputTokens": 13868,
+      "cacheReadInputTokens": 1765250,
+      "cacheCreationInputTokens": 64178,
+      "webSearchRequests": 0,
+      "costUSD": 0.572005,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 2380,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 64178,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 26,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "`click.Choice` now takes `descriptions`, and the full suite is green except one existing test, `tests/test_info_dict.py::test_parameter[Choice ParamType]`. It fails because criterion 22 requires `Choice.to_info_dict()` to always include a `\"descriptions\"` key (`{}` when none are given). That test's expected dict doesn't list the key. You told me not to edit existing tests, so I left it. It needs `\"descriptions\": {}` added to its expected dict.\n\nThe final run was 2380 passed, 102 skipped, 1 xfailed, 1 failed.\n\n**Files changed**\n- `src/click/types.py`:\n  - `descriptions` is a new last parameter, and `Choice.descriptions` is a public attribute.\n  - Unknown keys raise `ValueError` naming the key.\n  - Enum members and their names are both accepted as keys, and the member key wins when both are given.\n  - `to_info_dict` includes `descriptions`.\n  - `shell_complete` fills in `help` (empty strings become `None`).\n  - I also added a small helper, `Choice.get_description_lines`, that builds the `name: description` lines for help.\n- `src/click/core.py`: `Option.get_help_record` appends the choice lines when `show_choices` is on and the type is a `Choice`. `Argument` is untouched.\n- `src/click/formatting.py`: `write_dl` writes those lines on their own lines under the option's help, indented two spaces past the help column. They are never reflowed, and they appear even when the option has no help text.\n- `tests/test_feature_choice_descriptions_completion.py`: new file with 25 tests covering criteria 1\u201325. They check the exact bash, fish and zsh output, the exact help layout, info dicts, and unchanged error messages.\n\nI ran the new test file against the pre-change `src/` by stashing the source changes. It failed at collection with a `TypeError`, because the old `Choice.__init__` has no `descriptions` argument. I did not check test by test that each would fail on the old code.\n\nThe help lines are passed to `write_dl` through a private marker string (`RAW_LINES_MARKER`) appended to the second column. Anything that calls `get_help_record` directly will see that marker in the returned text.",
+  "ttft_ms": 2787,
+  "type": "result",
+  "duration_ms": 139745,
+  "uuid": "1e68ddd4-74ad-4822-9c9c-d40834a47830",
+  "ttft_stream_ms": 2077,
+  "time_to_request_ms": 264,
+  "time_to_request_phases_ms": {
+    "other": 10,
+    "system_prompt": 21,
+    "resume_other": 0,
+    "process_user_input": 4,
+    "input_attachments": 120,
+    "input_hooks": 3,
+    "conversation_append": 1,
+    "tool_pool_refresh": 5,
+    "init_message": 19,
+    "init_frame_send": 4,
+    "engine_pickup": 1,
+    "loop_entry": 9,
+    "message_prep": 5,
+    "model_config_wait": 1,
+    "autocompact": 3,
+    "request_announcements": 10,
+    "query_setup": 1,
+    "model_gates": 1,
+    "tool_schema_build": 27,
+    "message_normalization": 2,
+    "client_creation": 5,
+    "request_build": 12
+  },
+  "turn_start_resume_kind": "none",
+  "process_turn_index": 0,
+  "time_to_request_loop_lag_ms": 43,
+  "time_to_request_cpu_ms": 344,
+  "time_to_request_major_faults": 11362,
+  "input_attachments_detail": {
+    "slowest_producer": "at_mentioned_files",
+    "slowest_producer_ms": 66,
+    "cpu_ms": 110,
+    "major_faults": 4626,
+    "setup_ms": 0,
+    "prompt_producers_ms": 67,
+    "ambient_start_ms": 6,
+    "ambient_wait_ms": 43,
+    "render_ms": 2,
+    "producers": 42,
+    "token_counts": 0
+  },
+  "tool_schema_build_detail": {
+    "betas_ms": 0,
+    "waits_ms": 14,
+    "placement_ms": 1,
+    "render_ms": 11,
+    "after_ms": 1,
+    "other_ms": 0,
+    "tools": 13,
+    "new_schemas": 13
+  },
+  "message_normalization_detail": {
+    "before_ms": 0,
+    "normalize_ms": 2,
+    "images_ms": 0,
+    "post_process_ms": 0,
+    "after_ms": 0,
+    "other_ms": 0,
+    "messages": 12,
+    "wire_messages": 2
+  },
+  "request_build_detail": {
+    "records_ms": 0,
+    "system_ms": 2,
+    "headers_ms": 1,
+    "cache_break_record_ms": 2,
+    "plans_ms": 2,
+    "retry_setup_ms": 0,
+    "sent_build_ms": 4,
+    "record_attempt_ms": 1,
+    "other_ms": 0,
+    "sent_build_safety_context_ms": 0,
+    "sent_build_cache_breakpoints_ms": 1,
+    "sent_build_surrogate_scan_ms": 0
+  },
+  "first_content_frame_ms": 2077,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2026-12-29T23:12:47.065Z",
+  "_agent": "developer",
+  "_model": "sonnet",
+  "_seconds": 141
+}

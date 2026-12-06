@@ -1,0 +1,45 @@
+schema_version = "1.4"
+artifacts = []
+
+[task]
+name = "forgeline/click-feature-context-call-on-success"
+version = "1.0.0"
+description = "`ctx.call_on_success(f)` registers a callback that runs when the context closes, but only if the invocation completed normally. Examples are committing a transaction or writing a cache. `call_on_close` runs no matter what, so commands today have to track success themselves."
+authors = [{ name = "Forgeline Task Factory" }]
+keywords = ["click", "python", "feature", "context"]
+
+[metadata]
+repo = "pallets/click"
+repo_url = "https://github.com/pallets/click"
+base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+base_ref = "8.5.1"
+license = "BSD-3-Clause"
+language = "python"
+test_runner = "pytest"
+task_type = "feature"
+feature_area = "context & invocation"
+interaction = "new method"
+fail_to_pass_count = 39
+pass_to_pass_count = 2436
+generator = "forgeline-task-factory"
+upstream_main_checked = "08b803cf32ceb2ae6a772c62d5da42757a897d44"
+
+[verifier]
+timeout_sec = 900.0
+environment_mode = "shared"
+collect = []
+
+[verifier.env]
+
+[agent]
+timeout_sec = 3600.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 1200.0
+os = "linux"
+mcp_servers = []
+
+[environment.env]
+
+[solution.env]

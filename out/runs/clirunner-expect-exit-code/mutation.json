@@ -1,0 +1,95 @@
+{
+  "mutants": 11,
+  "killed": 8,
+  "score": 0.727,
+  "results": [
+    {
+      "file": "src/click/testing.py",
+      "line": 290,
+      "operator": "and-to-or",
+      "original": ":exc:`AssertionError` whose message holds the expected and actual",
+      "mutant": ":exc:`AssertionError` whose message holds the expected or actual",
+      "killed": false
+    },
+    {
+      "file": "src/click/testing.py",
+      "line": 291,
+      "operator": "and-to-or",
+      "original": "codes, the captured stdout and stderr, and the traceback of the",
+      "mutant": "codes, the captured stdout or stderr, and the traceback of the",
+      "killed": false
+    },
+    {
+      "file": "src/click/testing.py",
+      "line": 298,
+      "operator": "negate-if",
+      "original": "if code == self.exit_code:",
+      "mutant": "if not (code == self.exit_code):",
+      "killed": true
+    },
+    {
+      "file": "src/click/testing.py",
+      "line": 298,
+      "operator": "eq-to-ne",
+      "original": "if code == self.exit_code:",
+      "mutant": "if code != self.exit_code:",
+      "killed": true
+    },
+    {
+      "file": "src/click/testing.py",
+      "line": 299,
+      "operator": "return-none",
+      "original": "return self",
+      "mutant": "return None",
+      "killed": true
+    },
+    {
+      "file": "src/click/testing.py",
+      "line": 305,
+      "operator": "negate-if",
+      "original": "if exc is not None and not isinstance(exc, SystemExit):",
+      "mutant": "if not (exc is not None and not isinstance(exc, SystemExit)):",
+      "killed": true
+    },
+    {
+      "file": "src/click/testing.py",
+      "line": 305,
+      "operator": "and-to-or",
+      "original": "if exc is not None and not isinstance(exc, SystemExit):",
+      "mutant": "if exc is not None or not isinstance(exc, SystemExit):",
+      "killed": true
+    },
+    {
+      "file": "src/click/testing.py",
+      "line": 308,
+      "operator": "drop-raise",
+      "original": "raise AssertionError(\"\\n\".join(parts))",
+      "mutant": "pass",
+      "killed": true
+    },
+    {
+      "file": "src/click/testing.py",
+      "line": 656,
+      "operator": "and-to-or",
+      "original": ":exc:`AssertionError` with the output and any traceback on a",
+      "mutant": ":exc:`AssertionError` with the output or any traceback on a",
+      "killed": false
+    },
+    {
+      "file": "src/click/testing.py",
+      "line": 776,
+      "operator": "negate-if",
+      "original": "if expected_exit_code is not None:",
+      "mutant": "if not (expected_exit_code is not None):",
+      "killed": true
+    },
+    {
+      "file": "src/click/testing.py",
+      "line": 779,
+      "operator": "return-none",
+      "original": "return result",
+      "mutant": "return None",
+      "killed": true
+    }
+  ]
+}

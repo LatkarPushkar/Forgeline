@@ -1,0 +1,167 @@
+{
+  "mutants": 20,
+  "killed": 16,
+  "score": 0.8,
+  "results": [
+    {
+      "file": "src/click/core.py",
+      "line": 697,
+      "operator": "and-to-or",
+      "original": "before any :meth:`call_on_close` callback and before resources",
+      "mutant": "before any :meth:`call_on_close` callback or before resources",
+      "killed": false
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 701,
+      "operator": "or-to-and",
+      "original": ":exc:`Exit` or :exc:`SystemExit` with a zero code. If a callback",
+      "mutant": ":exc:`Exit` and :exc:`SystemExit` with a zero code. If a callback",
+      "killed": false
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 703,
+      "operator": "and-to-or",
+      "original": "run, and the exception propagates.",
+      "mutant": "run, or the exception propagates.",
+      "killed": false
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 711,
+      "operator": "return-none",
+      "original": "return f",
+      "mutant": "return None",
+      "killed": true
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 726,
+      "operator": "false-true",
+      "original": "failed: bool = False,",
+      "mutant": "failed: bool = True,",
+      "killed": true
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 736,
+      "operator": "negate-if",
+      "original": "if not failed and self._is_success(exc_type, exc_value):",
+      "mutant": "if not (not failed and self._is_success(exc_type, exc_value)):",
+      "killed": true
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 736,
+      "operator": "and-to-or",
+      "original": "if not failed and self._is_success(exc_type, exc_value):",
+      "mutant": "if not failed or self._is_success(exc_type, exc_value):",
+      "killed": true
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 753,
+      "operator": "negate-if",
+      "original": "if success_error is not None and not exit_result:",
+      "mutant": "if not (success_error is not None and not exit_result):",
+      "killed": true
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 753,
+      "operator": "and-to-or",
+      "original": "if success_error is not None and not exit_result:",
+      "mutant": "if success_error is not None or not exit_result:",
+      "killed": true
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 754,
+      "operator": "drop-raise",
+      "original": "raise success_error",
+      "mutant": "pass",
+      "killed": true
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 763,
+      "operator": "true-false",
+      "original": "return True",
+      "mutant": "return False",
+      "killed": true
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 763,
+      "operator": "return-none",
+      "original": "return True",
+      "mutant": "return None",
+      "killed": true
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 765,
+      "operator": "negate-if",
+      "original": "if isinstance(exc_value, Exit):",
+      "mutant": "if not (isinstance(exc_value, Exit)):",
+      "killed": true
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 766,
+      "operator": "eq-to-ne",
+      "original": "return exc_value.exit_code == 0",
+      "mutant": "return exc_value.exit_code != 0",
+      "killed": true
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 766,
+      "operator": "return-none",
+      "original": "return exc_value.exit_code == 0",
+      "mutant": "return None",
+      "killed": true
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 768,
+      "operator": "negate-if",
+      "original": "if isinstance(exc_value, SystemExit):",
+      "mutant": "if not (isinstance(exc_value, SystemExit)):",
+      "killed": true
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 769,
+      "operator": "eq-to-ne",
+      "original": "return exc_value.code is None or exc_value.code == 0",
+      "mutant": "return exc_value.code is None or exc_value.code != 0",
+      "killed": true
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 769,
+      "operator": "or-to-and",
+      "original": "return exc_value.code is None or exc_value.code == 0",
+      "mutant": "return exc_value.code is None and exc_value.code == 0",
+      "killed": true
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 771,
+      "operator": "false-true",
+      "original": "return False",
+      "mutant": "return True",
+      "killed": true
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 771,
+      "operator": "return-none",
+      "original": "return False",
+      "mutant": "return None",
+      "killed": false
+    }
+  ]
+}

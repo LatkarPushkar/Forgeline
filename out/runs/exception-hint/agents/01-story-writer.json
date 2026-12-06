@@ -1,0 +1,182 @@
+{
+  "prompt": "TASK-FACTORY MODE (not a factory run: no Jira, no Confluence, no files to write).\n    The repository in your working directory is pallets/click at release 8.5.1. A developer will\n    implement the feature below; another engineer must be able to build it from your document alone.\n\n    FEATURE: {\n  \"id\": \"exception-hint\",\n  \"title\": \"`ClickException(hint=...)` adds a 'Hint:' line to error output\",\n  \"area\": \"exceptions & exit codes\",\n  \"interaction\": \"exception kwarg\",\n  \"module\": \"src/click/exceptions.py\",\n  \"summary\": \"`raise click.ClickException(\\\"Config not found\\\", hint=\\\"Run 'app init' first.\\\")` prints the error and then a separate `Hint:` line, styled dimly when color is on. `UsageError` and `BadParameter` accept it too, so commands can tell users how to fix a problem without packing it into the message.\",\n  \"rules\": [\n    \"`hint` is an optional keyword on `ClickException` and all its subclasses, stored as `exc.hint`.\",\n    \"`show()` prints `Error: <message>` and then `Hint: <hint>` on stderr. Without a hint, the output is exactly as before.\",\n    \"For `UsageError`, the hint follows the error line, which in turn follows the usage and the 'Try --help' lines.\",\n    \"`format_message()` is unchanged. The hint is only added by `show()`.\",\n    \"With color on, the hint is dim and is stripped by `unstyle`. With color off, it is plain text.\",\n    \"Exit codes are unchanged.\",\n    \"`FileError` keeps its existing positional `hint` parameter for the reason, and its new `fix_hint` keyword does not change that meaning.\"\n  ],\n  \"why_realistic\": \"Actionable error hints are a CLI usability best practice, as in git and cargo, and the change fits in `ClickException.show`.\",\n  \"not_upstream_because\": \"Upstream exception changes after 8.5.1 only reword how options are named (spec instead of name). Nothing adds a hint field.\"\n}\n\n    Read the relevant code first. Then write the requirement document as Markdown, in this order:\n    # <title>\n    ## Background            (what users cannot do today, 2-4 sentences)\n    ## User story            (As a ... I want ... so that ...)\n    ## Acceptance criteria   (numbered, each one observable and testable: inputs -> exact outputs,\n                              messages, exit codes, exceptions; include edge cases and errors)\n    ## Public interface      (exact names, parameters with types and defaults, where it lives\n                              (module / class), how it is exported (e.g. `click.<name>`))\n    ## Examples              (small CLI programs and the exact output, using click.testing.CliRunner semantics)\n    ## Out of scope\n    Rules: describe behaviour, never implementation (no code for the body, no private helper names);\n    every rule the tests could check must be stated; keep existing behaviour unchanged unless a criterion\n    says otherwise. Reply with ONLY the Markdown document.",
+  "duration_api_ms": 39199,
+  "stop_reason": "end_turn",
+  "session_id": "c6214a2e-3ef1-4d5d-81ed-93a90e75edf5",
+  "total_cost_usd": 0.21951970000000004,
+  "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 39252,
+    "cache_read_input_tokens": 86937,
+    "output_tokens": 5381,
+    "output_tokens_details": {
+      "thinking_tokens": 835
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 39252,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 5261,
+        "cache_read_input_tokens": 59671,
+        "cache_creation_input_tokens": 6847,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 6847
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 4,
+      "outputTokens": 5381,
+      "cacheReadInputTokens": 86937,
+      "cacheCreationInputTokens": 39252,
+      "webSearchRequests": 0,
+      "costUSD": 0.21951970000000004,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 835,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 39252,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 2,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "# `ClickException(hint=...)` adds a \"Hint:\" line to error output\n\n## Background\nWhen a command fails with a `ClickException`, Click prints one line, `Error: <message>`. A usage error also prints the usage and \"Try ... --help\" lines first. An author who wants to tell the user how to fix the problem has to put that advice into the message itself. That mixes what went wrong with what to do next, and it changes the message text that `format_message()` and `str(exc)` return. Click has no way to attach a separate, styled remedy to an error.\n\n## User story\nAs a command-line application author, I want to attach an optional hint to any Click exception so that users see a distinct \"Hint:\" line with advice on how to fix the problem, without my having to put that advice in the error message.\n\n## Acceptance criteria\n\n### Construction and storage\n1. `ClickException` accepts an optional keyword argument `hint` (default `None`). `ClickException(\"m\", hint=\"h\").hint == \"h\"`.\n2. Without a hint, `ClickException(\"m\").hint is None`.\n3. `hint` is keyword-only on every `ClickException` subclass in `click.exceptions`, so it cannot be passed positionally. Every subclass stores the value as the attribute `hint`. The subclasses are `UsageError`, `BadParameter`, `MissingParameter`, `NoSuchOption`, `NoSuchCommand`, `BadOptionUsage`, `BadArgumentUsage`, `NoArgsIsHelpError` and `FileError`.\n   - `UsageError(\"m\", ctx, hint=\"h\")` stores `\"h\"`.\n   - `BadParameter(\"m\", ctx=None, param=None, param_hint=None, hint=\"h\")` stores `\"h\"`. The existing `param_hint` argument still names the parameter. It is unrelated to `hint` and keeps its meaning.\n   - `MissingParameter`, `NoSuchOption`, `NoSuchCommand` and `BadOptionUsage` accept `hint=` in addition to their existing parameters, which keep their meaning and order.\n   - `BadArgumentUsage` accepts `hint=` like `UsageError`.\n   - `NoArgsIsHelpError(ctx, hint=...)` accepts and stores the keyword, but its `show()` output is unchanged. It prints only the help text and never prints a hint line.\n4. Existing positional and keyword calls without `hint` behave exactly as before, including the default `exit_code` values.\n5. `str(exc)`, `exc.message` and `exc.format_message()` never include the hint. For example, `ClickException(\"m\", hint=\"h\").format_message() == \"m\"` and `str(...) == \"m\"`. This holds for every subclass, including `BadParameter` (\"Invalid value for ...: m\"), `MissingParameter`, `NoSuchOption` and `NoSuchCommand`, whose messages keep their \"did you mean\" suffix. The text of `format_message()` is unchanged by this feature.\n\n### Output of `show()`\n6. `ClickException.show()` with a hint writes two lines to stderr, or to the `file` argument when one is given. The first is `Error: <format_message()>`. The second is `Hint: <hint>`. Each line ends with a newline, and the error line comes before the hint line. Example: `Error: Config not found\\nHint: Run 'app init' first.\\n`.\n7. Without a hint, `show()` output is byte-for-byte identical to the current output. This covers `hint=None`, a missing keyword, and an empty-string hint (`hint=\"\"`). An empty-string hint produces no `Hint:` line, but the attribute still holds `\"\"`.\n8. For `UsageError` and its subclasses that have a context, the output order is:\n   1. the usage text,\n   2. the `Try '<command path> --help' for help.` line (only when the command has a help option, as today),\n   3. the blank-line spacing exactly as it is today,\n   4. the `Error: ...` line,\n   5. the `Hint: <hint>` line last.\n\n   Without a hint, the output is unchanged.\n9. For a `UsageError` with no context (`ctx=None`), `show()` prints only `Error: <message>` followed by `Hint: <hint>`. There is no usage line and no \"Try\" line.\n10. For `BadParameter` and `MissingParameter`, the error line uses their formatted message (such as `Invalid value for '--count': ...`). The hint line follows it, and `param_hint` never appears on the hint line.\n11. A hint containing several lines is printed as given. The text `Hint: ` precedes the first line, and no further prefix or indentation is added to later lines.\n12. `Hint:` is the label for the prefix. It is looked up through the same translation mechanism as `Error:`. In the default untranslated locale the text is exactly `Hint: `, followed by the hint text.\n13. For `FileError`, the hint line follows `Error: Could not open file '<name>': <reason>`. See criterion 19 for the hint's source.\n\n### Color\n14. When color is on, the hint line is styled dim, meaning ANSI dim (`\\x1b[2m`) with a reset at the end. The whole line, \"Hint:\" prefix included, is dim. The error line keeps its current styling, which is none.\n15. Applying `click.unstyle` to the whole stderr output with color on gives exactly the plain text of criteria 6 and 8. For example, `unstyle` removes the dim codes and leaves `Hint: Run 'app init' first.`.\n16. When color is off, the output has no ANSI escape sequences and equals the plain text of criteria 6 and 8. Color is off when `color=False` is passed to the runner or context, or when the output stream is not a terminal and color is not forced. The hint line follows the same color decision as the error line it accompanies. That is the context's `color` setting for `UsageError` with a context, and the color setting resolved when the exception was constructed for all other exceptions.\n17. With `CliRunner`, `color=False` is the default, so output captured by default is plain text. `CliRunner.invoke(..., color=True)` keeps the dim codes in the captured output.\n\n### Exit codes and flow\n18. Exit codes are unchanged by `hint`. They stay 1 for `ClickException`, `FileError` and any subclass that does not override the code. They stay 2 for `UsageError` and its subclasses, including `BadParameter`, `MissingParameter`, `NoSuchOption`, `NoSuchCommand`, `BadOptionUsage` and `BadArgumentUsage`. Raising an exception with a hint from a command callback in standalone mode prints the hint and exits with that code. In `standalone_mode=False` the exception propagates unchanged and `exc.hint` is still available. The hint is not printed in that mode, because `show()` is not called.\n\n### FileError\n19. `FileError(filename, hint=None, *, fix_hint=None)` keeps its existing second positional parameter `hint`. That parameter is still the reason that is placed in the message, and its behavior is unchanged. A `None` reason still gives the message `unknown error`, and the message is still `Could not open file '<name>': <reason>`.\n20. The new keyword `fix_hint` is the remedy shown on the `Hint:` line. It is stored as `exc.hint`, so `FileError(\"a.txt\", \"no such file\", fix_hint=\"Check the path.\").hint == \"Check the path.\"`. `format_message()` still contains only the reason. Without `fix_hint`, `exc.hint is None`. In particular, the positional reason is never mistaken for the hint, and `FileError(\"a.txt\", \"denied\").hint is None`.\n21. The `fix_hint` keyword is keyword-only. Its output behavior otherwise follows criteria 6, 7 and 14\u201316.\n\n### Subclassing\n22. A user subclass of `ClickException` that overrides `__init__` and calls `super().__init__(message, hint=...)` gets the hint behavior. A user subclass that overrides `format_message()` gets the overridden text on the error line and the hint on the hint line. A user subclass that does not accept or pass `hint` still works as it does today and has `exc.hint is None`.\n\n## Public interface\n- Module `click.exceptions`. The classes are already exported on the `click` package under the same names (`click.ClickException`, `click.UsageError`, `click.BadParameter`, `click.MissingParameter`, `click.NoSuchOption`, `click.FileError` and so on). No new top-level name is added.\n- `ClickException.__init__(self, message: str, *, hint: str | None = None) -> None`. The instance gets the public attribute `hint: str | None`.\n- `UsageError.__init__(self, message: str, ctx: Context | None = None, *, hint: str | None = None)`.\n- `BadParameter.__init__(self, message, ctx=None, param=None, param_hint=None, *, hint: str | None = None)`.\n- `MissingParameter.__init__(self, message=None, ctx=None, param=None, param_hint=None, param_type=None, *, hint: str | None = None)`.\n- `NoSuchOption.__init__(self, option_name, message=None, possibilities=None, ctx=None, *, hint: str | None = None)`.\n- `NoSuchCommand.__init__(self, command_name, message=None, possibilities=None, ctx=None, *, hint: str | None = None)`.\n- `BadOptionUsage.__init__(self, option_name, message, ctx=None, *, hint: str | None = None)`.\n- `BadArgumentUsage` has the same signature as `UsageError`.\n- `NoArgsIsHelpError.__init__(self, ctx, *, hint: str | None = None)`.\n- `FileError.__init__(self, filename: str, hint: str | None = None, *, fix_hint: str | None = None)`. Here `hint` is the positional reason, and `exc.hint` holds the value of `fix_hint`.\n- `show(self, file=None)` keeps its signature on all of these classes.\n\n## Examples\n\n**1. Plain `ClickException` with a hint**\n```python\nimport click\nfrom click.testing import CliRunner\n\n@click.command()\ndef cli():\n    raise click.ClickException(\"Config not found\", hint=\"Run 'app init' first.\")\n\nr = CliRunner().invoke(cli, [])\n# r.exit_code == 1\n# r.output ==\n# Error: Config not found\n# Hint: Run 'app init' first.\n```\nThis assumes `CliRunner` with stderr mixed into `output`, as in the default runner. With `color=True` on the runner, `r.output` is `Error: Config not found\\n\\x1b[2mHint: Run 'app init' first.\\x1b[0m\\n`, and `click.unstyle(r.output)` gives the plain text shown above.\n\n**2. Without a hint, unchanged**\n```python\nraise click.ClickException(\"Config not found\")\n# exit code 1, output: Error: Config not found\n```\n\n**3. `UsageError` with a hint**\n```python\n@click.command()\ndef cli():\n    ctx = click.get_current_context()\n    raise click.UsageError(\"Need a target.\", ctx, hint=\"Pass --target NAME.\")\n\nr = CliRunner().invoke(cli, [])\n# r.exit_code == 2\n# r.output ==\n# Usage: cli [OPTIONS]\n# Try 'cli --help' for help.\n#\n# Error: Need a target.\n# Hint: Pass --target NAME.\n```\n\n**4. `BadParameter` in a callback**\n```python\ndef check(ctx, param, value):\n    if value < 1:\n        raise click.BadParameter(\"must be positive\", hint=\"Use a value of 1 or more.\")\n    return value\n\n@click.command()\n@click.option(\"--count\", type=int, callback=check)\ndef cli(count): ...\n\nr = CliRunner().invoke(cli, [\"--count\", \"0\"])\n# r.exit_code == 2\n# r.output ==\n# Usage: cli [OPTIONS]\n# Try 'cli --help' for help.\n#\n# Error: Invalid value for '--count': must be positive\n# Hint: Use a value of 1 or more.\n```\n\n**5. `FileError` with a reason and a fix hint**\n```python\nraise click.FileError(\"a.txt\", \"no such file\", fix_hint=\"Check the path.\")\n# exit code 1\n# Error: Could not open file 'a.txt': no such file\n# Hint: Check the path.\n```\n\n**6. Message and hint stay separate**\n```python\ne = click.ClickException(\"m\", hint=\"h\")\nassert e.format_message() == \"m\" and str(e) == \"m\" and e.hint == \"h\"\n```\n\n## Out of scope\n- Hints for exceptions that are not `ClickException` subclasses, such as `Abort` and `Exit`.\n- Automatic hints that Click generates itself. Examples are the \"Did you mean\" suggestions and any hint added by `Context.fail`.\n- A new `Context.fail(..., hint=...)` parameter.\n- Hint support in help text, prompts or the `Parameter` and `Option` constructors.\n- Configurable hint styling, such as a different color or label text.\n- Wrapping long hints, indenting or reformatting multi-line hints, and Markdown or rich formatting inside hints.\n- Showing the hint when `standalone_mode=False`.\n- Translating the hint text itself. Only the `Hint:` label is translatable.\n- Changes to exit codes or to the text of existing error messages.",
+  "ttft_ms": 3866,
+  "type": "result",
+  "duration_ms": 39756,
+  "uuid": "525185a3-3df2-4ddb-b86f-42cbdea44fb5",
+  "ttft_stream_ms": 3662,
+  "time_to_request_ms": 435,
+  "time_to_request_phases_ms": {
+    "other": 14,
+    "system_prompt": 39,
+    "resume_other": 2,
+    "process_user_input": 4,
+    "input_attachments": 28,
+    "input_hooks": 4,
+    "conversation_append": 0,
+    "tool_pool_refresh": 10,
+    "init_message": 29,
+    "init_frame_send": 6,
+    "engine_pickup": 2,
+    "loop_entry": 16,
+    "message_prep": 9,
+    "model_config_wait": 2,
+    "autocompact": 3,
+    "request_announcements": 208,
+    "query_setup": 1,
+    "model_gates": 1,
+    "tool_schema_build": 34,
+    "message_normalization": 3,
+    "client_creation": 7,
+    "request_build": 13
+  },
+  "turn_start_resume_kind": "none",
+  "process_turn_index": 0,
+  "time_to_request_loop_lag_ms": 121,
+  "time_to_request_cpu_ms": 859,
+  "time_to_request_major_faults": 8438,
+  "input_attachments_detail": {
+    "slowest_producer": "skill_listing",
+    "slowest_producer_ms": 18,
+    "cpu_ms": 31,
+    "major_faults": 1007,
+    "setup_ms": 1,
+    "prompt_producers_ms": 1,
+    "ambient_start_ms": 4,
+    "ambient_wait_ms": 18,
+    "render_ms": 2,
+    "producers": 42,
+    "token_counts": 0
+  },
+  "tool_schema_build_detail": {
+    "betas_ms": 1,
+    "waits_ms": 8,
+    "placement_ms": 4,
+    "render_ms": 19,
+    "after_ms": 2,
+    "other_ms": 0,
+    "tools": 13,
+    "new_schemas": 13
+  },
+  "message_normalization_detail": {
+    "before_ms": 0,
+    "normalize_ms": 3,
+    "images_ms": 0,
+    "post_process_ms": 0,
+    "after_ms": 0,
+    "other_ms": 0,
+    "messages": 12,
+    "wire_messages": 2
+  },
+  "request_build_detail": {
+    "records_ms": 1,
+    "system_ms": 2,
+    "headers_ms": 0,
+    "cache_break_record_ms": 2,
+    "plans_ms": 2,
+    "retry_setup_ms": 0,
+    "sent_build_ms": 5,
+    "record_attempt_ms": 1,
+    "other_ms": 0,
+    "sent_build_safety_context_ms": 0,
+    "sent_build_cache_breakpoints_ms": 1,
+    "sent_build_surrogate_scan_ms": 1
+  },
+  "first_content_frame_ms": 3663,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2026-12-29T23:12:47.065Z",
+  "_agent": "story-writer",
+  "_model": "sonnet",
+  "_seconds": 41
+}

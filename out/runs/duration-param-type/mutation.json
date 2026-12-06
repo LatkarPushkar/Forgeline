@@ -1,0 +1,167 @@
+{
+  "mutants": 20,
+  "killed": 19,
+  "score": 0.95,
+  "results": [
+    {
+      "file": "src/click/types.py",
+      "line": 613,
+      "operator": "and-to-or",
+      "original": "Units are ``w``, ``d``, ``h``, ``m``, ``s`` and ``ms`` (case-insensitive),",
+      "mutant": "Units are ``w``, ``d``, ``h``, ``m``, ``s`` or ``ms`` (case-insensitive),",
+      "killed": false
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 627,
+      "operator": "return-none",
+      "original": "return {\"min\": self.min, \"max\": self.max, **super().to_info_dict()}",
+      "mutant": "return None",
+      "killed": true
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 630,
+      "operator": "return-none",
+      "original": "return \"DURATION\"",
+      "mutant": "return None",
+      "killed": true
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 633,
+      "operator": "negate-if",
+      "original": "if _BARE_NUMBER_RE.fullmatch(value):",
+      "mutant": "if not (_BARE_NUMBER_RE.fullmatch(value)):",
+      "killed": true
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 634,
+      "operator": "return-none",
+      "original": "return timedelta(seconds=float(value))",
+      "mutant": "return None",
+      "killed": true
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 638,
+      "operator": "negate-if",
+      "original": "if match is None or not value:",
+      "mutant": "if not (match is None or not value):",
+      "killed": true
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 638,
+      "operator": "or-to-and",
+      "original": "if match is None or not value:",
+      "mutant": "if match is None and not value:",
+      "killed": true
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 646,
+      "operator": "return-none",
+      "original": "return timedelta(**parts)",
+      "mutant": "return None",
+      "killed": true
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 651,
+      "operator": "negate-if",
+      "original": "if isinstance(value, timedelta):",
+      "mutant": "if not (isinstance(value, timedelta)):",
+      "killed": true
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 659,
+      "operator": "negate-if",
+      "original": "if parsed is None:",
+      "mutant": "if not (parsed is None):",
+      "killed": true
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 668,
+      "operator": "lt-to-le",
+      "original": "if (self.min is not None and rv < self.min) or (",
+      "mutant": "if (self.min is not None and rv <= self.min) or (",
+      "killed": true
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 668,
+      "operator": "and-to-or",
+      "original": "if (self.min is not None and rv < self.min) or (",
+      "mutant": "if (self.min is not None or rv < self.min) or (",
+      "killed": true
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 669,
+      "operator": "gt-to-ge",
+      "original": "self.max is not None and rv > self.max",
+      "mutant": "self.max is not None and rv >= self.max",
+      "killed": true
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 669,
+      "operator": "and-to-or",
+      "original": "self.max is not None and rv > self.max",
+      "mutant": "self.max is not None or rv > self.max",
+      "killed": true
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 679,
+      "operator": "return-none",
+      "original": "return rv",
+      "mutant": "return None",
+      "killed": true
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 682,
+      "operator": "negate-if",
+      "original": "if self.min is None:",
+      "mutant": "if not (self.min is None):",
+      "killed": true
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 683,
+      "operator": "return-none",
+      "original": "return f\"x<={self.max}\"",
+      "mutant": "return None",
+      "killed": true
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 685,
+      "operator": "negate-if",
+      "original": "if self.max is None:",
+      "mutant": "if not (self.max is None):",
+      "killed": true
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 686,
+      "operator": "return-none",
+      "original": "return f\"x>={self.min}\"",
+      "mutant": "return None",
+      "killed": true
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 688,
+      "operator": "return-none",
+      "original": "return f\"{self.min}<=x<={self.max}\"",
+      "mutant": "return None",
+      "killed": true
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "reward": 1.0,
+  "fail_to_pass_passing": 31,
+  "fail_to_pass_total": 31,
+  "pass_to_pass_failing": 0,
+  "pass_to_pass_total": 2435,
+  "first_regressions": [],
+  "feature_tests_not_passing": []
+}

@@ -1,0 +1,20 @@
+{
+  "reward": 0.0,
+  "fail_to_pass_passing": 0,
+  "fail_to_pass_total": 39,
+  "pass_to_pass_failing": 0,
+  "pass_to_pass_total": 2436,
+  "first_regressions": [],
+  "feature_tests_not_passing": [
+    "tests/test_feature_context_call_on_success.py::test_ac10_ran_callbacks_not_rerun",
+    "tests/test_feature_context_call_on_success.py::test_ac11_returns_f_decorator",
+    "tests/test_feature_context_call_on_success.py::test_ac12_group_failure",
+    "tests/test_feature_context_call_on_success.py::test_ac12_group_success",
+    "tests/test_feature_context_call_on_success.py::test_ac12_parent_failure_does_not_affect_closed_child",
+    "tests/test_feature_context_call_on_success.py::test_ac13_at_most_once",
+    "tests/test_feature_context_call_on_success.py::test_ac13_scope_reentry",
+    "tests/test_feature_context_call_on_success.py::test_ac14_close_runs_success_then_close",
+    "tests/test_feature_context_call_on_success.py::test_ac15_scope_no_cleanup",
+    "tests/test_feature_context_call_on_success.py::test_ac16_reuse_after_close"
+  ]
+}

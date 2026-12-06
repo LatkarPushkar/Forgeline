@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "C:\\Users\\PushKar\\Desktop\\forgeline-click\\out\\tasks\\click-feature-clirunner-expect-exit-code"
+    },
+    "trial_name": "click-feature-clirunner-expect-e__3KbpC2v",
+    "trials_dir": "C:\\Users\\PushKar\\Desktop\\forgeline-click\\out\\harbor\\click-feature-clirunner-expect-exit-code\\nop\\2026-12-06__16-39-07",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "2aa62258-9a3d-4d16-a7b5-3655508e7f40"
+}

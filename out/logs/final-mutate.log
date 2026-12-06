@@ -1,0 +1,7 @@
+[16:45:37] [choice-descriptions-completion] mutation: 19/20 mutants killed
+[16:45:44] [clirunner-expect-exit-code] mutation: 8/11 mutants killed
+[16:45:59] [context-call-on-success] mutation: 16/20 mutants killed
+[16:46:17] [duration-param-type] mutation: 19/20 mutants killed
+[16:46:19] [exception-hint] mutation: 2/3 mutants killed
+[16:46:27] [option-conflicts-with] mutation: 12/13 mutants killed
+[16:46:40] [prompt-max-attempts] mutation: 13/18 mutants killed

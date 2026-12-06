@@ -1,0 +1,182 @@
+{
+  "prompt": "You are the product analyst of a coding-task factory. The repository in your working directory is\n    pallets/click (a Python toolkit for command-line interfaces) checked out at release 8.5.1\n    (commit cf19179e8e2fd54c601378cec9e0d21bb12b6fb1). Read the code (src/click/) and the tests (tests/) first.\n\n    Propose 10 NEW features a real Click maintainer could accept: each one adds behaviour or changes\n    existing behaviour in a way a user would notice. Rules:\n    - NO bug fixes, NO refactors, NO documentation-only or typing-only changes, NO security exploits.\n    - Each must be implementable in roughly 30 to 150 lines of library code in src/click/ and fully\n      testable offline with pytest and click.testing.CliRunner (no network, no real terminal, no OS-specific behaviour).\n    - It must NOT already exist at this commit, and must NOT be something upstream already did after it.\n      Upstream main since this release (do not propose these or anything overlapping):\n    ---\n    08b803c Python 3.11 cleanups (#3921)\n34e513b Drop `Sentinel.__copy__` and `__deepcopy__`, test its `object()` values\n8847720 Use `t.Self` and `catch_warnings()` filter arguments\ne38188e Drop support for Python 3.10 (#3920)\n8d0cd41 The parameter receives an open file object, not a path (#3918)\na46a95c Help pages no longer break a line within a hyphenated word (#3902)\na2b9b2f Drop support for Python 3.10\ncad9755 The parameter receives an open file object, not a path\n7996a89 Help pages no longer break a line within a hyphenated word\n8abb77a Merge stable into main (#3911)\n2e2fcd5 Document Click UI scope and direction (#3898)\nfdb65f4 Add `context_settings` parameter to `CliRunner.invoke` (#3896)\ne57387d Add Python 3.15 to the test matrix (#3909)\ndd149eb Merge stable into main (#3910)\n831a687 Merge branch 'main' into stable\n57d9ac6 Release 8.5.1 (#3908)\n94ad94f Document Click UI scope and give `click-contrib` its own section\n90a2973 Add `context_settings` parameter to `CliRunner.invoke`\n40134e1 Add Python 3.15 to the test matrix\nac0e297 Print `\\x04` and `\\x1a` input bytes as `^D` and `^Z` in `CliRunner` (#3878)\nf8c5a8e Print `\\x04` and `\\x1a` input bytes as `^D` and `^Z` in `CliRunner`\n2247b35 Add `Parameter.spec` and deprecate `human_readable_name` (#3877)\n9f0bcdf Add `Parameter.spec` and deprecate `human_readable_name`\n06b2a67 Deprecate parameter names that are: not a Python identifier, or a Python Keyword, or not lower-cased (#3866)\nb90faad Deprecate a parameter name that Click 9.0 will refuse or lower case\na59f7c6 Start 8.6.0.\n3cbaa76 Merge stable into main (#3876)\n6aabf09 Stable (#3851)\n\n    Unreleased changelog on main:\n     8.6.0\n\nUnreleased\n\n- Drop support for Python 3.10. {pr}`3920` {pr}`3921`\n- A parameter name that is not a valid Python identifier, or that is a Python\n  keyword, is deprecated and raises `TypeError` in Click 9.0. {pr}`3866`\n- An {class}`Option` name written as a Python identifier is deprecated when it\n  is not already lower-cased. {pr}`3866`\n- Add {attr}`Parameter.spec`, which returns how the user spells the parameter on\n  the command line: `--times` for an option declared as `-t`, `--times`, and\n  `FILENAME` for an argument declared as `filename`. {pr}`3877`\n- Move {meth}`get_help_spec` from {class}`Option` to {class}`Parameter`, and give\n  {class}`Argument` an override that returns its metavar. {pr}`3877`\n- Error messages and deprecation warnings name an option by its spec instead of\n  its internal name, so they read `The option '--my-option' is deprecated.` where\n  they read `The option 'my_option' is deprecated.` before. {pr}`3877`\n- {attr}`Parameter.human_readable_name` is deprecated and will be removed in\n  Click 9.0. Use {attr}`Parameter.spec` instead. It returned the internal name\n  for options, so its value changes from `my_option` to `--my-option`. Click no\n  longer reads it, and a subclass that overrides it gets a warning when the class\n  is defined. {pr}`3877`\n- With `echo_stdin=True`, {class}`CliRunner` echoes the `\\x04` and `\\x1a`\n  `<stdin>` bytes to `<stdout>` as `^D` and `^Z`, and no longer passes them to\n  the command. {pr}`3878`\n- {meth}`CliRunner.invoke` accepts a new `context_settings` argument, to allow\n  passing settings to the {class}`Context` of the command which cannot be given as extra\n  keyword arguments like `color`. {issue}`2110` {pr}`3896`\n- Help pages no longer break a line within a hyphenated word, like an option\n  name, or within a long word. {issue}`3362` {pr}`3902`\n\n\n    ---\n    - The 10 features must be substantively different from each other: different behaviour, rules or\n      interactions, ideally different modules. Renaming or rewording another candidate does not count.\n      Spread them over these areas: options & arguments, parameter types & validation, help & formatting, prompts & confirmation, output & styling, testing utilities (CliRunner), shell completion, context & invocation, environment variables & defaults, commands & groups, file & path handling, exceptions & exit codes.\n    - Keep the public API in Click's style (keyword arguments on decorators/classes, new functions in click/).\n\n    Reply with ONLY a JSON array, one object per feature:\n    {\"id\": \"kebab-case-id\", \"title\": \"...\", \"area\": \"<one of the areas>\", \"interaction\": \"decorator kwarg | new function | new param type | CLI behaviour | testing API | env var | ...\",\n      \"module\": \"src/click/<main file>\", \"summary\": \"2-4 sentences: what a user can do after this that they cannot today\",\n      \"rules\": [\"the concrete behaviour rules, edge cases and errors\"], \"why_realistic\": \"...\", \"not_upstream_because\": \"...\"}",
+  "duration_api_ms": 80220,
+  "stop_reason": "end_turn",
+  "session_id": "7dc661db-baee-4768-94f8-28713ddf3057",
+  "total_cost_usd": 0.6914484,
+  "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 64358,
+    "cache_read_input_tokens": 60442,
+    "output_tokens": 8224,
+    "output_tokens_details": {
+      "thinking_tokens": 1572
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 64358,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 6541,
+        "cache_read_input_tokens": 60442,
+        "cache_creation_input_tokens": 3916,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 3916
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 4,
+      "outputTokens": 8224,
+      "cacheReadInputTokens": 60442,
+      "cacheCreationInputTokens": 64358,
+      "webSearchRequests": 0,
+      "costUSD": 0.6914484,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 1572,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 64358,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 2,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "```json\n[\n  {\n    \"id\": \"option-conflicts-with\",\n    \"title\": \"Declare mutually exclusive options with `conflicts_with`\",\n    \"area\": \"options & arguments\",\n    \"interaction\": \"decorator kwarg\",\n    \"module\": \"src/click/core.py\",\n    \"summary\": \"Users can pass `conflicts_with=[\\\"other_param\\\"]` to `@click.option` or `click.Option`. If an option and one of the options it names are both given on the command line, Click raises a `UsageError` that names both. Today every command has to write this check by hand in a callback.\",\n    \"rules\": [\n      \"The entries in `conflicts_with` are parameter names (Python identifiers) of other parameters on the same command.\",\n      \"A conflict only counts when both parameters got their value from the command line or an environment variable (`ParameterSource.COMMANDLINE` or `ENVIRONMENT`). Defaults and `default_map` values never conflict.\",\n      \"The check is symmetric: declaring it on one side is enough to catch the conflict whichever option comes first.\",\n      \"The error message names both options by their spec, for example `Option '--json' cannot be used with '--csv'.`, and exits with code 2.\",\n      \"A name in `conflicts_with` that does not match any parameter on the command raises `TypeError` when the command is invoked.\",\n      \"Conflicts are checked after all parameters are processed, so callbacks of the conflicting parameters have already run, and the error appears before the command callback runs.\",\n      \"A flag given with its secondary (off) form still counts as given.\"\n    ],\n    \"why_realistic\": \"Mutually exclusive options are one of the most requested Click features, and the click-option-group and cloup packages exist mostly to provide them.\",\n    \"not_upstream_because\": \"Nothing on main or in the 8.6.0 changelog adds conflict checking between parameters.\"\n  },\n  {\n    \"id\": \"duration-param-type\",\n    \"title\": \"`click.Duration` parameter type that parses human durations into `timedelta`\",\n    \"area\": \"parameter types & validation\",\n    \"interaction\": \"new param type\",\n    \"module\": \"src/click/types.py\",\n    \"summary\": \"Adds `click.Duration(min=None, max=None)`, which turns strings like `90s`, `1h30m`, `2d` or `1.5h` into a `datetime.timedelta`. Users no longer need to write their own parser for timeout or interval options.\",\n    \"rules\": [\n      \"Accepted units are `w`, `d`, `h`, `m`, `s` and `ms`, case-insensitive. Units can be combined in descending order (`1h30m`), and each number may have a fraction (`1.5h`).\",\n      \"A bare number with no unit means seconds.\",\n      \"A `timedelta` passed in as a value (for example from a default) is returned unchanged.\",\n      \"An empty string, an unknown unit, a repeated unit, units out of order, or a negative value fail with a `BadParameter` message that shows the rejected input.\",\n      \"Optional `min`/`max` bounds take `timedelta` values. A value outside them fails with a message that shows the bound, like `IntRange`.\",\n      \"The metavar is `DURATION`, and `to_info_dict` includes `min` and `max`.\"\n    ],\n    \"why_realistic\": \"Timeouts and intervals are common CLI inputs. Click already ships rich types such as `DateTime`, `IntRange` and `Path`, and this type is self-contained in the same style.\",\n    \"not_upstream_because\": \"There is no duration or timedelta type in src/click/types.py, and none was added on main.\"\n  },\n  {\n    \"id\": \"option-help-sections\",\n    \"title\": \"Group options into named help sections with `help_section`\",\n    \"area\": \"help & formatting\",\n    \"interaction\": \"decorator kwarg\",\n    \"module\": \"src/click/core.py\",\n    \"summary\": \"`@click.option(..., help_section=\\\"Network\\\")` places the option under its own heading on the help page instead of the single `Options` section. Large CLIs can then organize `--help` output without subclassing `Command.format_options`.\",\n    \"rules\": [\n      \"Options without `help_section` stay in the default `Options` section, which is written first.\",\n      \"Named sections follow, in the order their first option was declared, and options inside a section keep their declaration order.\",\n      \"The automatic `--help` option always stays in the default section.\",\n      \"Hidden options are left out. A section whose options are all hidden is not written at all.\",\n      \"Positional arguments are not affected and keep their own section.\",\n      \"`help_section` appears in `Option.to_info_dict()`.\",\n      \"Passing `help_section` on an `Argument` raises `TypeError`.\"\n    ],\n    \"why_realistic\": \"Sectioned help is a long-standing request that third-party packages (cloup, click-option-group) fill today. It only touches the help formatting path.\",\n    \"not_upstream_because\": \"Upstream changes to help formatting after 8.5.1 only concern hyphenated-word line breaks. Option sections were never added.\"\n  },\n  {\n    \"id\": \"prompt-max-attempts\",\n    \"title\": \"Limit retries on invalid prompt input with `max_attempts`\",\n    \"area\": \"prompts & confirmation\",\n    \"interaction\": \"function kwarg\",\n    \"module\": \"src/click/termui.py\",\n    \"summary\": \"`click.prompt(..., max_attempts=3)` and `click.confirm(..., max_attempts=3)` stop asking after N invalid answers and raise `click.Abort`. Today the prompt loops forever on bad input, which hangs scripts and tests that pipe in the wrong data.\",\n    \"rules\": [\n      \"The default `max_attempts=None` keeps the current behaviour of retrying forever.\",\n      \"`max_attempts` must be an int of at least 1. Any other value raises `ValueError`.\",\n      \"Each answer that fails conversion, and each mismatched confirmation when `confirmation_prompt` is set, uses up one attempt.\",\n      \"The error message for each failed attempt is still printed before the next prompt.\",\n      \"After the last failed attempt, Click prints `Error: too many invalid attempts.` to stderr and raises `Abort`.\",\n      \"An empty answer that falls back to the default is valid and uses up no attempt.\",\n      \"Options declared with `prompt=True` accept `prompt_max_attempts=` and pass it through.\"\n    ],\n    \"why_realistic\": \"A bounded number of retries is standard in CLI prompts (sudo stops after 3 tries), and it makes non-interactive misuse fail fast.\",\n    \"not_upstream_because\": \"The prompt loop in termui.py has no attempt limit, and no upstream change touches it.\"\n  },\n  {\n    \"id\": \"style-hyperlink\",\n    \"title\": \"Terminal hyperlinks via `click.style(..., link=url)`\",\n    \"area\": \"output & styling\",\n    \"interaction\": \"function kwarg\",\n    \"module\": \"src/click/termui.py\",\n    \"summary\": \"`click.style(\\\"docs\\\", link=\\\"https://example.com\\\")` and `click.secho(..., link=...)` wrap the text in an OSC 8 hyperlink escape, so terminals that support it show clickable text. Like the other styles, `echo` strips the escape when color is off.\",\n    \"rules\": [\n      \"The output is `\\\\x1b]8;;URL\\\\x1b\\\\\\\\TEXT\\\\x1b]8;;\\\\x1b\\\\\\\\`, combined with any other style codes.\",\n      \"`click.unstyle` and `echo(color=False)` remove the OSC 8 sequences and keep only the plain text.\",\n      \"A URL that contains control characters or ESC raises `ValueError`.\",\n      \"`link=None` (the default) changes nothing.\",\n      \"With `reset=False`, the closing OSC 8 sequence is still written, so a link never runs on into later text.\"\n    ],\n    \"why_realistic\": \"OSC 8 links are widely supported by modern terminals, and libraries such as rich already offer them. The `style` and `unstyle` code makes this easy to add.\",\n    \"not_upstream_because\": \"There is no OSC 8 or link support in termui.py, and none was added on main.\"\n  },\n  {\n    \"id\": \"clirunner-expect-exit-code\",\n    \"title\": \"`CliRunner.invoke(..., expected_exit_code=...)` asserts the exit status with a useful failure message\",\n    \"area\": \"testing utilities (CliRunner)\",\n    \"interaction\": \"testing API\",\n    \"module\": \"src/click/testing.py\",\n    \"summary\": \"Tests can pass `expected_exit_code=0` (or any int) to `invoke`. If the command exits with a different code, an `AssertionError` is raised that includes the command's output and the traceback of any unexpected exception. Today a failing test shows only `assert 1 == 0`.\",\n    \"rules\": [\n      \"The default `expected_exit_code=None` performs no check.\",\n      \"On a mismatch, the `AssertionError` message contains the expected code, the actual code, the captured stdout and stderr, and the formatted traceback when `result.exception` is not a `SystemExit`.\",\n      \"On a match, the normal `Result` is returned.\",\n      \"Also adds `Result.check_exit_code(code)`, which does the same check after the fact and returns the `Result` so calls can be chained.\",\n      \"It works with `catch_exceptions=True`. With `catch_exceptions=False`, an exception propagates before the check runs.\"\n    ],\n    \"why_realistic\": \"Nearly every Click test asserts `result.exit_code == 0` and then has to print the output to debug a failure. This removes that boilerplate.\",\n    \"not_upstream_because\": \"The only upstream CliRunner changes are `context_settings` and `^D`/`^Z` echoing. Neither checks exit codes.\"\n  },\n  {\n    \"id\": \"choice-descriptions-completion\",\n    \"title\": \"Per-choice descriptions in `click.Choice` shown in shell completion and help\",\n    \"area\": \"shell completion\",\n    \"interaction\": \"param type kwarg\",\n    \"module\": \"src/click/types.py\",\n    \"summary\": \"`click.Choice([\\\"fast\\\", \\\"safe\\\"], descriptions={\\\"fast\\\": \\\"Skip checks\\\"})` attaches help text to each choice. Completion items carry the text as `CompletionItem.help`, so zsh and fish show it next to the candidate, and the option's help line can list it.\",\n    \"rules\": [\n      \"Every key in `descriptions` must be one of the choices, otherwise `ValueError` is raised at construction. For Enum choices, keys may be the members or their names.\",\n      \"`Choice.shell_complete` returns `CompletionItem(value, help=description)`. Choices without a description get `help=None`.\",\n      \"Case-insensitive matching behaves as before.\",\n      \"With `show_choices=True`, the help page lists each described choice as `name: description` on its own indented line under the option.\",\n      \"`to_info_dict` includes `descriptions`.\",\n      \"Bash completion output, which has no help field, is unchanged.\"\n    ],\n    \"why_realistic\": \"The completion protocol already supports help text for each item, but Choice never fills it in. Per-choice descriptions are a common need for CLIs with mode-style options.\",\n    \"not_upstream_because\": \"Choice on main has no descriptions, and upstream made no completion changes after 8.5.1.\"\n  },\n  {\n    \"id\": \"context-call-on-success\",\n    \"title\": \"`Context.call_on_success` runs callbacks only when the command finished without error\",\n    \"area\": \"context & invocation\",\n    \"interaction\": \"new method\",\n    \"module\": \"src/click/core.py\",\n    \"summary\": \"`ctx.call_on_success(f)` registers a callback that runs when the context closes, but only if the invocation completed normally. Examples are committing a transaction or writing a cache. `call_on_close` runs no matter what, so commands today have to track success themselves.\",\n    \"rules\": [\n      \"Callbacks run in LIFO order, before the `call_on_close` callbacks, when the context exits without an exception.\",\n      \"Any exception skips them: `ClickException`, `Abort`, or any other. `Exit(0)` and `SystemExit(0)` count as success and `Exit(n != 0)` as failure.\",\n      \"An exception raised by a success callback propagates, and the remaining success callbacks are skipped, but the close callbacks still run.\",\n      \"The method returns the callback, so it can be used as a decorator.\",\n      \"Inside a group with subcommands, each context checks its own outcome. A failing subcommand means the parent's success callbacks do not run.\",\n      \"Callbacks run at most once, even when the context is entered more than once.\"\n    ],\n    \"why_realistic\": \"Separating commit from cleanup is a standard resource-management pattern, and it fits next to the existing `call_on_close` and `with_resource` APIs.\",\n    \"not_upstream_because\": \"No upstream change touches Context teardown or adds success-only callbacks.\"\n  },\n  {\n    \"id\": \"deprecated-envvar\",\n    \"title\": \"Accept old environment variable names with a warning via `deprecated_envvar`\",\n    \"area\": \"environment variables & defaults\",\n    \"interaction\": \"decorator kwarg\",\n    \"module\": \"src/click/core.py\",\n    \"summary\": \"`@click.option(\\\"--token\\\", envvar=\\\"APP_TOKEN\\\", deprecated_envvar=[\\\"OLD_TOKEN\\\"])` still reads the old variable names but prints a deprecation warning that names the replacement. A CLI can rename its environment variables without breaking users.\",\n    \"rules\": [\n      \"The current `envvar` names are checked first. Deprecated names are only checked when none of them is set to a non-empty value.\",\n      \"When a deprecated variable supplies the value, a warning is printed to stderr: `DeprecationWarning: The environment variable 'OLD_TOKEN' is deprecated, use 'APP_TOKEN' instead.`\",\n      \"The value source is reported as `ParameterSource.ENVIRONMENT`.\",\n      \"Values from deprecated variables are split for `multiple`/`nargs` options exactly like values from current ones.\",\n      \"When `envvar` is not set and `auto_envvar_prefix` provides the name, the message names that generated variable.\",\n      \"`show_envvar` does not list deprecated names in help, and `to_info_dict` includes them.\"\n    ],\n    \"why_realistic\": \"Renaming environment variables is a common migration pain, and Click already supports deprecation for options and commands.\",\n    \"not_upstream_because\": \"The 8.6.0 deprecation work covers parameter names and spec wording, not environment variables.\"\n  },\n  {\n    \"id\": \"command-aliases\",\n    \"title\": \"Command aliases via `@group.command(aliases=[...])`\",\n    \"area\": \"commands & groups\",\n    \"interaction\": \"decorator kwarg\",\n    \"module\": \"src/click/core.py\",\n    \"summary\": \"Commands can declare `aliases=[\\\"ls\\\"]`, and `Group.get_command` resolves an alias to its command. Help shows aliases next to the command name (`list (ls)`), and completion offers them. Today users must subclass `Group` and override `get_command`.\",\n    \"rules\": [\n      \"`Command(aliases=...)` takes a sequence of strings, and `Group.add_command` registers each alias.\",\n      \"An alias that clashes with an existing command name or alias in the same group raises `ValueError` at registration.\",\n      \"`list_commands` returns only the main names. The help listing shows each command once, as `name (alias1, alias2)`.\",\n      \"`ctx.info_name` keeps the alias the user typed, but `ctx.command.name` is the main name.\",\n      \"Shell completion offers aliases that match the incomplete value, but not for hidden commands.\",\n      \"The 'No such command' suggestions include aliases.\",\n      \"Removing a command from `group.commands` also stops its aliases from resolving.\"\n    ],\n    \"why_realistic\": \"Aliases are among the most requested Click features. The docs even contain a recipe for an AliasedGroup subclass.\",\n    \"not_upstream_because\": \"Upstream only offers the docs recipe. Group on main still has no aliases parameter.\"\n  },\n  {\n    \"id\": \"path-extensions\",\n    \"title\": \"Restrict `click.Path` to file extensions with `extensions=`\",\n    \"area\": \"file & path handling\",\n    \"interaction\": \"param type kwarg\",\n    \"module\": \"src/click/types.py\",\n    \"summary\": \"`click.Path(extensions=[\\\".json\\\", \\\".yaml\\\"])` rejects paths that do not end in one of the given suffixes, with a clear error. Shell completion keeps directories and offers only files with those suffixes.\",\n    \"rules\": [\n      \"The check is case-insensitive and runs on the final suffix, or on the full multi-part suffix when an entry contains several dots (`.tar.gz`).\",\n      \"Entries must start with `.`, otherwise `ValueError` is raised at construction.\",\n      \"`-` (stdin/stdout) passes when `allow_dash=True`.\",\n      \"When `exists=False` is allowed, a path that does not exist is still checked against the extensions.\",\n      \"Directories are not checked when `file_okay=False`. Combining `extensions` with `file_okay=False` raises `ValueError`.\",\n      \"The error message lists the allowed extensions: `'data.txt' must have one of the extensions: .json, .yaml.`\",\n      \"`to_info_dict` includes `extensions`.\"\n    ],\n    \"why_realistic\": \"Validating input file types is common, and `Path` already checks existence, permissions and file versus directory.\",\n    \"not_upstream_because\": \"The only upstream change near Path/File (#3918) is a docs fix about receiving a file object. No suffix checking was added.\"\n  },\n  {\n    \"id\": \"exception-hint\",\n    \"title\": \"`ClickException(hint=...)` adds a 'Hint:' line to error output\",\n    \"area\": \"exceptions & exit codes\",\n    \"interaction\": \"exception kwarg\",\n    \"module\": \"src/click/exceptions.py\",\n    \"summary\": \"`raise click.ClickException(\\\"Config not found\\\", hint=\\\"Run 'app init' first.\\\")` prints the error and then a separate `Hint:` line, styled dimly when color is on. `UsageError` and `BadParameter` accept it too, so commands can tell users how to fix a problem without packing it into the message.\",\n    \"rules\": [\n      \"`hint` is an optional keyword on `ClickException` and all its subclasses, stored as `exc.hint`.\",\n      \"`show()` prints `Error: <message>` and then `Hint: <hint>` on stderr. Without a hint, the output is exactly as before.\",\n      \"For `UsageError`, the hint follows the error line, which in turn follows the usage and the 'Try --help' lines.\",\n      \"`format_message()` is unchanged. The hint is only added by `show()`.\",\n      \"With color on, the hint is dim and is stripped by `unstyle`. With color off, it is plain text.\",\n      \"Exit codes are unchanged.\",\n      \"`FileError` keeps its existing positional `hint` parameter for the reason, and its new `fix_hint` keyword does not change that meaning.\"\n    ],\n    \"why_realistic\": \"Actionable error hints are a CLI usability best practice, as in git and cargo, and the change fits in `ClickException.show`.\",\n    \"not_upstream_because\": \"Upstream exception changes after 8.5.1 only reword how options are named (spec instead of name). Nothing adds a hint field.\"\n  }\n]\n```",
+  "ttft_ms": 20124,
+  "type": "result",
+  "duration_ms": 80641,
+  "uuid": "4ccf9151-0df1-408e-961c-2942b0d11329",
+  "ttft_stream_ms": 3436,
+  "time_to_request_ms": 153,
+  "time_to_request_phases_ms": {
+    "other": 14,
+    "system_prompt": 14,
+    "resume_other": 0,
+    "process_user_input": 4,
+    "input_attachments": 23,
+    "input_hooks": 2,
+    "conversation_append": 1,
+    "tool_pool_refresh": 2,
+    "init_message": 13,
+    "init_frame_send": 4,
+    "engine_pickup": 1,
+    "loop_entry": 11,
+    "message_prep": 5,
+    "model_config_wait": 1,
+    "autocompact": 2,
+    "request_announcements": 11,
+    "query_setup": 1,
+    "model_gates": 1,
+    "tool_schema_build": 22,
+    "message_normalization": 4,
+    "client_creation": 4,
+    "request_build": 13
+  },
+  "turn_start_resume_kind": "none",
+  "process_turn_index": 0,
+  "time_to_request_loop_lag_ms": 60,
+  "time_to_request_cpu_ms": 188,
+  "time_to_request_major_faults": 6446,
+  "input_attachments_detail": {
+    "slowest_producer": "skill_listing",
+    "slowest_producer_ms": 15,
+    "cpu_ms": 31,
+    "major_faults": 911,
+    "setup_ms": 1,
+    "prompt_producers_ms": 0,
+    "ambient_start_ms": 3,
+    "ambient_wait_ms": 14,
+    "render_ms": 2,
+    "producers": 42,
+    "token_counts": 0
+  },
+  "tool_schema_build_detail": {
+    "betas_ms": 1,
+    "waits_ms": 7,
+    "placement_ms": 2,
+    "render_ms": 10,
+    "after_ms": 2,
+    "other_ms": 0,
+    "tools": 13,
+    "new_schemas": 13
+  },
+  "message_normalization_detail": {
+    "before_ms": 0,
+    "normalize_ms": 3,
+    "images_ms": 0,
+    "post_process_ms": 0,
+    "after_ms": 1,
+    "other_ms": 0,
+    "messages": 13,
+    "wire_messages": 2
+  },
+  "request_build_detail": {
+    "records_ms": 0,
+    "system_ms": 1,
+    "headers_ms": 1,
+    "cache_break_record_ms": 1,
+    "plans_ms": 3,
+    "retry_setup_ms": 0,
+    "sent_build_ms": 6,
+    "record_attempt_ms": 1,
+    "other_ms": 0,
+    "sent_build_safety_context_ms": 0,
+    "sent_build_cache_breakpoints_ms": 2,
+    "sent_build_surrogate_scan_ms": 0
+  },
+  "first_content_frame_ms": 3437,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2026-12-29T23:12:47.065Z",
+  "_agent": "proposer",
+  "_model": "opus",
+  "_seconds": 83
+}

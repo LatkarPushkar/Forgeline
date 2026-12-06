@@ -1,0 +1,7 @@
+[16:29:55] [option-conflicts-with] harbor run -a nop
+[16:30:28] [option-conflicts-with] nop: reward=0.0 (expected 0.0)
+[16:30:28] [option-conflicts-with] harbor run -a oracle
+[16:31:00] [option-conflicts-with] oracle: reward=1.0 (expected 1.0)
+[16:31:00] [prompt-max-attempts] harbor run -a nop
+[16:31:31] [prompt-max-attempts] nop: reward=0.0 (expected 0.0)
+[16:31:31] [prompt-max-attempts] harbor run -a oracle

@@ -1,0 +1,111 @@
+{
+  "mutants": 13,
+  "killed": 12,
+  "score": 0.923,
+  "results": [
+    {
+      "file": "src/click/core.py",
+      "line": 1378,
+      "operator": "negate-if",
+      "original": "if not ctx.resilient_parsing:",
+      "mutant": "if not (not ctx.resilient_parsing):",
+      "killed": true
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 1406,
+      "operator": "or-to-and",
+      "original": "on the command line or in the environment.",
+      "mutant": "on the command line and in the environment.",
+      "killed": false
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 1412,
+      "operator": "return-none",
+      "original": "return ctx.get_parameter_source(param.name) in given_sources  # type: ignore[arg-type]",
+      "mutant": "return None",
+      "killed": true
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 1415,
+      "operator": "negate-if",
+      "original": "if isinstance(param, Argument):",
+      "mutant": "if not (isinstance(param, Argument)):",
+      "killed": true
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 1416,
+      "operator": "return-none",
+      "original": "return f\"'{param.human_readable_name}'\"",
+      "mutant": "return None",
+      "killed": true
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 1417,
+      "operator": "return-none",
+      "original": "return \" / \".join(f\"'{x}'\" for x in param.opts)",
+      "mutant": "return None",
+      "killed": true
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 1421,
+      "operator": "negate-if",
+      "original": "if not names:",
+      "mutant": "if not (not names):",
+      "killed": true
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 1424,
+      "operator": "negate-if",
+      "original": "if name == param.name or name not in by_name:",
+      "mutant": "if not (name == param.name or name not in by_name):",
+      "killed": true
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 1424,
+      "operator": "eq-to-ne",
+      "original": "if name == param.name or name not in by_name:",
+      "mutant": "if name != param.name or name not in by_name:",
+      "killed": true
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 1425,
+      "operator": "drop-raise",
+      "original": "raise TypeError(",
+      "mutant": "pass",
+      "killed": true
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 1429,
+      "operator": "negate-if",
+      "original": "if not is_given(param):",
+      "mutant": "if not (not is_given(param)):",
+      "killed": true
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 1433,
+      "operator": "negate-if",
+      "original": "if is_given(other):",
+      "mutant": "if not (is_given(other)):",
+      "killed": true
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 3264,
+      "operator": "negate-if",
+      "original": "if self.conflicts_with is not None:",
+      "mutant": "if not (self.conflicts_with is not None):",
+      "killed": true
+    }
+  ]
+}

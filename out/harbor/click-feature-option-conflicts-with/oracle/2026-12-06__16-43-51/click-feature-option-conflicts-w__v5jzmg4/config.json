@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "C:\\Users\\PushKar\\Desktop\\forgeline-click\\out\\tasks\\click-feature-option-conflicts-with"
+    },
+    "trial_name": "click-feature-option-conflicts-w__v5jzmg4",
+    "trials_dir": "C:\\Users\\PushKar\\Desktop\\forgeline-click\\out\\harbor\\click-feature-option-conflicts-with\\oracle\\2026-12-06__16-43-51",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "b2ecb328-1d4c-4d63-b1a5-918d17a374c4"
+}

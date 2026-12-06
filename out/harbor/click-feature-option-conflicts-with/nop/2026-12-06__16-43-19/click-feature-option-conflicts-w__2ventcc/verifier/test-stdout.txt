@@ -1,0 +1,26 @@
+pytest exit code: 1
+FAILED tests/test_feature_option_conflicts_with.py::test_ac16_count_env_conflict
+FAILED tests/test_feature_option_conflicts_with.py::test_ac17_parent_group_param_not_visible
+FAILED tests/test_feature_option_conflicts_with.py::test_ac18_resilient_parsing_no_error
+FAILED tests/test_feature_option_conflicts_with.py::test_ac19_info_dict - Typ...
+31 failed, 2435 passed, 24 skipped, 31000 deselected, 1 xfailed in 4.31s
+{
+  "reward": 0.0,
+  "fail_to_pass_passing": 0,
+  "fail_to_pass_total": 31,
+  "pass_to_pass_failing": 0,
+  "pass_to_pass_total": 2435,
+  "first_regressions": [],
+  "feature_tests_not_passing": [
+    "tests/test_feature_option_conflicts_with.py::test_ac10_self_reference_raises_type_error",
+    "tests/test_feature_option_conflicts_with.py::test_ac11_callbacks_run_before_conflict_and_command_does_not",
+    "tests/test_feature_option_conflicts_with.py::test_ac12_callback_failure_takes_precedence",
+    "tests/test_feature_option_conflicts_with.py::test_ac12_type_conversion_failure_takes_precedence",
+    "tests/test_feature_option_conflicts_with.py::test_ac13_secondary_flag_form",
+    "tests/test_feature_option_conflicts_with.py::test_ac14_flag_default_true_never_conflicts",
+    "tests/test_feature_option_conflicts_with.py::test_ac15_first_listed_conflict_reported",
+    "tests/test_feature_option_conflicts_with.py::test_ac16_count_env_conflict",
+    "tests/test_feature_option_conflicts_with.py::test_ac16_multiple_count_nargs",
+    "tests/test_feature_option_conflicts_with.py::test_ac17_parent_group_param_not_visible"
+  ]
+}

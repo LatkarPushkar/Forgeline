@@ -1,0 +1,80 @@
+{
+  "status": "valid",
+  "review": {
+    "verdict": "APPROVED",
+    "test_issues": [
+      "Non-blocking: I could not run the hidden tests here because the sandbox asked for approval before running pytest. I checked them by reading the code. The expected help indents (24 spaces for `--mode [fast|safe]`, 23 for `--mode [RED|BLUE]`) match HelpFormatter.write_dl: first_col = min(width, col_max) + 2, the help column is current_indent + first_col, and description lines sit 2 spaces further in. The orchestrator should still run the red-before-green check with taskmode/validate.mjs before shipping the task.",
+      "Non-blocking: every test fails on the old code. HELP_CHOICE is built with `descriptions=` at module level, so importing the test file raises TypeError on 8.5.1 and all tests error out. That includes test_c19, which on its own is only a regression guard (it would pass on the old code without that import error). Its real job is to stop an implementation that adds lines when there are no descriptions, so that is acceptable.",
+      "Nit: `_complete` creates a ShellComplete instance and immediately overwrites it. The first line is dead code.",
+      "Nit: `_items(choice, incomplete=\"\", **kw)` takes `**kw` and never uses it.",
+      "Nit: test_c19's second assertion strips the options section by chained replace() calls and checks there is no ': ' left. It works, but it breaks easily: it would fail if the default `--help` text ever contained ': '. Comparing the whole output with the old version's output would be clearer."
+    ],
+    "document_issues": [
+      "Minor: criterion 16 says the lines are 'indented two spaces further than the option's help text column'. Where that column sits depends on the widest option spec in the section, not just this option. The criterion 17 example settles it for the tests (`--mode` is the widest option there), but a sentence saying the column is the shared one for the whole section would remove the guesswork.",
+      "Minor: criterion 21 ('shown as given and not reflowed') does not say how the text after a `\\n` is indented. The reference indents it to the description column. The test only checks that 'two\\n' appears, so any choice passes, but the document could say so.",
+      "Minor: criterion 14 gives the fish and zsh formats, but the exact string returned by `ShellComplete.complete()` (joined with '\\n', no trailing newline) comes from the existing Click code, not the document. A solver who reuses the existing format_completion/complete path will match it, so this is fair."
+    ],
+    "implementation_notes": [
+      "The reference is plausible and contains no hard-coded test answers. `_resolve_descriptions` reads name keys first and exact member keys second, so a member key wins (criterion 5). Unknown keys raise ValueError with repr(key) in the message. Matching uses `key in self.choices` and ignores case_sensitive and token_normalize_func (criterion 6). The result is in choice order, which gives the help order criterion 16 asks for.",
+      "shell_complete looks descriptions up by the original choice, so case-insensitive completion returns the casefolded value with the right help (criterion 12). `help=d or None` turns an empty description into None (criteria 7 and 10).",
+      "Non-blocking design risk: the help lines travel inside the help string, after a RAW_LINES_MARKER ('\\x1f\\n') that HelpFormatter.write_dl splits on. Anything else that reads Option.get_help_record() (custom formatters, sphinx-click-style doc generators, subclasses that override write_dl) will see the raw \\x1f and the description lines mixed into the help text. An explicit extra-lines channel would be sturdier. This does not affect whether the task is fair."
+    ]
+  },
+  "test_file": "tests/test_feature_choice_descriptions_completion.py",
+  "ignored_changes": [],
+  "agents": [
+    {
+      "agent": "story-writer",
+      "model": "sonnet",
+      "cost_usd": 0.23381610000000003,
+      "turns": 6,
+      "seconds": 36
+    },
+    {
+      "agent": "developer",
+      "model": "sonnet",
+      "cost_usd": 0.572005,
+      "turns": 26,
+      "seconds": 141
+    },
+    {
+      "agent": "reviewer",
+      "model": "opus",
+      "cost_usd": 0.5767000000000001,
+      "turns": 4,
+      "seconds": 50
+    },
+    {
+      "agent": "developer",
+      "model": "sonnet",
+      "cost_usd": 0.19868770000000002,
+      "turns": 4,
+      "seconds": 27,
+      "round": "repair"
+    }
+  ],
+  "cost_usd": 1.582,
+  "f2p": 25,
+  "p2p": 2434,
+  "reasons": [],
+  "repaired": true,
+  "mutation": {
+    "mutants": 20,
+    "killed": 19,
+    "score": 0.95
+  },
+  "harbor": {
+    "nop": {
+      "reward": 0.0,
+      "expected": 0.0,
+      "ok": true,
+      "seconds": 31
+    },
+    "oracle": {
+      "reward": 1.0,
+      "expected": 1.0,
+      "ok": true,
+      "seconds": 32
+    }
+  }
+}

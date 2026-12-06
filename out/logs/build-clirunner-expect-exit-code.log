@@ -1,0 +1,7 @@
+[16:11:58] [clirunner-expect-exit-code] story-writer writing the requirements
+[16:12:26] [clirunner-expect-exit-code] developer implementing + writing tests
+[16:13:15] [clirunner-expect-exit-code] reviewer test audit, round 1
+[16:13:48] [clirunner-expect-exit-code] story-writer amending the document
+[16:14:08] [clirunner-expect-exit-code] developer fix round
+[16:14:35] [clirunner-expect-exit-code] reviewer test audit, round 2
+[16:15:15] [clirunner-expect-exit-code] built (review: CHANGES_REQUESTED, $2.105)

@@ -1,0 +1,721 @@
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+................................x....................................... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 25%]
+FFFFFFFFFFFFFFFFFFFFF.F.FFFFFFFFFFFFFFFFF............................... [ 28%]
+........................................................................ [ 31%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 48%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+........................................................................ [ 63%]
+.....sssssssssssssssssssss..................ss.......................... [ 66%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+................................................s....................... [ 74%]
+........................................................................ [ 77%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 95%]
+........................................................................ [ 97%]
+....................................................                     [100%]
+=================================== FAILURES ===================================
+______________________ test_ac1_registering_does_not_call ______________________
+
+    def test_ac1_registering_does_not_call():
+        ctx, calls = make()
+>       ctx.call_on_success(lambda: calls.append(1))
+        ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Context' object has no attribute 'call_on_success'. Did you mean: 'call_on_close'?
+
+tests/test_feature_context_call_on_success.py:15: AttributeError
+_____________________ test_ac2_no_args_and_return_ignored ______________________
+
+    def test_ac2_no_args_and_return_ignored():
+        ctx, calls = make()
+    
+        def f(*args, **kwargs):
+            calls.append((args, kwargs))
+            return 5
+    
+>       ctx.call_on_success(f)
+        ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Context' object has no attribute 'call_on_success'. Did you mean: 'call_on_close'?
+
+tests/test_feature_context_call_on_success.py:26: AttributeError
+______________________ test_ac3_runs_once_on_normal_exit _______________________
+
+    def test_ac3_runs_once_on_normal_exit():
+        ctx, calls = make()
+>       ctx.call_on_success(lambda: calls.append("a"))
+        ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Context' object has no attribute 'call_on_success'. Did you mean: 'call_on_close'?
+
+tests/test_feature_context_call_on_success.py:34: AttributeError
+________________________________ test_ac4_lifo _________________________________
+
+    def test_ac4_lifo():
+        ctx, calls = make()
+        for n in "ABC":
+>           ctx.call_on_success(lambda n=n: calls.append(n))
+            ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'Context' object has no attribute 'call_on_success'. Did you mean: 'call_on_close'?
+
+tests/test_feature_context_call_on_success.py:43: AttributeError
+__________________ test_ac5_before_close_and_resources[True] ___________________
+
+close_first = True
+
+    @pytest.mark.parametrize("close_first", [True, False])
+    def test_ac5_before_close_and_resources(close_first):
+        ctx, calls = make()
+    
+        class Res:
+            def __enter__(self):
+                return self
+    
+            def __exit__(self, *a):
+                calls.append("res")
+    
+        def reg_close():
+            ctx.call_on_close(lambda: calls.append("close"))
+    
+        if close_first:
+            reg_close()
+        ctx.with_resource(Res())
+>       ctx.call_on_success(lambda: calls.append("success"))
+        ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Context' object has no attribute 'call_on_success'. Did you mean: 'call_on_close'?
+
+tests/test_feature_context_call_on_success.py:66: AttributeError
+__________________ test_ac5_before_close_and_resources[False] __________________
+
+close_first = False
+
+    @pytest.mark.parametrize("close_first", [True, False])
+    def test_ac5_before_close_and_resources(close_first):
+        ctx, calls = make()
+    
+        class Res:
+            def __enter__(self):
+                return self
+    
+            def __exit__(self, *a):
+                calls.append("res")
+    
+        def reg_close():
+            ctx.call_on_close(lambda: calls.append("close"))
+    
+        if close_first:
+            reg_close()
+        ctx.with_resource(Res())
+>       ctx.call_on_success(lambda: calls.append("success"))
+        ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Context' object has no attribute 'call_on_success'. Did you mean: 'call_on_close'?
+
+tests/test_feature_context_call_on_success.py:66: AttributeError
+_____________ test_ac6_failure_skips_success_but_runs_close[exc0] ______________
+
+exc = UsageError('u')
+
+    @pytest.mark.parametrize(
+        "exc",
+        [
+            click.UsageError("u"),
+            click.BadParameter("b"),
+            click.ClickException("c"),
+            click.Abort(),
+            Exit(2),
+            SystemExit(3),
+            SystemExit("msg"),
+            ValueError("v"),
+            KeyboardInterrupt(),
+        ],
+    )
+    def test_ac6_failure_skips_success_but_runs_close(exc):
+        ctx, calls = make()
+>       ctx.call_on_success(lambda: calls.append("success"))
+        ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Context' object has no attribute 'call_on_success'. Did you mean: 'call_on_close'?
+
+tests/test_feature_context_call_on_success.py:91: AttributeError
+_____________ test_ac6_failure_skips_success_but_runs_close[exc1] ______________
+
+exc = BadParameter('b')
+
+    @pytest.mark.parametrize(
+        "exc",
+        [
+            click.UsageError("u"),
+            click.BadParameter("b"),
+            click.ClickException("c"),
+            click.Abort(),
+            Exit(2),
+            SystemExit(3),
+            SystemExit("msg"),
+            ValueError("v"),
+            KeyboardInterrupt(),
+        ],
+    )
+    def test_ac6_failure_skips_success_but_runs_close(exc):
+        ctx, calls = make()
+>       ctx.call_on_success(lambda: calls.append("success"))
+        ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Context' object has no attribute 'call_on_success'. Did you mean: 'call_on_close'?
+
+tests/test_feature_context_call_on_success.py:91: AttributeError
+_____________ test_ac6_failure_skips_success_but_runs_close[exc2] ______________
+
+exc = ClickException('c')
+
+    @pytest.mark.parametrize(
+        "exc",
+        [
+            click.UsageError("u"),
+            click.BadParameter("b"),
+            click.ClickException("c"),
+            click.Abort(),
+            Exit(2),
+            SystemExit(3),
+            SystemExit("msg"),
+            ValueError("v"),
+            KeyboardInterrupt(),
+        ],
+    )
+    def test_ac6_failure_skips_success_but_runs_close(exc):
+        ctx, calls = make()
+>       ctx.call_on_success(lambda: calls.append("success"))
+        ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Context' object has no attribute 'call_on_success'. Did you mean: 'call_on_close'?
+
+tests/test_feature_context_call_on_success.py:91: AttributeError
+_____________ test_ac6_failure_skips_success_but_runs_close[exc3] ______________
+
+exc = Abort()
+
+    @pytest.mark.parametrize(
+        "exc",
+        [
+            click.UsageError("u"),
+            click.BadParameter("b"),
+            click.ClickException("c"),
+            click.Abort(),
+            Exit(2),
+            SystemExit(3),
+            SystemExit("msg"),
+            ValueError("v"),
+            KeyboardInterrupt(),
+        ],
+    )
+    def test_ac6_failure_skips_success_but_runs_close(exc):
+        ctx, calls = make()
+>       ctx.call_on_success(lambda: calls.append("success"))
+        ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Context' object has no attribute 'call_on_success'. Did you mean: 'call_on_close'?
+
+tests/test_feature_context_call_on_success.py:91: AttributeError
+_____________ test_ac6_failure_skips_success_but_runs_close[exc4] ______________
+
+exc = Exit(2)
+
+    @pytest.mark.parametrize(
+        "exc",
+        [
+            click.UsageError("u"),
+            click.BadParameter("b"),
+            click.ClickException("c"),
+            click.Abort(),
+            Exit(2),
+            SystemExit(3),
+            SystemExit("msg"),
+            ValueError("v"),
+            KeyboardInterrupt(),
+        ],
+    )
+    def test_ac6_failure_skips_success_but_runs_close(exc):
+        ctx, calls = make()
+>       ctx.call_on_success(lambda: calls.append("success"))
+        ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Context' object has no attribute 'call_on_success'. Did you mean: 'call_on_close'?
+
+tests/test_feature_context_call_on_success.py:91: AttributeError
+_____________ test_ac6_failure_skips_success_but_runs_close[exc5] ______________
+
+exc = SystemExit(3)
+
+    @pytest.mark.parametrize(
+        "exc",
+        [
+            click.UsageError("u"),
+            click.BadParameter("b"),
+            click.ClickException("c"),
+            click.Abort(),
+            Exit(2),
+            SystemExit(3),
+            SystemExit("msg"),
+            ValueError("v"),
+            KeyboardInterrupt(),
+        ],
+    )
+    def test_ac6_failure_skips_success_but_runs_close(exc):
+        ctx, calls = make()
+>       ctx.call_on_success(lambda: calls.append("success"))
+        ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Context' object has no attribute 'call_on_success'. Did you mean: 'call_on_close'?
+
+tests/test_feature_context_call_on_success.py:91: AttributeError
+_____________ test_ac6_failure_skips_success_but_runs_close[exc6] ______________
+
+exc = SystemExit('msg')
+
+    @pytest.mark.parametrize(
+        "exc",
+        [
+            click.UsageError("u"),
+            click.BadParameter("b"),
+            click.ClickException("c"),
+            click.Abort(),
+            Exit(2),
+            SystemExit(3),
+            SystemExit("msg"),
+            ValueError("v"),
+            KeyboardInterrupt(),
+        ],
+    )
+    def test_ac6_failure_skips_success_but_runs_close(exc):
+        ctx, calls = make()
+>       ctx.call_on_success(lambda: calls.append("success"))
+        ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Context' object has no attribute 'call_on_success'. Did you mean: 'call_on_close'?
+
+tests/test_feature_context_call_on_success.py:91: AttributeError
+_____________ test_ac6_failure_skips_success_but_runs_close[exc7] ______________
+
+exc = ValueError('v')
+
+    @pytest.mark.parametrize(
+        "exc",
+        [
+            click.UsageError("u"),
+            click.BadParameter("b"),
+            click.ClickException("c"),
+            click.Abort(),
+            Exit(2),
+            SystemExit(3),
+            SystemExit("msg"),
+            ValueError("v"),
+            KeyboardInterrupt(),
+        ],
+    )
+    def test_ac6_failure_skips_success_but_runs_close(exc):
+        ctx, calls = make()
+>       ctx.call_on_success(lambda: calls.append("success"))
+        ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Context' object has no attribute 'call_on_success'. Did you mean: 'call_on_close'?
+
+tests/test_feature_context_call_on_success.py:91: AttributeError
+_____________ test_ac6_failure_skips_success_but_runs_close[exc8] ______________
+
+exc = KeyboardInterrupt()
+
+    @pytest.mark.parametrize(
+        "exc",
+        [
+            click.UsageError("u"),
+            click.BadParameter("b"),
+            click.ClickException("c"),
+            click.Abort(),
+            Exit(2),
+            SystemExit(3),
+            SystemExit("msg"),
+            ValueError("v"),
+            KeyboardInterrupt(),
+        ],
+    )
+    def test_ac6_failure_skips_success_but_runs_close(exc):
+        ctx, calls = make()
+>       ctx.call_on_success(lambda: calls.append("success"))
+        ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Context' object has no attribute 'call_on_success'. Did you mean: 'call_on_close'?
+
+tests/test_feature_context_call_on_success.py:91: AttributeError
+_____________________ test_ac7_zero_exit_is_success[exc0] ______________________
+
+exc = Exit(0)
+
+    @pytest.mark.parametrize("exc", [Exit(0), Exit(), SystemExit(0), SystemExit(None)])
+    def test_ac7_zero_exit_is_success(exc):
+        ctx, calls = make()
+>       ctx.call_on_success(lambda: calls.append("success"))
+        ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Context' object has no attribute 'call_on_success'. Did you mean: 'call_on_close'?
+
+tests/test_feature_context_call_on_success.py:102: AttributeError
+_____________________ test_ac7_zero_exit_is_success[exc1] ______________________
+
+exc = Exit()
+
+    @pytest.mark.parametrize("exc", [Exit(0), Exit(), SystemExit(0), SystemExit(None)])
+    def test_ac7_zero_exit_is_success(exc):
+        ctx, calls = make()
+>       ctx.call_on_success(lambda: calls.append("success"))
+        ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Context' object has no attribute 'call_on_success'. Did you mean: 'call_on_close'?
+
+tests/test_feature_context_call_on_success.py:102: AttributeError
+_____________________ test_ac7_zero_exit_is_success[exc2] ______________________
+
+exc = SystemExit(0)
+
+    @pytest.mark.parametrize("exc", [Exit(0), Exit(), SystemExit(0), SystemExit(None)])
+    def test_ac7_zero_exit_is_success(exc):
+        ctx, calls = make()
+>       ctx.call_on_success(lambda: calls.append("success"))
+        ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Context' object has no attribute 'call_on_success'. Did you mean: 'call_on_close'?
+
+tests/test_feature_context_call_on_success.py:102: AttributeError
+_____________________ test_ac7_zero_exit_is_success[exc3] ______________________
+
+exc = SystemExit(None)
+
+    @pytest.mark.parametrize("exc", [Exit(0), Exit(), SystemExit(0), SystemExit(None)])
+    def test_ac7_zero_exit_is_success(exc):
+        ctx, calls = make()
+>       ctx.call_on_success(lambda: calls.append("success"))
+        ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Context' object has no attribute 'call_on_success'. Did you mean: 'call_on_close'?
+
+tests/test_feature_context_call_on_success.py:102: AttributeError
+_______________ test_ac8_ctx_exit_fail_abort[<lambda>-ok\n-0_0] ________________
+
+body = <function <lambda> at 0x74a0038d9760>, out = 'ok\n', code = 0
+
+    @pytest.mark.parametrize(
+        ("body", "out", "code"),
+        [
+            (lambda c: c.exit(), "ok\n", 0),
+            (lambda c: c.exit(0), "ok\n", 0),
+            (lambda c: c.exit(1), "", 1),
+            (lambda c: c.fail("x"), "", 2),
+            (lambda c: c.abort(), "", 1),
+        ],
+    )
+    def test_ac8_ctx_exit_fail_abort(body, out, code):
+        r = CliRunner().invoke(_exit_cli(body), [])
+>       assert r.stdout == out
+E       AssertionError: assert '' == 'ok\n'
+E         
+E         - ok
+
+tests/test_feature_context_call_on_success.py:131: AssertionError
+_______________ test_ac8_ctx_exit_fail_abort[<lambda>-ok\n-0_1] ________________
+
+body = <function <lambda> at 0x74a0038d9800>, out = 'ok\n', code = 0
+
+    @pytest.mark.parametrize(
+        ("body", "out", "code"),
+        [
+            (lambda c: c.exit(), "ok\n", 0),
+            (lambda c: c.exit(0), "ok\n", 0),
+            (lambda c: c.exit(1), "", 1),
+            (lambda c: c.fail("x"), "", 2),
+            (lambda c: c.abort(), "", 1),
+        ],
+    )
+    def test_ac8_ctx_exit_fail_abort(body, out, code):
+        r = CliRunner().invoke(_exit_cli(body), [])
+>       assert r.stdout == out
+E       AssertionError: assert '' == 'ok\n'
+E         
+E         - ok
+
+tests/test_feature_context_call_on_success.py:131: AssertionError
+__________________ test_ac8_ctx_exit_fail_abort[<lambda>--2] ___________________
+
+body = <function <lambda> at 0x74a0038d9940>, out = '', code = 2
+
+    @pytest.mark.parametrize(
+        ("body", "out", "code"),
+        [
+            (lambda c: c.exit(), "ok\n", 0),
+            (lambda c: c.exit(0), "ok\n", 0),
+            (lambda c: c.exit(1), "", 1),
+            (lambda c: c.fail("x"), "", 2),
+            (lambda c: c.abort(), "", 1),
+        ],
+    )
+    def test_ac8_ctx_exit_fail_abort(body, out, code):
+        r = CliRunner().invoke(_exit_cli(body), [])
+        assert r.stdout == out
+>       assert r.exit_code == code
+E       assert 1 == 2
+E        +  where 1 = <Result AttributeError("'Context' object has no attribute 'call_on_success'")>.exit_code
+
+tests/test_feature_context_call_on_success.py:132: AssertionError
+__________________________ test_ac9_failing_callback ___________________________
+
+    def test_ac9_failing_callback():
+        @click.command()
+        @click.pass_context
+        def cli(ctx):
+            ctx.call_on_close(lambda: click.echo("close"))
+            ctx.call_on_success(lambda: click.echo("first"))
+    
+            def bad():
+                raise RuntimeError("x")
+    
+            ctx.call_on_success(bad)
+    
+        r = CliRunner().invoke(cli, [])
+        assert r.output == "close\n"
+>       assert isinstance(r.exception, RuntimeError)
+E       assert False
+E        +  where False = isinstance(AttributeError("'Context' object has no attribute 'call_on_success'"), RuntimeError)
+E        +    where AttributeError("'Context' object has no attribute 'call_on_success'") = <Result AttributeError("'Context' object has no attribute 'call_on_success'")>.exception
+
+tests/test_feature_context_call_on_success.py:149: AssertionError
+___________ test_ac9_failing_callback_propagates_and_resources_exit ____________
+
+    def test_ac9_failing_callback_propagates_and_resources_exit():
+        ctx, calls = make()
+    
+        class Res:
+            def __enter__(self):
+                return self
+    
+            def __exit__(self, *a):
+                calls.append("res")
+    
+        ctx.with_resource(Res())
+        ctx.call_on_close(lambda: calls.append("close"))
+>       ctx.call_on_success(lambda: calls.append("skipped"))
+        ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Context' object has no attribute 'call_on_success'. Did you mean: 'call_on_close'?
+
+tests/test_feature_context_call_on_success.py:165: AttributeError
+______________________ test_ac10_ran_callbacks_not_rerun _______________________
+
+    def test_ac10_ran_callbacks_not_rerun():
+        ctx, calls = make()
+>       ctx.call_on_success(lambda: calls.append("a"))
+        ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Context' object has no attribute 'call_on_success'. Did you mean: 'call_on_close'?
+
+tests/test_feature_context_call_on_success.py:179: AttributeError
+________________________ test_ac11_returns_f_decorator _________________________
+
+    def test_ac11_returns_f_decorator():
+        ctx, _ = make()
+    
+>       @ctx.call_on_success
+         ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Context' object has no attribute 'call_on_success'. Did you mean: 'call_on_close'?
+
+tests/test_feature_context_call_on_success.py:197: AttributeError
+___________________________ test_ac12_group_success ____________________________
+
+    def test_ac12_group_success():
+        r = CliRunner().invoke(_group(), ["sub"])
+>       assert r.output == "sub ok\ngroup ok\n"
+E       AssertionError: assert '' == 'sub ok\ngroup ok\n'
+E         
+E         - sub ok
+E         - group ok
+
+tests/test_feature_context_call_on_success.py:225: AssertionError
+___________________________ test_ac12_group_failure ____________________________
+
+    def test_ac12_group_failure():
+        r = CliRunner().invoke(_group(), ["sub", "--fail"])
+>       assert r.output == "Aborted!\n"
+E       AssertionError: assert '' == 'Aborted!\n'
+E         
+E         - Aborted!
+
+tests/test_feature_context_call_on_success.py:231: AssertionError
+____________ test_ac12_parent_failure_does_not_affect_closed_child _____________
+
+    def test_ac12_parent_failure_does_not_affect_closed_child():
+        parent = click.Context(click.Command("p"))
+        child = click.Context(click.Command("c"), parent=parent)
+        calls = []
+>       child.call_on_success(lambda: calls.append("child"))
+        ^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Context' object has no attribute 'call_on_success'. Did you mean: 'call_on_close'?
+
+tests/test_feature_context_call_on_success.py:239: AttributeError
+____________________________ test_ac13_at_most_once ____________________________
+
+    def test_ac13_at_most_once():
+        ctx, calls = make()
+>       ctx.call_on_success(lambda: calls.append(1))
+        ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Context' object has no attribute 'call_on_success'. Did you mean: 'call_on_close'?
+
+tests/test_feature_context_call_on_success.py:254: AttributeError
+___________________________ test_ac13_scope_reentry ____________________________
+
+    def test_ac13_scope_reentry():
+        ctx, calls = make()
+>       ctx.call_on_success(lambda: calls.append(1))
+        ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Context' object has no attribute 'call_on_success'. Did you mean: 'call_on_close'?
+
+tests/test_feature_context_call_on_success.py:268: AttributeError
+___________________ test_ac14_close_runs_success_then_close ____________________
+
+    def test_ac14_close_runs_success_then_close():
+        ctx, calls = make()
+        ctx.call_on_close(lambda: calls.append("close"))
+>       ctx.call_on_success(lambda: calls.append("success"))
+        ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Context' object has no attribute 'call_on_success'. Did you mean: 'call_on_close'?
+
+tests/test_feature_context_call_on_success.py:279: AttributeError
+__________________________ test_ac15_scope_no_cleanup __________________________
+
+    def test_ac15_scope_no_cleanup():
+        ctx, calls = make()
+>       ctx.call_on_success(lambda: calls.append("success"))
+        ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Context' object has no attribute 'call_on_success'. Did you mean: 'call_on_close'?
+
+tests/test_feature_context_call_on_success.py:288: AttributeError
+_________________________ test_ac16_reuse_after_close __________________________
+
+    def test_ac16_reuse_after_close():
+        ctx, calls = make()
+>       ctx.call_on_success(lambda: calls.append("one"))
+        ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Context' object has no attribute 'call_on_success'. Did you mean: 'call_on_close'?
+
+tests/test_feature_context_call_on_success.py:298: AttributeError
+___________________ test_ac17_close_callbacks_unchanged_lifo ___________________
+
+    def test_ac17_close_callbacks_unchanged_lifo():
+        ctx, calls = make()
+        ctx.call_on_close(lambda: calls.append("close1"))
+        ctx.call_on_close(lambda: calls.append("close2"))
+>       ctx.call_on_success(lambda: calls.append("ok"))
+        ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Context' object has no attribute 'call_on_success'. Did you mean: 'call_on_close'?
+
+tests/test_feature_context_call_on_success.py:309: AttributeError
+________________________ test_ac18_register_after_close ________________________
+
+    def test_ac18_register_after_close():
+        ctx, calls = make()
+        ctx.close()
+>       ctx.call_on_success(lambda: calls.append("late"))
+        ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Context' object has no attribute 'call_on_success'. Did you mean: 'call_on_close'?
+
+tests/test_feature_context_call_on_success.py:324: AttributeError
+______________________ test_ac19_success_registers_close _______________________
+
+    def test_ac19_success_registers_close():
+        ctx, calls = make()
+>       ctx.call_on_success(
+        ^^^^^^^^^^^^^^^^^^^
+            lambda: ctx.call_on_close(lambda: calls.append("late close"))
+        )
+E       AttributeError: 'Context' object has no attribute 'call_on_success'. Did you mean: 'call_on_close'?
+
+tests/test_feature_context_call_on_success.py:332: AttributeError
+___________________ test_example_commit_on_success_and_fail ____________________
+
+    def test_example_commit_on_success_and_fail():
+        @click.command()
+        @click.option("--fail", is_flag=True)
+        @click.pass_context
+        def cli(ctx, fail):
+            ctx.call_on_close(lambda: click.echo("close"))
+            ctx.call_on_success(lambda: click.echo("commit"))
+            if fail:
+                raise click.ClickException("boom")
+            click.echo("work")
+    
+        r = CliRunner().invoke(cli, [])
+>       assert r.output == "work\ncommit\nclose\n"
+E       AssertionError: assert 'close\n' == 'work\ncommit\nclose\n'
+E         
+E         - work
+E         - commit
+E           close
+
+tests/test_feature_context_call_on_success.py:352: AssertionError
+___________________________ test_example_exit_codes ____________________________
+
+    def test_example_exit_codes():
+        @click.command()
+        @click.argument("code", type=int)
+        @click.pass_context
+        def cli(ctx, code):
+            ctx.call_on_success(lambda: click.echo("ok"))
+            ctx.exit(code)
+    
+        r = CliRunner().invoke(cli, ["0"])
+>       assert (r.output, r.exit_code) == ("ok\n", 0)
+E       AssertionError: assert ('', 1) == ('ok\n', 0)
+E         
+E         At index 0 diff: '' != 'ok\n'
+E         Use -v to get more diff
+
+tests/test_feature_context_call_on_success.py:368: AssertionError
+-------------- generated xml file: /task/validation/run1-base.xml --------------
+=========================== short test summary info ============================
+FAILED tests/test_feature_context_call_on_success.py::test_ac1_registering_does_not_call
+FAILED tests/test_feature_context_call_on_success.py::test_ac2_no_args_and_return_ignored
+FAILED tests/test_feature_context_call_on_success.py::test_ac3_runs_once_on_normal_exit
+FAILED tests/test_feature_context_call_on_success.py::test_ac4_lifo - Attribu...
+FAILED tests/test_feature_context_call_on_success.py::test_ac5_before_close_and_resources[True]
+FAILED tests/test_feature_context_call_on_success.py::test_ac5_before_close_and_resources[False]
+FAILED tests/test_feature_context_call_on_success.py::test_ac6_failure_skips_success_but_runs_close[exc0]
+FAILED tests/test_feature_context_call_on_success.py::test_ac6_failure_skips_success_but_runs_close[exc1]
+FAILED tests/test_feature_context_call_on_success.py::test_ac6_failure_skips_success_but_runs_close[exc2]
+FAILED tests/test_feature_context_call_on_success.py::test_ac6_failure_skips_success_but_runs_close[exc3]
+FAILED tests/test_feature_context_call_on_success.py::test_ac6_failure_skips_success_but_runs_close[exc4]
+FAILED tests/test_feature_context_call_on_success.py::test_ac6_failure_skips_success_but_runs_close[exc5]
+FAILED tests/test_feature_context_call_on_success.py::test_ac6_failure_skips_success_but_runs_close[exc6]
+FAILED tests/test_feature_context_call_on_success.py::test_ac6_failure_skips_success_but_runs_close[exc7]
+FAILED tests/test_feature_context_call_on_success.py::test_ac6_failure_skips_success_but_runs_close[exc8]
+FAILED tests/test_feature_context_call_on_success.py::test_ac7_zero_exit_is_success[exc0]
+FAILED tests/test_feature_context_call_on_success.py::test_ac7_zero_exit_is_success[exc1]
+FAILED tests/test_feature_context_call_on_success.py::test_ac7_zero_exit_is_success[exc2]
+FAILED tests/test_feature_context_call_on_success.py::test_ac7_zero_exit_is_success[exc3]
+FAILED tests/test_feature_context_call_on_success.py::test_ac8_ctx_exit_fail_abort[<lambda>-ok\n-0_0]
+FAILED tests/test_feature_context_call_on_success.py::test_ac8_ctx_exit_fail_abort[<lambda>-ok\n-0_1]
+FAILED tests/test_feature_context_call_on_success.py::test_ac8_ctx_exit_fail_abort[<lambda>--2]
+FAILED tests/test_feature_context_call_on_success.py::test_ac9_failing_callback
+FAILED tests/test_feature_context_call_on_success.py::test_ac9_failing_callback_propagates_and_resources_exit
+FAILED tests/test_feature_context_call_on_success.py::test_ac10_ran_callbacks_not_rerun
+FAILED tests/test_feature_context_call_on_success.py::test_ac11_returns_f_decorator
+FAILED tests/test_feature_context_call_on_success.py::test_ac12_group_success
+FAILED tests/test_feature_context_call_on_success.py::test_ac12_group_failure
+FAILED tests/test_feature_context_call_on_success.py::test_ac12_parent_failure_does_not_affect_closed_child
+FAILED tests/test_feature_context_call_on_success.py::test_ac13_at_most_once
+FAILED tests/test_feature_context_call_on_success.py::test_ac13_scope_reentry
+FAILED tests/test_feature_context_call_on_success.py::test_ac14_close_runs_success_then_close
+FAILED tests/test_feature_context_call_on_success.py::test_ac15_scope_no_cleanup
+FAILED tests/test_feature_context_call_on_success.py::test_ac16_reuse_after_close
+FAILED tests/test_feature_context_call_on_success.py::test_ac17_close_callbacks_unchanged_lifo
+FAILED tests/test_feature_context_call_on_success.py::test_ac18_register_after_close
+FAILED tests/test_feature_context_call_on_success.py::test_ac19_success_registers_close
+FAILED tests/test_feature_context_call_on_success.py::test_example_commit_on_success_and_fail
+FAILED tests/test_feature_context_call_on_success.py::test_example_exit_codes
+39 failed, 2436 passed, 24 skipped, 31000 deselected, 1 xfailed in 5.98s

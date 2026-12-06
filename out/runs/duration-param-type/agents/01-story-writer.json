@@ -1,0 +1,182 @@
+{
+  "prompt": "TASK-FACTORY MODE (not a factory run: no Jira, no Confluence, no files to write).\n    The repository in your working directory is pallets/click at release 8.5.1. A developer will\n    implement the feature below; another engineer must be able to build it from your document alone.\n\n    FEATURE: {\n  \"id\": \"duration-param-type\",\n  \"title\": \"`click.Duration` parameter type that parses human durations into `timedelta`\",\n  \"area\": \"parameter types & validation\",\n  \"interaction\": \"new param type\",\n  \"module\": \"src/click/types.py\",\n  \"summary\": \"Adds `click.Duration(min=None, max=None)`, which turns strings like `90s`, `1h30m`, `2d` or `1.5h` into a `datetime.timedelta`. Users no longer need to write their own parser for timeout or interval options.\",\n  \"rules\": [\n    \"Accepted units are `w`, `d`, `h`, `m`, `s` and `ms`, case-insensitive. Units can be combined in descending order (`1h30m`), and each number may have a fraction (`1.5h`).\",\n    \"A bare number with no unit means seconds.\",\n    \"A `timedelta` passed in as a value (for example from a default) is returned unchanged.\",\n    \"An empty string, an unknown unit, a repeated unit, units out of order, or a negative value fail with a `BadParameter` message that shows the rejected input.\",\n    \"Optional `min`/`max` bounds take `timedelta` values. A value outside them fails with a message that shows the bound, like `IntRange`.\",\n    \"The metavar is `DURATION`, and `to_info_dict` includes `min` and `max`.\"\n  ],\n  \"why_realistic\": \"Timeouts and intervals are common CLI inputs. Click already ships rich types such as `DateTime`, `IntRange` and `Path`, and this type is self-contained in the same style.\",\n  \"not_upstream_because\": \"There is no duration or timedelta type in src/click/types.py, and none was added on main.\"\n}\n\n    Read the relevant code first. Then write the requirement document as Markdown, in this order:\n    # <title>\n    ## Background            (what users cannot do today, 2-4 sentences)\n    ## User story            (As a ... I want ... so that ...)\n    ## Acceptance criteria   (numbered, each one observable and testable: inputs -> exact outputs,\n                              messages, exit codes, exceptions; include edge cases and errors)\n    ## Public interface      (exact names, parameters with types and defaults, where it lives\n                              (module / class), how it is exported (e.g. `click.<name>`))\n    ## Examples              (small CLI programs and the exact output, using click.testing.CliRunner semantics)\n    ## Out of scope\n    Rules: describe behaviour, never implementation (no code for the body, no private helper names);\n    every rule the tests could check must be stated; keep existing behaviour unchanged unless a criterion\n    says otherwise. Reply with ONLY the Markdown document.",
+  "duration_api_ms": 34782,
+  "stop_reason": "end_turn",
+  "session_id": "a5d7be6e-ac8d-4cf2-a75a-e788875b338a",
+  "total_cost_usd": 0.3372711,
+  "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 69392,
+    "cache_read_input_tokens": 127611,
+    "output_tokens": 4693,
+    "output_tokens_details": {
+      "thinking_tokens": 631
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 69392,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 4164,
+        "cache_read_input_tokens": 65233,
+        "cache_creation_input_tokens": 4159,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 4159
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 6,
+      "outputTokens": 4693,
+      "cacheReadInputTokens": 127611,
+      "cacheCreationInputTokens": 69392,
+      "webSearchRequests": 0,
+      "costUSD": 0.3372711,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 631,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 69392,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 4,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "# `click.Duration` parameter type that parses human durations into `timedelta`\n\n## Background\nTimeouts, intervals and retention periods are common CLI inputs. Click has no way to read a value like `90s` or `1h30m`. Authors must write their own parser and error handling for each option, or ask users to type a bare number of seconds. This feature adds a built-in parameter type that converts such strings to `datetime.timedelta` and reports bad input as a normal Click usage error.\n\n## User story\nAs a CLI author, I want to declare an option as `type=click.Duration()` so that users can write `90s`, `1h30m` or `2d` and my command receives a `timedelta`, without my writing a parser.\n\n## Acceptance criteria\n\nParsing valid strings:\n1. `Duration` converts strings into `datetime.timedelta`. The result is always a `timedelta`, never an int or float.\n2. The accepted units are `w` (weeks), `d` (days), `h` (hours), `m` (minutes), `s` (seconds) and `ms` (milliseconds). They are case-insensitive, so `1H`, `1h`, `90S` and `500MS` all work. A week is 7 days.\n3. A single unit converts as follows:\n   - `\"90s\"` gives `timedelta(seconds=90)`.\n   - `\"2d\"` gives `timedelta(days=2)`.\n   - `\"1w\"` gives `timedelta(weeks=1)`.\n   - `\"15m\"` gives `timedelta(minutes=15)`.\n   - `\"250ms\"` gives `timedelta(milliseconds=250)`.\n4. `m` means minutes and `ms` means milliseconds. `\"1m\"` is `timedelta(minutes=1)`, and `\"1ms\"` is `timedelta(milliseconds=1)`.\n5. Units can be combined with no separator, in strictly descending order: `w`, `d`, `h`, `m`, `s`, `ms`. Any subset is allowed, and the parts are summed.\n   - `\"1h30m\"` gives `timedelta(hours=1, minutes=30)`.\n   - `\"1d12h\"` gives `timedelta(days=1, hours=12)`.\n   - `\"1m30s500ms\"` gives `timedelta(minutes=1, seconds=30, milliseconds=500)`.\n   - `\"1w2d3h4m5s6ms\"` is valid.\n   - `\"1h30M\"` is valid because case is mixed freely.\n6. Each number may have a fractional part written as digits, a dot, then digits.\n   - `\"1.5h\"` gives `timedelta(minutes=90)`.\n   - `\"0.5s\"` gives `timedelta(milliseconds=500)`.\n   - `\"2.5d\"` gives `timedelta(days=2, hours=12)`.\n   - `\"1.5h30m\"` is valid and gives 2 hours.\n   - A number may have more than one digit, as in `\"120m\"` and `\"100ms\"`.\n7. A bare number with no unit means seconds. `\"30\"` gives `timedelta(seconds=30)`, and `\"1.5\"` gives `timedelta(seconds=1.5)`. A bare number is accepted only when it is the whole input. `\"1h30\"` is invalid.\n8. Zero is valid: `\"0\"`, `\"0s\"` and `\"0h\"` give `timedelta(0)`.\n9. When a `timedelta` is passed as the value, for example from a `default=`, it is returned unchanged. It is the same object and is not re-parsed. It is still checked against `min` and `max` (criterion 16 applies the same way as for parsed input).\n\nInvalid input. In every case below, `convert` raises `click.BadParameter`. Through a command this is a usage error with exit code 2. The message includes the rejected input as `repr`, for example `'abc'`, and the command's stderr output contains `Invalid value for '--timeout'`:\n\n10. An empty string `\"\"` is rejected.\n11. An unknown unit is rejected: `\"5x\"`, `\"5sec\"`, `\"5y\"`, `\"5 \"`.\n12. A repeated unit is rejected: `\"1h2h\"`, `\"30s30s\"`.\n13. Units out of order are rejected: `\"30m1h\"`, `\"1s1m\"`, `\"5ms1s\"`.\n14. A negative value is rejected. This covers `\"-5s\"`, `\"-1\"`, `\"1h-30m\"`, and a leading `+` sign such as `\"+5s\"`.\n15. Malformed numbers or structure are rejected:\n    - `\"abc\"`.\n    - `\"s\"` or `\"h30\"` (a unit with no number).\n    - `\"1..5s\"` or `\"1.s\"` (bad numbers).\n    - `\".5s\"` (a number must start with a digit).\n    - `\"1 h\"` or `\" 1h\"` (whitespace anywhere).\n    - `\"1h 30m\"`.\n    - `\"1,5h\"`.\n    - `\"1e3s\"`.\n    - A trailing bare number after a unit, such as `\"1h30\"`.\n\nBounds:\n16. `min` and `max` are optional `timedelta` values, and both are inclusive. A value equal to a bound is accepted.\n17. A value below `min` or above `max` raises `BadParameter`. The message has the form `{value} is not in the range {range}.`\n    - `{value}` is `str()` of the parsed `timedelta`.\n    - `{range}` is built from the bounds the same way `IntRange` does it, using `str()` of each bound.\n    - With both bounds it is `{min}<=x<={max}`. With only `min` it is `x>={min}`. With only `max` it is `x<={max}`.\n    - Example: `Duration(min=timedelta(seconds=1), max=timedelta(hours=1))` given `\"2h\"` fails with `2:00:00 is not in the range 0:00:01<=x<=1:00:00.`\n    - Example: `Duration(min=timedelta(seconds=1))` given `\"0s\"` fails with `0:00:00 is not in the range x>=0:00:01.`\n18. With no bounds, any non-negative duration is accepted.\n19. Bounds are checked after parsing, so a parse error is reported as a parse error, not a range error.\n\nMetadata:\n20. `get_metavar` returns `DURATION`, so help shows `--timeout DURATION`.\n21. `to_info_dict()` contains the usual `param_type` and `name` keys, plus `min` and `max`. Each holds the `timedelta` given to the constructor, or `None` if not given. The `name` value is `duration`.\n22. `repr(click.Duration())` is `Duration`.\n23. `click.Duration()` constructed with no arguments is valid.\n\nIntegration:\n24. `click.Duration` is importable from the top-level package.\n25. It works as `type=` on options and arguments. A `default` string such as `default=\"30s\"` is converted. A `default` `timedelta` is passed through unchanged. With `multiple=True`, each value is converted separately.\n26. No existing type changes behaviour.\n\n## Public interface\n- Class: `click.Duration`, defined in `src/click/types.py` as a `ParamType[timedelta]` subclass. It is exported from `src/click/__init__.py` with `from .types import Duration as Duration`.\n- Constructor: `Duration(min: timedelta | None = None, max: timedelta | None = None)`.\n- Attributes: `name = \"duration\"`, `min`, `max`.\n- Methods:\n  - `convert(value, param, ctx) -> timedelta`.\n  - `get_metavar(param, ctx) -> str`, which returns `\"DURATION\"`.\n  - `to_info_dict()`, which returns the base keys plus `min` and `max`.\n  - `__repr__`, which returns `\"Duration\"`.\n- Errors: `click.BadParameter`, raised through the standard `fail` mechanism.\n\n## Examples\n\n```python\nimport click\nfrom click.testing import CliRunner\n\n@click.command()\n@click.option(\"--timeout\", type=click.Duration(), default=\"30s\")\ndef cli(timeout):\n    click.echo(repr(timeout))\n```\n\n```\nrunner.invoke(cli, [\"--timeout\", \"1h30m\"])  -> exit 0, \"datetime.timedelta(seconds=5400)\\n\"\nrunner.invoke(cli, [\"--timeout\", \"1.5h\"])   -> exit 0, \"datetime.timedelta(seconds=5400)\\n\"\nrunner.invoke(cli, [\"--timeout\", \"90\"])     -> exit 0, \"datetime.timedelta(seconds=90)\\n\"\nrunner.invoke(cli, [\"--timeout\", \"2D\"])     -> exit 0, \"datetime.timedelta(days=2)\\n\"\nrunner.invoke(cli, [])                      -> exit 0, \"datetime.timedelta(seconds=30)\\n\"\nrunner.invoke(cli, [\"--timeout\", \"30m1h\"])  -> exit 2, output contains\n                                               \"Invalid value for '--timeout'\" and \"'30m1h'\"\nrunner.invoke(cli, [\"--timeout\", \"-5s\"])    -> exit 2, output contains \"'-5s'\"\n```\n\nWith bounds:\n\n```python\nfrom datetime import timedelta\n\n@click.command()\n@click.option(\n    \"--every\",\n    type=click.Duration(min=timedelta(seconds=1), max=timedelta(hours=1)),\n)\ndef poll(every):\n    click.echo(str(every))\n```\n\n```\n[\"--every\", \"90s\"] -> exit 0, \"0:01:30\\n\"\n[\"--every\", \"1s\"]  -> exit 0, \"0:00:01\\n\"   (bound is inclusive)\n[\"--every\", \"2h\"]  -> exit 2, output contains \"2:00:00 is not in the range 0:00:01<=x<=1:00:00.\"\n[\"--every\", \"0s\"]  -> exit 2, output contains \"0:00:00 is not in the range 0:00:01<=x<=1:00:00.\"\n[\"--help\"]         -> usage line shows \"--every DURATION\"\n```\n\nDirect use:\n\n```python\nclick.Duration().convert(\"1h30m\", None, None) == timedelta(minutes=90)\nclick.Duration().to_info_dict()\n# {\"param_type\": \"Duration\", \"name\": \"duration\", \"min\": None, \"max\": None}\n```\n\n## Out of scope\n- Months, years and other units, and unit aliases such as `sec`, `min`, `hours`.\n- Whitespace between parts, ISO 8601 durations (`PT1H`), clock formats (`01:30:00`), and negative durations.\n- Clamping values to the bounds.\n- Open (exclusive) bounds.\n- Shell completion for durations.\n- Formatting a `timedelta` back into a human string.\n- Changes to the behaviour of any existing type.",
+  "ttft_ms": 2864,
+  "type": "result",
+  "duration_ms": 35282,
+  "uuid": "c90cc8f6-147a-4b32-b6e9-fa881ed9ba13",
+  "ttft_stream_ms": 2621,
+  "time_to_request_ms": 170,
+  "time_to_request_phases_ms": {
+    "other": 6,
+    "system_prompt": 18,
+    "resume_other": 0,
+    "process_user_input": 2,
+    "input_attachments": 11,
+    "input_hooks": 2,
+    "conversation_append": 1,
+    "tool_pool_refresh": 2,
+    "init_message": 13,
+    "init_frame_send": 3,
+    "engine_pickup": 1,
+    "loop_entry": 5,
+    "message_prep": 1,
+    "model_config_wait": 1,
+    "autocompact": 2,
+    "request_announcements": 34,
+    "query_setup": 1,
+    "model_gates": 45,
+    "tool_schema_build": 11,
+    "message_normalization": 2,
+    "client_creation": 3,
+    "request_build": 6
+  },
+  "turn_start_resume_kind": "none",
+  "process_turn_index": 0,
+  "time_to_request_loop_lag_ms": 17,
+  "time_to_request_cpu_ms": 172,
+  "time_to_request_major_faults": 10095,
+  "input_attachments_detail": {
+    "slowest_producer": "skill_listing",
+    "slowest_producer_ms": 8,
+    "cpu_ms": 16,
+    "major_faults": 958,
+    "setup_ms": 0,
+    "prompt_producers_ms": 0,
+    "ambient_start_ms": 2,
+    "ambient_wait_ms": 7,
+    "render_ms": 0,
+    "producers": 42,
+    "token_counts": 0
+  },
+  "tool_schema_build_detail": {
+    "betas_ms": 0,
+    "waits_ms": 4,
+    "placement_ms": 0,
+    "render_ms": 7,
+    "after_ms": 0,
+    "other_ms": 0,
+    "tools": 13,
+    "new_schemas": 13
+  },
+  "message_normalization_detail": {
+    "before_ms": 0,
+    "normalize_ms": 2,
+    "images_ms": 0,
+    "post_process_ms": 0,
+    "after_ms": 0,
+    "other_ms": 0,
+    "messages": 12,
+    "wire_messages": 2
+  },
+  "request_build_detail": {
+    "records_ms": 0,
+    "system_ms": 1,
+    "headers_ms": 1,
+    "cache_break_record_ms": 1,
+    "plans_ms": 1,
+    "retry_setup_ms": 0,
+    "sent_build_ms": 2,
+    "record_attempt_ms": 0,
+    "other_ms": 0,
+    "sent_build_safety_context_ms": 0,
+    "sent_build_cache_breakpoints_ms": 0,
+    "sent_build_surrogate_scan_ms": 1
+  },
+  "first_content_frame_ms": 2622,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2026-12-29T23:12:47.065Z",
+  "_agent": "story-writer",
+  "_model": "sonnet",
+  "_seconds": 36
+}

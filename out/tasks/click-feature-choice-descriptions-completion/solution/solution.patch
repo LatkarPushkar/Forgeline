@@ -1,0 +1,177 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..88f0570 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -3418,6 +3418,13 @@ class Option(Parameter):
+             extra_str = "; ".join(extra_items)
+             help = f"{help}  [{extra_str}]" if help else f"[{extra_str}]"
+ 
++        if self.show_choices and isinstance(self.type, types.Choice):
++            lines = self.type.get_description_lines(ctx)
++            if lines:
++                from .formatting import RAW_LINES_MARKER
++
++                help = f"{help}{RAW_LINES_MARKER}" + "\n".join(lines)
++
+         return self.get_help_spec(ctx), help
+ 
+     def get_help_extra(self, ctx: Context) -> types.OptionHelpExtra:
+diff --git a/src/click/formatting.py b/src/click/formatting.py
+index c4aa2de..6701563 100644
+--- a/src/click/formatting.py
++++ b/src/click/formatting.py
+@@ -28,6 +28,10 @@ def iter_rows(
+         yield row + ("",) * (col_count - len(row))
+ 
+ 
++#: Separates a definition's wrapped text from lines written verbatim below it.
++RAW_LINES_MARKER = "\x1f\n"
++
++
+ def wrap_text(
+     text: str,
+     width: int = 78,
+@@ -249,8 +253,12 @@ class HelpFormatter:
+ 
+         for first, second in iter_rows(rows, len(widths)):
+             self.write(f"{'':>{self.current_indent}}{first}")
++            second, _sep, raw = second.partition(RAW_LINES_MARKER)
++            raw_indent = " " * (first_col + self.current_indent + 2)
+             if not second:
+                 self.write("\n")
++                for line in raw.splitlines():
++                    self.write(f"{raw_indent}{line}\n")
+                 continue
+             if term_len(first) <= first_col - col_spacing:
+                 self.write(" " * (first_col - term_len(first)))
+@@ -270,6 +278,9 @@ class HelpFormatter:
+             else:
+                 self.write("\n")
+ 
++            for line in raw.splitlines():
++                self.write(f"{raw_indent}{line}\n")
++
+     @contextmanager
+     def section(self, name: str) -> cabc.Generator[None]:
+         """Helpful context manager that writes a paragraph, a heading,
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..56fd19d 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -332,11 +332,13 @@ if t.TYPE_CHECKING:
+     class ChoiceInfoDict(ParamTypeInfoDict, t.Generic[_ValueT_co]):
+         choices: tuple[_ValueT_co, ...]
+         case_sensitive: bool
++        descriptions: dict[_ValueT_co, str]
+ else:
+ 
+     class ChoiceInfoDict(ParamTypeInfoDict):
+         choices: tuple[t.Any, ...]
+         case_sensitive: bool
++        descriptions: dict[t.Any, str]
+ 
+ 
+ class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):
+@@ -352,6 +354,9 @@ class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):
+ 
+     :param case_sensitive: Set to false to make choices case
+         insensitive. Defaults to true.
++    :param descriptions: Optional mapping of choice (or enum member name)
++        to a short description, shown in shell completion and in the
++        option's help. Unknown keys raise :exc:`ValueError`.
+ 
+     .. versionchanged:: 8.4.0
+         Now generic in the choice value type. Parameterize with the type of
+@@ -371,20 +376,59 @@ class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):
+ 
+     choices: tuple[_ValueT_co, ...]
+     case_sensitive: bool
++    descriptions: cabc.Mapping[_ValueT_co, str]
+ 
+     def __init__(
+-        self, choices: cabc.Iterable[_ValueT_co], case_sensitive: bool = True
++        self,
++        choices: cabc.Iterable[_ValueT_co],
++        case_sensitive: bool = True,
++        descriptions: cabc.Mapping[t.Any, str] | None = None,
+     ) -> None:
+         self.choices = tuple(choices)
+         self.case_sensitive = case_sensitive
++        self.descriptions = self._resolve_descriptions(descriptions)
++
++    def _resolve_descriptions(
++        self, descriptions: cabc.Mapping[t.Any, str] | None
++    ) -> dict[_ValueT_co, str]:
++        if not descriptions:
++            return {}
++
++        by_name = {
++            c.name: c for c in self.choices if isinstance(c, enum.Enum)
++        }
++        resolved: dict[t.Any, str] = {}
++        # Names first so that an explicit member key takes precedence.
++        for exact_pass in (False, True):
++            for key, text in descriptions.items():
++                is_choice = key in self.choices
++                if exact_pass:
++                    if is_choice:
++                        resolved[key] = text
++                elif not is_choice:
++                    if isinstance(key, str) and key in by_name:
++                        resolved[by_name[key]] = text
++                    else:
++                        raise ValueError(
++                            f"Description key {key!r} is not one of the choices."
++                        )
++
++        return {c: resolved[c] for c in self.choices if c in resolved}
+ 
+     def to_info_dict(self) -> ChoiceInfoDict[_ValueT_co]:
+-        return {
++        info: ChoiceInfoDict[_ValueT_co] = {
+             "choices": self.choices,
+             "case_sensitive": self.case_sensitive,
+             **super().to_info_dict(),
+         }
+ 
++        # Only present when descriptions were given, so the info dict of a
++        # plain Choice stays exactly as before.
++        if self.descriptions:
++            info["descriptions"] = dict(self.descriptions)
++
++        return info
++
+     def _normalized_mapping(
+         self, ctx: Context | None = None
+     ) -> cabc.Mapping[_ValueT_co, str]:
+@@ -505,14 +549,26 @@ class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):
+         """
+         from click.shell_completion import CompletionItem
+ 
+-        str_choices = [self.normalize_choice(choice, ctx) for choice in self.choices]
++        pairs = [
++            (self.normalize_choice(choice, ctx), self.descriptions.get(choice))
++            for choice in self.choices
++        ]
+         if self.case_sensitive:
+-            matched = (c for c in str_choices if c.startswith(incomplete))
++            matched = [p for p in pairs if p[0].startswith(incomplete)]
+         else:
+             incomplete = incomplete.lower()
+-            matched = (c for c in str_choices if c.lower().startswith(incomplete))
++            matched = [p for p in pairs if p[0].lower().startswith(incomplete)]
+ 
+-        return [CompletionItem(c) for c in matched]
++        return [CompletionItem(c, help=d or None) for c, d in matched]
++
++    def get_description_lines(self, ctx: Context | None = None) -> list[str]:
++        """``name: description`` lines for the choices that have a
++        non-empty description, in choice order."""
++        return [
++            f"{self.normalize_choice(choice, ctx)}: {text}"
++            for choice, text in self.descriptions.items()
++            if text
++        ]
+ 
+ 
+ class DateTimeInfoDict(ParamTypeInfoDict):

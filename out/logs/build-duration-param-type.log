@@ -1,0 +1,4 @@
+[14:26:13] [duration-param-type] story-writer writing the requirements
+[14:26:50] [duration-param-type] developer implementing + writing tests
+[14:27:42] [duration-param-type] reviewer test audit, round 1
+[14:28:04] [duration-param-type] built (review: APPROVED, $1.278)

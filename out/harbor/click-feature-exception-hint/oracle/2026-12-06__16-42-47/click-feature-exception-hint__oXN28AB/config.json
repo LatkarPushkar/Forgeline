@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "C:\\Users\\PushKar\\Desktop\\forgeline-click\\out\\tasks\\click-feature-exception-hint"
+    },
+    "trial_name": "click-feature-exception-hint__oXN28AB",
+    "trials_dir": "C:\\Users\\PushKar\\Desktop\\forgeline-click\\out\\harbor\\click-feature-exception-hint\\oracle\\2026-12-06__16-42-47",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "09eafc4b-5831-483f-a30b-84f7166e3d06"
+}

@@ -1,0 +1,26 @@
+pytest exit code: 1
+FAILED tests/test_feature_exception_hint.py::test_ac18_standalone_false_propagates
+FAILED tests/test_feature_exception_hint.py::test_ac22_subclass_passes_hint
+FAILED tests/test_feature_exception_hint.py::test_ac22_overridden_format_message
+FAILED tests/test_feature_exception_hint.py::test_ac22_legacy_subclass_without_hint
+53 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 3.81s
+{
+  "reward": 0.0,
+  "fail_to_pass_passing": 0,
+  "fail_to_pass_total": 53,
+  "pass_to_pass_failing": 0,
+  "pass_to_pass_total": 2434,
+  "first_regressions": [],
+  "feature_tests_not_passing": [
+    "tests/test_feature_exception_hint.py::test_ac10_bad_parameter_callback",
+    "tests/test_feature_exception_hint.py::test_ac10_missing_parameter",
+    "tests/test_feature_exception_hint.py::test_ac10_param_hint_not_on_hint_line",
+    "tests/test_feature_exception_hint.py::test_ac11_multiline_hint",
+    "tests/test_feature_exception_hint.py::test_ac12_label_translated",
+    "tests/test_feature_exception_hint.py::test_ac13_file_error_example",
+    "tests/test_feature_exception_hint.py::test_ac14_color_dim",
+    "tests/test_feature_exception_hint.py::test_ac15_unstyle_gives_plain",
+    "tests/test_feature_exception_hint.py::test_ac16_color_off_no_ansi",
+    "tests/test_feature_exception_hint.py::test_ac16_context_color_false_overrides"
+  ]
+}

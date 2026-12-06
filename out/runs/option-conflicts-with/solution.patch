@@ -1,0 +1,89 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..d4fcd8e 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1371,9 +1371,13 @@ class Command:
+         parser = self.make_parser(ctx)
+         opts, args, param_order = parser.parse_args(args=args)
+ 
+-        for param in iter_params_for_processing(param_order, self.get_params(ctx)):
++        all_params = self.get_params(ctx)
++        for param in iter_params_for_processing(param_order, all_params):
+             _, args = param.handle_parse_result(ctx, opts, args)
+ 
++        if not ctx.resilient_parsing:
++            self._check_conflicts(ctx, all_params)
++
+         # We now have all parameters' values into `ctx.params`, but the data may contain
+         # the `UNSET` sentinel.
+         # Convert `UNSET` to `None` to ensure that the user doesn't see `UNSET`.
+@@ -1397,6 +1401,42 @@ class Command:
+         ctx._opt_prefixes.update(parser._opt_prefixes)
+         return args
+ 
++    def _check_conflicts(self, ctx: Context, params: list[Parameter]) -> None:
++        """Raise a usage error if two parameters that conflict were both given
++        on the command line or in the environment.
++        """
++        by_name = {p.name: p for p in params if p.name is not None}
++        given_sources = (ParameterSource.COMMANDLINE, ParameterSource.ENVIRONMENT)
++
++        def is_given(param: Parameter) -> bool:
++            return ctx.get_parameter_source(param.name) in given_sources  # type: ignore[arg-type]
++
++        def hint(param: Parameter) -> str:
++            if isinstance(param, Argument):
++                return f"'{param.human_readable_name}'"
++            return " / ".join(f"'{x}'" for x in param.opts)
++
++        for param in params:
++            names = getattr(param, "conflicts_with", None)
++            if not names:
++                continue
++            for name in names:
++                if name == param.name or name not in by_name:
++                    raise TypeError(
++                        f"{param.name!r} declares conflicts_with={name!r}, which"
++                        " does not name another parameter of this command."
++                    )
++            if not is_given(param):
++                continue
++            for name in names:
++                other = by_name[name]
++                if is_given(other):
++                    ctx.fail(
++                        _("Option {name} cannot be used with {other}.").format(
++                            name=hint(param), other=hint(other)
++                        )
++                    )
++
+     def invoke(self, ctx: Context) -> t.Any:
+         """Given a context, this invokes the attached callback (if it exists)
+         in the right way.
+@@ -2999,6 +3039,7 @@ class Option(Parameter):
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        conflicts_with: cabc.Sequence[str] | None = None,
+         **attrs: t.Any,
+     ) -> None:
+         super().__init__(
+@@ -3027,6 +3068,9 @@ class Option(Parameter):
+         self.prompt_required = prompt_required
+         self.hide_input = hide_input
+         self.hidden = hidden
++        self.conflicts_with: list[str] | None = (
++            list(conflicts_with) if conflicts_with else None
++        )
+ 
+         # Phase 2: flag-kind inference.
+         self.is_flag, self._flag_needs_value = self._infer_flag_kind(
+@@ -3217,6 +3261,8 @@ class Option(Parameter):
+             count=self.count,
+             hidden=self.hidden,
+         )
++        if self.conflicts_with is not None:
++            info_dict["conflicts_with"] = self.conflicts_with
+         return info_dict
+ 
+     def get_default(

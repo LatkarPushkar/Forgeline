@@ -1,0 +1,182 @@
+{
+  "prompt": "TASK-FACTORY MODE (not a factory run: no Jira, no git commits, no pushes, no deploys).\n    You are implementing a NEW feature in pallets/click (working directory, release 8.5.1).\n    The requirement document is below; it is the contract.\n\n    # `click.Duration` parameter type that parses human durations into `timedelta`\n\n## Background\nTimeouts, intervals and retention periods are common CLI inputs. Click has no way to read a value like `90s` or `1h30m`. Authors must write their own parser and error handling for each option, or ask users to type a bare number of seconds. This feature adds a built-in parameter type that converts such strings to `datetime.timedelta` and reports bad input as a normal Click usage error.\n\n## User story\nAs a CLI author, I want to declare an option as `type=click.Duration()` so that users can write `90s`, `1h30m` or `2d` and my command receives a `timedelta`, without my writing a parser.\n\n## Acceptance criteria\n\nParsing valid strings:\n1. `Duration` converts strings into `datetime.timedelta`. The result is always a `timedelta`, never an int or float.\n2. The accepted units are `w` (weeks), `d` (days), `h` (hours), `m` (minutes), `s` (seconds) and `ms` (milliseconds). They are case-insensitive, so `1H`, `1h`, `90S` and `500MS` all work. A week is 7 days.\n3. A single unit converts as follows:\n   - `\"90s\"` gives `timedelta(seconds=90)`.\n   - `\"2d\"` gives `timedelta(days=2)`.\n   - `\"1w\"` gives `timedelta(weeks=1)`.\n   - `\"15m\"` gives `timedelta(minutes=15)`.\n   - `\"250ms\"` gives `timedelta(milliseconds=250)`.\n4. `m` means minutes and `ms` means milliseconds. `\"1m\"` is `timedelta(minutes=1)`, and `\"1ms\"` is `timedelta(milliseconds=1)`.\n5. Units can be combined with no separator, in strictly descending order: `w`, `d`, `h`, `m`, `s`, `ms`. Any subset is allowed, and the parts are summed.\n   - `\"1h30m\"` gives `timedelta(hours=1, minutes=30)`.\n   - `\"1d12h\"` gives `timedelta(days=1, hours=12)`.\n   - `\"1m30s500ms\"` gives `timedelta(minutes=1, seconds=30, milliseconds=500)`.\n   - `\"1w2d3h4m5s6ms\"` is valid.\n   - `\"1h30M\"` is valid because case is mixed freely.\n6. Each number may have a fractional part written as digits, a dot, then digits.\n   - `\"1.5h\"` gives `timedelta(minutes=90)`.\n   - `\"0.5s\"` gives `timedelta(milliseconds=500)`.\n   - `\"2.5d\"` gives `timedelta(days=2, hours=12)`.\n   - `\"1.5h30m\"` is valid and gives 2 hours.\n   - A number may have more than one digit, as in `\"120m\"` and `\"100ms\"`.\n7. A bare number with no unit means seconds. `\"30\"` gives `timedelta(seconds=30)`, and `\"1.5\"` gives `timedelta(seconds=1.5)`. A bare number is accepted only when it is the whole input. `\"1h30\"` is invalid.\n8. Zero is valid: `\"0\"`, `\"0s\"` and `\"0h\"` give `timedelta(0)`.\n9. When a `timedelta` is passed as the value, for example from a `default=`, it is returned unchanged. It is the same object and is not re-parsed. It is still checked against `min` and `max` (criterion 16 applies the same way as for parsed input).\n\nInvalid input. In every case below, `convert` raises `click.BadParameter`. Through a command this is a usage error with exit code 2. The message includes the rejected input as `repr`, for example `'abc'`, and the command's stderr output contains `Invalid value for '--timeout'`:\n\n10. An empty string `\"\"` is rejected.\n11. An unknown unit is rejected: `\"5x\"`, `\"5sec\"`, `\"5y\"`, `\"5 \"`.\n12. A repeated unit is rejected: `\"1h2h\"`, `\"30s30s\"`.\n13. Units out of order are rejected: `\"30m1h\"`, `\"1s1m\"`, `\"5ms1s\"`.\n14. A negative value is rejected. This covers `\"-5s\"`, `\"-1\"`, `\"1h-30m\"`, and a leading `+` sign such as `\"+5s\"`.\n15. Malformed numbers or structure are rejected:\n    - `\"abc\"`.\n    - `\"s\"` or `\"h30\"` (a unit with no number).\n    - `\"1..5s\"` or `\"1.s\"` (bad numbers).\n    - `\".5s\"` (a number must start with a digit).\n    - `\"1 h\"` or `\" 1h\"` (whitespace anywhere).\n    - `\"1h 30m\"`.\n    - `\"1,5h\"`.\n    - `\"1e3s\"`.\n    - A trailing bare number after a unit, such as `\"1h30\"`.\n\nBounds:\n16. `min` and `max` are optional `timedelta` values, and both are inclusive. A value equal to a bound is accepted.\n17. A value below `min` or above `max` raises `BadParameter`. The message has the form `{value} is not in the range {range}.`\n    - `{value}` is `str()` of the parsed `timedelta`.\n    - `{range}` is built from the bounds the same way `IntRange` does it, using `str()` of each bound.\n    - With both bounds it is `{min}<=x<={max}`. With only `min` it is `x>={min}`. With only `max` it is `x<={max}`.\n    - Example: `Duration(min=timedelta(seconds=1), max=timedelta(hours=1))` given `\"2h\"` fails with `2:00:00 is not in the range 0:00:01<=x<=1:00:00.`\n    - Example: `Duration(min=timedelta(seconds=1))` given `\"0s\"` fails with `0:00:00 is not in the range x>=0:00:01.`\n18. With no bounds, any non-negative duration is accepted.\n19. Bounds are checked after parsing, so a parse error is reported as a parse error, not a range error.\n\nMetadata:\n20. `get_metavar` returns `DURATION`, so help shows `--timeout DURATION`.\n21. `to_info_dict()` contains the usual `param_type` and `name` keys, plus `min` and `max`. Each holds the `timedelta` given to the constructor, or `None` if not given. The `name` value is `duration`.\n22. `repr(click.Duration())` is `Duration`.\n23. `click.Duration()` constructed with no arguments is valid.\n\nIntegration:\n24. `click.Duration` is importable from the top-level package.\n25. It works as `type=` on options and arguments. A `default` string such as `default=\"30s\"` is converted. A `default` `timedelta` is passed through unchanged. With `multiple=True`, each value is converted separately.\n26. No existing type changes behaviour.\n\n## Public interface\n- Class: `click.Duration`, defined in `src/click/types.py` as a `ParamType[timedelta]` subclass. It is exported from `src/click/__init__.py` with `from .types import Duration as Duration`.\n- Constructor: `Duration(min: timedelta | None = None, max: timedelta | None = None)`.\n- Attributes: `name = \"duration\"`, `min`, `max`.\n- Methods:\n  - `convert(value, param, ctx) -> timedelta`.\n  - `get_metavar(param, ctx) -> str`, which returns `\"DURATION\"`.\n  - `to_info_dict()`, which returns the base keys plus `min` and `max`.\n  - `__repr__`, which returns `\"Duration\"`.\n- Errors: `click.BadParameter`, raised through the standard `fail` mechanism.\n\n## Examples\n\n```python\nimport click\nfrom click.testing import CliRunner\n\n@click.command()\n@click.option(\"--timeout\", type=click.Duration(), default=\"30s\")\ndef cli(timeout):\n    click.echo(repr(timeout))\n```\n\n```\nrunner.invoke(cli, [\"--timeout\", \"1h30m\"])  -> exit 0, \"datetime.timedelta(seconds=5400)\\n\"\nrunner.invoke(cli, [\"--timeout\", \"1.5h\"])   -> exit 0, \"datetime.timedelta(seconds=5400)\\n\"\nrunner.invoke(cli, [\"--timeout\", \"90\"])     -> exit 0, \"datetime.timedelta(seconds=90)\\n\"\nrunner.invoke(cli, [\"--timeout\", \"2D\"])     -> exit 0, \"datetime.timedelta(days=2)\\n\"\nrunner.invoke(cli, [])                      -> exit 0, \"datetime.timedelta(seconds=30)\\n\"\nrunner.invoke(cli, [\"--timeout\", \"30m1h\"])  -> exit 2, output contains\n                                               \"Invalid value for '--timeout'\" and \"'30m1h'\"\nrunner.invoke(cli, [\"--timeout\", \"-5s\"])    -> exit 2, output contains \"'-5s'\"\n```\n\nWith bounds:\n\n```python\nfrom datetime import timedelta\n\n@click.command()\n@click.option(\n    \"--every\",\n    type=click.Duration(min=timedelta(seconds=1), max=timedelta(hours=1)),\n)\ndef poll(every):\n    click.echo(str(every))\n```\n\n```\n[\"--every\", \"90s\"] -> exit 0, \"0:01:30\\n\"\n[\"--every\", \"1s\"]  -> exit 0, \"0:00:01\\n\"   (bound is inclusive)\n[\"--every\", \"2h\"]  -> exit 2, output contains \"2:00:00 is not in the range 0:00:01<=x<=1:00:00.\"\n[\"--every\", \"0s\"]  -> exit 2, output contains \"0:00:00 is not in the range 0:00:01<=x<=1:00:00.\"\n[\"--help\"]         -> usage line shows \"--every DURATION\"\n```\n\nDirect use:\n\n```python\nclick.Duration().convert(\"1h30m\", None, None) == timedelta(minutes=90)\nclick.Duration().to_info_dict()\n# {\"param_type\": \"Duration\", \"name\": \"duration\", \"min\": None, \"max\": None}\n```\n\n## Out of scope\n- Months, years and other units, and unit aliases such as `sec`, `min`, `hours`.\n- Whitespace between parts, ISO 8601 durations (`PT1H`), clock formats (`01:30:00`), and negative durations.\n- Clamping values to the bounds.\n- Open (exclusive) bounds.\n- Shell completion for durations.\n- Formatting a `timedelta` back into a human string.\n- Changes to the behaviour of any existing type.\n\n    Do exactly this:\n    1. Implement the feature in src/click/ only (export new public names from src/click/__init__.py if\n       the document says `click.<name>`). Keep every existing behaviour and public signature working.\n    2. Write the feature tests in ONE new file: tests/test_feature_duration_param_type.py. Use pytest and click.testing.CliRunner.\n       - One or more tests per acceptance criterion, named after it; assert exact outputs/values/exit codes.\n       - Test only behaviour the document states. No network, no sleeps, no OS-specific paths.\n       - Every test must FAIL on the code as it was before your change (no tautologies, no tests that\n         only check that something exists while passing today).\n       - Do not edit any existing test file. Warnings are errors in this suite (filterwarnings=error).\n    3. Run the whole suite and fix everything until it is green:  PYTHONPATH=src \"C:/Users/PushKar/Desktop/forgeline-click/work/venv-click/Scripts/python.exe\" -m pytest -p no:cacheprovider -q\n    4. Reply with a short summary: files changed, tests written (count), suite result.",
+  "duration_api_ms": 43676,
+  "stop_reason": "end_turn",
+  "session_id": "97afb066-2e05-4e05-abe9-3022fb7ecad8",
+  "total_cost_usd": 0.31923409999999997,
+  "usage": {
+    "input_tokens": 10,
+    "cache_creation_input_tokens": 54764,
+    "cache_read_input_tokens": 301381,
+    "output_tokens": 7002,
+    "output_tokens_details": {
+      "thinking_tokens": 434
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 54764,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 377,
+        "cache_read_input_tokens": 73702,
+        "cache_creation_input_tokens": 4449,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 4449
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 10,
+      "outputTokens": 7002,
+      "cacheReadInputTokens": 301381,
+      "cacheCreationInputTokens": 54764,
+      "webSearchRequests": 0,
+      "costUSD": 0.31923409999999997,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 434,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 54764,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 9,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "`click.Duration` is added, and the whole suite passes (2426 passed, 102 skipped, 1 xfailed, 31000 deselected).\n\n**Files changed**\n- `src/click/types.py`: new `Duration` type and its `DurationInfoDict`.\n- `src/click/__init__.py`: exports `Duration` alongside `DateTime`.\n- `tests/test_feature_duration_param_type.py`: new test file.\n\n**Tests:** I wrote 35 test functions, about 90 cases with parametrization, covering criteria 1\u201325. They check exact values, the exact error messages, the `repr` of the rejected input, and exit code 2 with `Invalid value for '--timeout'`. They would fail on the old code, since `click.Duration` didn't exist.\n\nI did not write a test for criterion 26 (no existing type changes behaviour). It relies on the existing suite staying green.\n\nTwo things the spec leaves open, which I handled this way:\n- A non-string, non-`timedelta` value is rejected as a normal `BadParameter`.\n- A value so large that `timedelta` overflows is also rejected as a `BadParameter`.",
+  "ttft_ms": 3603,
+  "type": "result",
+  "duration_ms": 50690,
+  "uuid": "1dd0d52a-c0a5-4c73-8731-39c0afa264c6",
+  "ttft_stream_ms": 2661,
+  "time_to_request_ms": 211,
+  "time_to_request_phases_ms": {
+    "other": 7,
+    "system_prompt": 23,
+    "resume_other": 0,
+    "process_user_input": 2,
+    "input_attachments": 113,
+    "input_hooks": 1,
+    "conversation_append": 1,
+    "tool_pool_refresh": 2,
+    "init_message": 17,
+    "init_frame_send": 3,
+    "engine_pickup": 0,
+    "loop_entry": 6,
+    "message_prep": 2,
+    "model_config_wait": 2,
+    "autocompact": 2,
+    "request_announcements": 7,
+    "query_setup": 0,
+    "model_gates": 0,
+    "tool_schema_build": 13,
+    "message_normalization": 1,
+    "client_creation": 3,
+    "request_build": 6
+  },
+  "turn_start_resume_kind": "none",
+  "process_turn_index": 0,
+  "time_to_request_loop_lag_ms": 29,
+  "time_to_request_cpu_ms": 359,
+  "time_to_request_major_faults": 11228,
+  "input_attachments_detail": {
+    "slowest_producer": "at_mentioned_files",
+    "slowest_producer_ms": 73,
+    "cpu_ms": 235,
+    "major_faults": 4874,
+    "setup_ms": 0,
+    "prompt_producers_ms": 76,
+    "ambient_start_ms": 3,
+    "ambient_wait_ms": 30,
+    "render_ms": 1,
+    "producers": 42,
+    "token_counts": 0
+  },
+  "tool_schema_build_detail": {
+    "betas_ms": 0,
+    "waits_ms": 5,
+    "placement_ms": 1,
+    "render_ms": 6,
+    "after_ms": 1,
+    "other_ms": 0,
+    "tools": 13,
+    "new_schemas": 13
+  },
+  "message_normalization_detail": {
+    "before_ms": 0,
+    "normalize_ms": 1,
+    "images_ms": 0,
+    "post_process_ms": 0,
+    "after_ms": 0,
+    "other_ms": 0,
+    "messages": 12,
+    "wire_messages": 2
+  },
+  "request_build_detail": {
+    "records_ms": 0,
+    "system_ms": 1,
+    "headers_ms": 1,
+    "cache_break_record_ms": 1,
+    "plans_ms": 1,
+    "retry_setup_ms": 0,
+    "sent_build_ms": 2,
+    "record_attempt_ms": 0,
+    "other_ms": 0,
+    "sent_build_safety_context_ms": 0,
+    "sent_build_cache_breakpoints_ms": 0,
+    "sent_build_surrogate_scan_ms": 1
+  },
+  "first_content_frame_ms": 2662,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2026-12-29T23:12:47.065Z",
+  "_agent": "developer",
+  "_model": "sonnet",
+  "_seconds": 52
+}

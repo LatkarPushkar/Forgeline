@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "C:\\Users\\PushKar\\Desktop\\forgeline-click\\out\\tasks\\click-feature-prompt-max-attempts"
+    },
+    "trial_name": "click-feature-prompt-max-attempt__N95C7Eo",
+    "trials_dir": "C:\\Users\\PushKar\\Desktop\\forgeline-click\\out\\harbor\\click-feature-prompt-max-attempts\\oracle\\2026-12-06__16-44-53",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "7a80d40c-e9f7-470a-8c07-34bb36eff01f"
+}

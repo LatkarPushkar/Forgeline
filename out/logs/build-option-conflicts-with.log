@@ -1,0 +1,7 @@
+[16:11:41] [option-conflicts-with] story-writer writing the requirements
+[16:12:18] [option-conflicts-with] developer implementing + writing tests
+[16:14:00] [option-conflicts-with] reviewer test audit, round 1
+[16:14:45] [option-conflicts-with] story-writer amending the document
+[16:15:06] [option-conflicts-with] developer fix round
+[16:15:59] [option-conflicts-with] reviewer test audit, round 2
+[16:16:37] [option-conflicts-with] built (review: CHANGES_REQUESTED, $2.302)

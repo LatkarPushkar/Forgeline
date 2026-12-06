@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "C:\\Users\\PushKar\\Desktop\\forgeline-click\\out\\tasks\\click-feature-context-call-on-success"
+    },
+    "trial_name": "click-feature-context-call-on-su__kKBpqJi",
+    "trials_dir": "C:\\Users\\PushKar\\Desktop\\forgeline-click\\out\\harbor\\click-feature-context-call-on-success\\nop\\2026-12-06__16-40-10",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "b429569b-b37a-47ae-8d17-e8b6a71f4b76"
+}

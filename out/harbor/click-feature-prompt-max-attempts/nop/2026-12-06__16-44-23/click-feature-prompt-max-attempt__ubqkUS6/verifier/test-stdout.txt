@@ -1,0 +1,26 @@
+pytest exit code: 1
+FAILED tests/test_feature_prompt_max_attempts.py::test_c22_bool_flag_option
+FAILED tests/test_feature_prompt_max_attempts.py::test_c24_no_prompt_when_supplied
+FAILED tests/test_feature_prompt_max_attempts.py::test_c24_default_still_prompts_and_empty_uses_default
+FAILED tests/test_feature_prompt_max_attempts.py::test_c27_argument_rejects
+51 failed, 2435 passed, 24 skipped, 31000 deselected, 1 xfailed in 4.00s
+{
+  "reward": 0.0,
+  "fail_to_pass_passing": 0,
+  "fail_to_pass_total": 51,
+  "pass_to_pass_failing": 0,
+  "pass_to_pass_total": 2435,
+  "first_regressions": [],
+  "feature_tests_not_passing": [
+    "tests/test_feature_prompt_max_attempts.py::test_c10_empty_without_default_no_attempt",
+    "tests/test_feature_prompt_max_attempts.py::test_c11_both_empty_no_attempt",
+    "tests/test_feature_prompt_max_attempts.py::test_c12_per_call",
+    "tests/test_feature_prompt_max_attempts.py::test_c13_c18_confirm_exhausted",
+    "tests/test_feature_prompt_max_attempts.py::test_c13_success_on_last_attempt",
+    "tests/test_feature_prompt_max_attempts.py::test_c13_valid_answers_case_whitespace",
+    "tests/test_feature_prompt_max_attempts.py::test_c14_empty_with_default[False]",
+    "tests/test_feature_prompt_max_attempts.py::test_c14_empty_with_default[True]",
+    "tests/test_feature_prompt_max_attempts.py::test_c15_empty_without_default_counts",
+    "tests/test_feature_prompt_max_attempts.py::test_c16_abort_on_no_has_no_too_many"
+  ]
+}
