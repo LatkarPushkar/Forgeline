@@ -39,6 +39,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 import json
 import os
 import re
@@ -103,6 +104,23 @@ def source_roots() -> list[str]:
 MODELS = {"proposer": "opus", "story-writer": "sonnet", "developer": "sonnet", "reviewer": "opus"}
 VALIDATION_RUNS = 3
 MIN_F2P = 3
+MAX_SUPERSEDED = 10  # a "change" task may retire at most this many existing tests that assert the old behaviour
+
+# The three kinds of task the factory makes (the hackathon brief: "a new feature, a change of feature, or a bug fix").
+KINDS = {
+    "feature": "a NEW capability: behaviour a user cannot get today (new function, argument, option, type...)",
+    "change": "a CHANGE to existing behaviour a maintainer would accept: the current behaviour is replaced by a "
+              "better one (different output format, stricter/looser validation, new default, renamed message...). "
+              "Existing tests that assert the old behaviour may be retired; everything else must keep passing",
+    "bugfix": "a REAL defect at this commit: an input for which the library's current output is wrong, crashes, "
+              "or contradicts its own documentation/docstrings. It must be reproducible offline today with a "
+              "small test, and not already fixed upstream",
+}
+SUPERSEDED_FILE = ".forgeline-superseded.txt"
+# Guardrail: a reference solution may not add process, network, dynamic-code or destructive file operations.
+UNSAFE = [r"\bimport\s+(socket|subprocess|requests|ctypes)\b", r"\bfrom\s+(socket|subprocess|requests|urllib\.request)\b",
+          r"\bos\.(system|popen|remove|unlink|rmdir)\s*\(", r"\bshutil\.rmtree\b", r"(?<![\w.])(eval|exec)\s*\(",
+          r"\burllib\.request\b", r"\bpickle\.loads?\b"]
 
 
 # ---------------------------------------------------------------- helpers
@@ -273,9 +291,9 @@ def cmd_baseline(a) -> None:
 
 # ---------------------------------------------------------------- stage: propose
 
-CANDIDATE_SCHEMA = """{{"id": "kebab-case-id", "title": "...", "area": "<behaviour area>",
+CANDIDATE_SCHEMA = """{{"id": "kebab-case-id", "kind": "feature | change | bugfix", "title": "...", "area": "<behaviour area>",
       "interaction": "new function | new keyword argument | new class or type | new method | CLI behaviour | testing API | env var | ...",
-      "module": "{src}/<main file>", "summary": "2-4 sentences: what a user can do after this that they cannot today",
+      "module": "{src}/<main file>", "summary": "2-4 sentences. feature: what a user can do after this that they cannot today; change: current behaviour -> new behaviour; bugfix: the exact input, the wrong result today, the correct result",
       "rules": ["the concrete behaviour rules, edge cases and errors"], "why_realistic": "...", "not_upstream_because": "..."}}"""
 
 
@@ -302,14 +320,21 @@ def cmd_propose(a) -> None:
     base = s["baseline"]
     schema = CANDIDATE_SCHEMA.format(src=SOURCE_DIR)
     areas = P.get("hints", {}).get("areas")
+    kinds = [k.strip() for k in (a.kinds or "feature").split(",") if k.strip()]
+    bad = [k for k in kinds if k not in KINDS]
+    if bad:
+        raise SystemExit(f"unknown --kinds {bad}; use any of {list(KINDS)}")
+    kind_text = "\n".join(f"    - {k}: {KINDS[k]}" for k in kinds)
     intro = textwrap.dedent(f"""
     You are the product analyst of a coding-task factory. The repository in your working directory is
     {REPO_NAME} ({hint('domain', 'a Python library')}) checked out at release {base['ref']}
     (commit {base['commit']}). Read the code ({SOURCE_DIR}/) and the tests ({TEST_DIR}/) first.
     """).strip()
     rules = textwrap.dedent(f"""
-    - NO bug fixes, NO refactors, NO documentation-only or typing-only changes, NO security exploits.
-    - Each must be implementable in roughly 30 to 150 lines of library code under {SOURCE_DIR}/ and fully
+    - Task kinds allowed: {', '.join(kinds)}. NO refactors, NO documentation-only or typing-only changes.
+    - Guardrails: NO security exploits or vulnerabilities as tasks, NO network, subprocess, eval/exec or
+      file-deletion code, nothing that needs credentials or a real terminal.
+    - Each must be implementable in roughly 30 to 150 lines (a bug fix may be smaller) of library code under {SOURCE_DIR}/ and fully
       testable offline with {hint('test_helpers', 'pytest')} (no network, no real terminal, no OS-specific behaviour).
     - Keep the public API in the project's own style ({hint('api_style', 'follow the existing public API')}).
     - It must NOT already exist at this commit, and must NOT be something upstream already did after it:
@@ -322,7 +347,10 @@ def cmd_propose(a) -> None:
         prompt = textwrap.dedent(f"""
         {intro}
 
-        A user asked for the features below. Turn EACH request into one buildable feature specification.
+        A user asked for the tasks below. Turn EACH request into one buildable task specification and set its
+        "kind" from the request (a fix of wrong behaviour = bugfix, altering existing behaviour = change, else
+        feature). Kinds:
+        {kind_text}
         Keep the user's intent; fill in what they left open (exact behaviour, edge cases, errors, the public
         interface in the project's style, the module it belongs in). Rules:
         {rules}
@@ -343,10 +371,12 @@ def cmd_propose(a) -> None:
         prompt = textwrap.dedent(f"""
         {intro}
 
-        Propose {n} NEW features a real maintainer of this project could accept: each one adds behaviour or
-        changes existing behaviour in a way a user would notice. Rules:
+        Propose {n} tasks a real maintainer of this project could accept, spread over these kinds (at least
+        one of each, set "kind" on every task):
+        {kind_text}
+        Rules:
         {rules}
-        - The {n} features must be substantively different from each other: different behaviour, rules or
+        - The {n} tasks must be substantively different from each other: different behaviour, rules or
           interactions, ideally different modules. Renaming or rewording another candidate does not count.
           {spread}
 
@@ -356,17 +386,19 @@ def cmd_propose(a) -> None:
         log(f"asking the proposer ({MODELS['proposer']}) for {n} candidates")
     res = agent("proposer", prompt, CHECKOUT, ["Read", "Glob", "Grep"], logdir=RUNS / "_propose", budget=3)
     cands = extract_json(res["result"])
+    for c in cands:
+        c["kind"] = kind_of(c)
     picked = cands if a.requests else select_diverse(cands, a.count + a.spare)
     s["proposal"] = {"candidates": cands, "selected": [c["id"] for c in picked], "source": "requests" if a.requests else "proposer",
-                     "requests": read_requests(a.requests) if a.requests else None,
+                     "requests": read_requests(a.requests) if a.requests else None, "kinds": kinds,
                      "cost_usd": res.get("total_cost_usd"), "model": MODELS["proposer"]}
     save_state(s)
     for c in cands:
-        log(f"  {'*' if c in picked else ' '} {c['id']:<36} {c['area']:<32} {c['module']}")
+        log(f"  {'*' if c in picked else ' '} {c['kind']:<8} {c['id']:<36} {c['area']:<32} {c['module']}")
 
 
 def select_diverse(cands: list[dict], k: int) -> list[dict]:
-    """Greedy pick: a new area beats a new module beats a new interaction; ties keep the proposer's order."""
+    """Greedy pick: a new kind beats a new area beats a new module beats a new interaction; ties keep the order."""
     seen_ids, pool = set(), []
     for c in cands:
         if c.get("id") and c["id"] not in seen_ids and c.get("summary"):
@@ -375,7 +407,8 @@ def select_diverse(cands: list[dict], k: int) -> list[dict]:
     picked: list[dict] = []
     while pool and len(picked) < k:
         def score(c):
-            return ((c["area"] not in {p["area"] for p in picked}) * 4
+            return ((kind_of(c) not in {kind_of(p) for p in picked}) * 8
+                    + (c["area"] not in {p["area"] for p in picked}) * 4
                     + (c["module"] not in {p["module"] for p in picked}) * 2
                     + (c["interaction"] not in {p["interaction"] for p in picked}))
         best = max(pool, key=score)
@@ -393,8 +426,13 @@ def feature_by_id(fid: str) -> dict:
     raise SystemExit(f"unknown feature {fid}")
 
 
+def kind_of(f: dict) -> str:
+    k = (f.get("kind") or "feature").strip().lower()
+    return k if k in KINDS else "feature"
+
+
 def test_file_for(fid: str) -> str:
-    return f"{TEST_DIR}/test_feature_{fid.replace('-', '_')}.py"
+    return f"{TEST_DIR}/test_{kind_of(feature_by_id(fid))}_{fid.replace('-', '_')}.py"
 
 
 def worktree(fid: str) -> Path:
@@ -453,29 +491,50 @@ def build_one(fid: str) -> None:
     tfile = test_file_for(fid)
     test_cmd = suite_command()
     usage = []
+    kind = kind_of(f)
+    doc_shape = {
+        "feature": f"""## Background            (what users cannot do today, 2-4 sentences)
+    ## User story            (As a ... I want ... so that ...)
+    ## Acceptance criteria   (numbered, each one observable and testable: inputs -> exact outputs,
+                              messages, exit codes, exceptions; include edge cases and errors)
+    ## Public interface      (exact names, parameters with types and defaults, where it lives
+                              (module / class), how it is exported (e.g. `{PACKAGE}.<name>`))""",
+        "change": f"""## Background            (why the current behaviour should change, 2-4 sentences)
+    ## Current behaviour     (what the library does today, with a concrete example)
+    ## Required behaviour    (what it must do instead)
+    ## Acceptance criteria   (numbered, observable and testable: inputs -> exact new outputs, messages,
+                              exceptions; state explicitly which old behaviour is replaced and what stays)
+    ## Public interface      (affected names and signatures; any new parameter with type and default)""",
+        "bugfix": """## Summary               (one sentence: what is wrong)
+    ## Steps to reproduce    (the smallest call or command that shows the bug)
+    ## Actual behaviour      (the wrong output / exception today, exactly)
+    ## Expected behaviour    (the correct output, and why: docs, docstring, consistency with similar inputs)
+    ## Acceptance criteria   (numbered, observable and testable, including the neighbouring inputs that
+                              must keep working; never hint at where or how to fix it)
+    ## Public interface      (the affected public names; usually unchanged)""",
+    }[kind]
+    confirm = " and confirm the bug really happens at this commit" if kind == "bugfix" else ""
+    kind_word = {"feature": "implement the feature", "change": "make the behaviour change",
+                 "bugfix": "fix the bug"}[kind]
 
     # 1. story-writer: the requirement document the solver will read
     log(f"[{fid}] story-writer writing the requirements")
     sw = agent("story-writer", textwrap.dedent(f"""
     TASK-FACTORY MODE (not a factory run: no Jira, no Confluence, no files to write).
     The repository in your working directory is {REPO_NAME} at release {base['ref']}. A developer will
-    implement the feature below; another engineer must be able to build it from your document alone.
+    {kind_word} below (task kind: {kind}); another engineer must be able to do it from your document alone.
 
-    FEATURE: {json.dumps(f, indent=2)}
+    TASK: {json.dumps(f, indent=2)}
 
-    Read the relevant code first. Then write the requirement document as Markdown, in this order:
+    Read the relevant code first{confirm}.
+    Then write the requirement document as Markdown, in this order:
     # <title>
-    ## Background            (what users cannot do today, 2-4 sentences)
-    ## User story            (As a ... I want ... so that ...)
-    ## Acceptance criteria   (numbered, each one observable and testable: inputs -> exact outputs,
-                              messages, exit codes, exceptions; include edge cases and errors)
-    ## Public interface      (exact names, parameters with types and defaults, where it lives
-                              (module / class), how it is exported (e.g. `{PACKAGE}.<name>`))
+    {doc_shape}
     ## Examples              ({hint('examples', 'small usage examples with the exact results')})
     ## Out of scope
     Rules: describe behaviour, never implementation (no code for the body, no private helper names);
     every rule the tests could check must be stated; keep existing behaviour unchanged unless a criterion
-    says otherwise. Reply with ONLY the Markdown document.
+    says otherwise; never paste code from the fix. Reply with ONLY the Markdown document.
     """).strip(), wt, ["Read", "Glob", "Grep"], logdir=logs, budget=2)
     instruction = sw["result"].strip()
     instruction = re.sub(r"^```(?:markdown|md)?\s*|\s*```$", "", instruction)
@@ -483,17 +542,26 @@ def build_one(fid: str) -> None:
     usage.append(sw)
 
     # 2. developer: reference implementation + the hidden feature tests
+    change_rule = "" if kind != "change" else f"""
+       Existing tests that assert exactly the OLD behaviour this document replaces will fail after your change.
+       Do NOT edit or delete them. List each one's pytest node id (e.g. {TEST_DIR}/test_x.py::test_name), one per
+       line, in the file {SUPERSEDED_FILE} at the repository root (at most {MAX_SUPERSEDED}). Any other failing
+       existing test is a regression you must fix."""
+    if kind == "bugfix":
+        change_rule = """
+       Write the tests FIRST and run them to confirm they fail on the unfixed code; then fix the bug."""
     dev_prompt = textwrap.dedent(f"""
     TASK-FACTORY MODE (not a factory run: no Jira, no git commits, no pushes, no deploys).
-    You are implementing a NEW feature in {REPO_NAME} (working directory, release {base['ref']}).
+    Your job is to {kind_word} in {REPO_NAME} (working directory, release {base['ref']}; task kind: {kind}).
     The requirement document is below; it is the contract.
 
     {instruction}
 
     Do exactly this:
-    1. Implement the feature in {SOURCE_DIR}/ only (export new public names from the package's __init__.py if
-       the document says `{PACKAGE}.<name>`). Keep every existing behaviour and public signature working.
-    2. Write the feature tests in ONE new file: {tfile}. Use {hint('test_helpers', 'pytest')}.
+    1. Change {SOURCE_DIR}/ only (export new public names from the package's __init__.py if the document says
+       `{PACKAGE}.<name>`). Keep every behaviour the document does not change, and every public signature, working.
+       No network, subprocess, eval/exec or file deletion in library code.{change_rule}
+    2. Write the tests in ONE new file: {tfile}. Use {hint('test_helpers', 'pytest')}.
        - One or more tests per acceptance criterion, named after it; assert exact outputs/values/exit codes.
        - Test only behaviour the document states. No network, no sleeps, no OS-specific paths.
        - Every test must FAIL on the code as it was before your change (no tautologies, no tests that
@@ -521,6 +589,9 @@ def build_one(fid: str) -> None:
         - Can every test fail? Would each one fail on the pre-change code? Tautologies -> CHANGES_REQUESTED.
         - Does the document give enough interface detail (names, signatures, messages) to pass the tests?
         - Is the implementation a plausible, correct reference (no hard-coded test answers)?
+        - Task kind is {kind}. For a bugfix: is the bug real at this commit and do the tests pin the correct
+          behaviour? For a change: is every test listed under SUPERSEDED really asserting only old behaviour that
+          the document explicitly replaces? A superseded test that hides a regression -> CHANGES_REQUESTED.
 
         REQUIREMENT DOCUMENT:
         {instruction}
@@ -530,6 +601,8 @@ def build_one(fid: str) -> None:
 
         HIDDEN TESTS ({tfile}):
         {tests_text[:30000]}
+
+        SUPERSEDED EXISTING TESTS (change tasks only): {read_superseded(wt) or "none"}
 
         Reply with ONLY JSON: {{"verdict": "APPROVED" | "CHANGES_REQUESTED",
           "test_issues": ["..."], "document_issues": ["missing or ambiguous rules the tests rely on"]}}
@@ -571,13 +644,22 @@ def build_one(fid: str) -> None:
     write_text(rundir / "solution.patch", solution)
     shutil.copyfile(wt / tfile, rundir / Path(tfile).name)
     other = [l for l in git("status", "--porcelain", cwd=wt).stdout.splitlines()
-             if not l[3:].startswith(tuple(SOURCE_PATHS)) and l[3:].strip() != tfile]
+             if not l[3:].startswith(tuple(SOURCE_PATHS)) and l[3:].strip() not in (tfile, SUPERSEDED_FILE)]
     b = update_build(fid, **{
-        "status": "built", "review": verdict, "test_file": tfile, "ignored_changes": other,
+        "status": "built", "review": verdict, "test_file": tfile, "ignored_changes": other, "kind": kind,
+        "superseded": read_superseded(wt) if kind == "change" else [],
         "agents": [{"agent": u["_agent"], "model": u["_model"], "cost_usd": u.get("total_cost_usd"),
                     "turns": u.get("num_turns"), "seconds": u["_seconds"]} for u in usage],
         "cost_usd": round(sum(u.get("total_cost_usd") or 0 for u in usage), 3)})
     log(f"[{fid}] built (review: {verdict.get('verdict')}, ${b['cost_usd']})")
+
+
+def read_superseded(wt: Path) -> list[str]:
+    p = wt / SUPERSEDED_FILE
+    if not p.exists():
+        return []
+    return sorted({l.strip().replace("\\", "/") for l in p.read_text(encoding="utf-8").splitlines()
+                   if l.strip() and not l.strip().startswith("#")})
 
 
 # ---------------------------------------------------------------- stage: validate
@@ -687,7 +769,18 @@ def validate_one(fid: str, runs: int) -> dict:
     f2p = f2p_of(before0, after0)
     # feature tests that already pass before the change are kept, as regression tests (they never count as feature tests)
     moved = sorted(k for k, v in new(before0).items() if v == "passed")
-    p2p = sorted(k for k, v in old(before0).items() if v == "passed") + moved
+    # a "change" task may retire existing tests that assert the replaced behaviour - only those the developer
+    # declared, the reviewer saw, and that really pass before and fail after (in every run)
+    declared = set(b.get("superseded") or []) if b.get("kind") == "change" else set()
+    superseded = sorted(k for k in old(before0) if before0.get(k) == "passed"
+                        and any(k == d or k.endswith("::" + d.split("::")[-1]) and k.split("::")[0] == d.split("::")[0]
+                                for d in declared)
+                        and all(aft.get(k) == "failed" for _, aft in runs_out))
+    if len(superseded) > MAX_SUPERSEDED:
+        reasons.append(f"{len(superseded)} superseded tests (max {MAX_SUPERSEDED})")
+    if declared and not superseded:
+        reasons.append(f"declared superseded tests do not fail with the change: {sorted(declared)[:5]}")
+    p2p = sorted(k for k, v in old(before0).items() if v == "passed" and k not in superseded) + moved
     for i, (bef, aft) in enumerate(runs_out, 1):
         if not new(aft):
             reasons.append(f"run {i}: the feature tests did not run with the solution applied")
@@ -711,12 +804,24 @@ def validate_one(fid: str, runs: int) -> dict:
              and not is_interface_line(l[1:].strip()) and l[1:].strip() in instruction]
     if leaks:
         reasons.append(f"instruction contains solution lines: {leaks[:3]}")
-    result = {"status": "valid" if not reasons else "invalid", "runs": runs, "fail_to_pass": f2p,
-              "pass_to_pass": p2p, "feature_tests_moved_to_pass_to_pass": moved, "reasons": reasons, "files": touched,
+    unsafe = [l[1:].strip()[:80] for l in patch_text.splitlines() if l.startswith("+") and not l.startswith("+++")
+              and any(re.search(rx, l[1:]) for rx in UNSAFE)]
+    if unsafe:
+        reasons.append(f"guardrail: solution adds unsafe code (process/network/eval/delete): {unsafe[:3]}")
+    matrix = {"base": {"f2p_failing": sum(1 for k in f2p if before0.get(k) != "passed"),
+                       "p2p_passing": sum(1 for k in p2p if before0.get(k) == "passed")},
+              "solution": {"f2p_passing": sum(1 for k in f2p if after0.get(k) == "passed"),
+                           "p2p_passing": sum(1 for k in p2p if after0.get(k) == "passed")},
+              "f2p": len(f2p), "p2p": len(p2p), "superseded": len(superseded),
+              "identical_runs": all(f2p_of(bf, af) == f2p for bf, af in runs_out)}
+    result = {"status": "valid" if not reasons else "invalid", "runs": runs, "fail_to_pass": f2p, "kind": b.get("kind", "feature"),
+              "pass_to_pass": p2p, "superseded": superseded, "matrix": matrix,
+              "feature_tests_moved_to_pass_to_pass": moved, "reasons": reasons, "files": touched,
               "environment": f"docker {image}" if use_docker else "native",
               "solution_lines": sum(1 for l in patch_text.splitlines() if l.startswith("+") and not l.startswith("+++"))}
     write_json(rundir / "validation.json", result)
-    update_build(fid, status=result["status"], f2p=len(f2p), p2p=len(p2p), reasons=reasons)
+    update_build(fid, status=result["status"], f2p=len(f2p), p2p=len(p2p), reasons=reasons, matrix=matrix,
+                 superseded_count=len(superseded))
     log(f"[{fid}] {result['status'].upper()}  f2p={len(f2p)} p2p={len(p2p)} runs={runs}"
         + ("" if not reasons else f"  - {reasons[0][:200]}"))
     return result
@@ -749,7 +854,8 @@ def repair_one(fid: str) -> None:
 
     {json.dumps(v['reasons'], indent=2)}
 
-    The existing tests are the regression contract: they must pass unchanged. Do NOT edit any existing test
+    The existing tests are the regression contract: they must pass unchanged (a "change" task may list tests
+    that assert exactly the replaced behaviour in {SUPERSEDED_FILE}; nothing else). Do NOT edit any existing test
     file (edits outside {SOURCE_DIR}/ and {tfile} are discarded). Change the implementation in {SOURCE_DIR}/ (and
     {tfile} if a feature test is wrong) so that every existing test passes and every feature test still
     passes - for example keep existing outputs and serialisations exactly as they were unless the
@@ -763,6 +869,8 @@ def repair_one(fid: str) -> None:
     solution = solution_diff(wt)
     write_text(rundir / "solution.patch", solution)
     shutil.copyfile(wt / tfile, rundir / Path(tfile).name)
+    if b.get("kind") == "change":
+        update_build(fid, superseded=read_superseded(wt))
     update_build(fid, status="built", repaired=True,
                  cost_usd=round((b.get("cost_usd") or 0) + (res.get("total_cost_usd") or 0), 3),
                  agents=b.get("agents", []) + [{"agent": "developer", "model": res["_model"], "cost_usd": res.get("total_cost_usd"),
@@ -772,7 +880,7 @@ def repair_one(fid: str) -> None:
 # ---------------------------------------------------------------- stage: export (Harbor 0.25 package)
 
 def task_id(fid: str) -> str:
-    return f"{SLUG}-feature-{fid}"
+    return f"{SLUG}-{kind_of(feature_by_id(fid))}-{fid}"
 
 
 def cmd_export(a) -> None:
@@ -802,6 +910,9 @@ def export_one(fid: str) -> Path:
     shutil.copyfile(RUNS / fid / tname, tdir / "tests" / "feature" / tname)
     write_json(tdir / "tests" / "fail_to_pass.json", v["fail_to_pass"])
     write_json(tdir / "tests" / "pass_to_pass.json", v["pass_to_pass"])
+    kind = kind_of(f)
+    if v.get("superseded"):
+        write_json(tdir / "tests" / "superseded.json", v["superseded"])
     desc = f["summary"].replace('"', "'").replace("\n", " ")
     toml = textwrap.dedent(f"""\
     schema_version = "1.4"
@@ -812,7 +923,7 @@ def export_one(fid: str) -> Path:
     version = "1.0.0"
     description = "{desc}"
     authors = [{{ name = "Forgeline Task Factory" }}]
-    keywords = ["{SLUG}", "{P.get('language', 'python')}", "feature", "{f['area'].split(' ')[0]}"]
+    keywords = ["{SLUG}", "{P.get('language', 'python')}", "{kind}", "{f['area'].split(' ')[0]}"]
 
     [metadata]
     repo = "{REPO_NAME}"
@@ -822,11 +933,12 @@ def export_one(fid: str) -> Path:
     license = "{LICENSE}"
     language = "{P.get('language', 'python')}"
     test_runner = "{P.get('test_runner', 'pytest')}"
-    task_type = "feature"
+    task_type = "{kind}"
     feature_area = "{f['area']}"
     interaction = "{f['interaction']}"
     fail_to_pass_count = {len(v['fail_to_pass'])}
     pass_to_pass_count = {len(v['pass_to_pass'])}
+    superseded_count = {len(v.get('superseded') or [])}
     generator = "forgeline-task-factory"
     upstream_main_checked = "{base['upstream_main_checked']}"
     source = "{s['proposal'].get('source', 'proposer')}"
@@ -853,7 +965,7 @@ def export_one(fid: str) -> Path:
     """)
     write_text(tdir / "task.toml", toml)
     write_text(tdir / "README.md", f"# {f['title']}\n\nForgeline task on {REPO_NAME} at `{base['commit']}` ({base['ref']}).\n"
-               f"Area: {f['area']} - interaction: {f['interaction']} - FAIL_TO_PASS {len(v['fail_to_pass'])}, "
+               f"Kind: {kind} - area: {f['area']} - interaction: {f['interaction']} - FAIL_TO_PASS {len(v['fail_to_pass'])}, "
                f"PASS_TO_PASS {len(v['pass_to_pass'])}.\n")
     log(f"[{fid}] exported {tdir.relative_to(ROOT)}")
     return tdir
@@ -1005,7 +1117,7 @@ def cmd_report(a) -> None:
         f, b = feature_by_id(fid), all_b[fid]
         h = b.get("harbor", {})
         m = b.get("mutation", {})
-        rows.append(f"| `{task_id(fid)}` | {f['title']} | {f['area']} | {f['interaction']} | {b.get('f2p', '-')} | "
+        rows.append(f"| `{task_id(fid)}` | {kind_of(f)} | {f['title']} | {f['area']} | {f['interaction']} | {b.get('f2p', '-')} | "
                     f"{b.get('p2p', '-')} | {b['status']} | {h.get('nop', {}).get('reward', '-')} | "
                     f"{h.get('oracle', {}).get('reward', '-')} | {m.get('killed', '-')}/{m.get('mutants', '-')} | "
                     f"{(b.get('review') or {}).get('verdict', '-')} | ${b.get('cost_usd', '-')} |")
@@ -1018,9 +1130,10 @@ def cmd_report(a) -> None:
         f"Upstream main checked at `{base['upstream_main_checked']}`.", "",
         f"Generated {time.strftime('%Y-%m-%d %H:%M')}. Valid tasks: **{len(valid)}** of {len(all_b)} built, "
         f"from {len(s['proposal']['candidates'])} proposed candidates.", "",
-        "| Task | Feature | Area | Interaction | F2P | P2P | Gate | nop | oracle | Mutants killed | Review | Cost |",
-        "|---|---|---|---|---|---|---|---|---|---|---|---|", *rows, "",
+        "| Task | Kind | Title | Area | Interaction | F2P | P2P | Gate | nop | oracle | Mutants killed | Review | Cost |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|---|", *rows, "",
         "Expected: nop = 0.0 (feature tests fail, regression tests pass), oracle = 1.0.", "",
+        *validation_matrix(all_b), *variation(s, all_b),
         "## Rejected or failed", "",
     ]
     for fid, b in all_b.items():
@@ -1033,6 +1146,56 @@ def cmd_report(a) -> None:
     write_text(OUT / "REPORT.md", "\n".join(lines) + "\n")
     write_json(OUT / "results.json", {"baseline": base, "tasks": results})
     log(f"wrote {(OUT / 'REPORT.md').relative_to(ROOT)}")
+
+
+def validation_matrix(all_b: dict) -> list[str]:
+    """Per task: the hidden tests fail without the change and pass with it; the existing tests pass in both."""
+    out = ["## Validation matrix", "",
+           "Run 1 of the offline gate shown (all runs must agree). Base = release commit + hidden tests; "
+           "solution = base + reference patch. Superseded = existing tests a change task retires.", "",
+           "| Task | Kind | base: F2P failing | base: P2P passing | solution: F2P passing | solution: P2P passing | "
+           "superseded | runs identical | gate |", "|---|---|---|---|---|---|---|---|---|"]
+    for fid, b in all_b.items():
+        m = b.get("matrix") or matrix_from_evidence(fid)
+        if not m:
+            continue
+        out.append(f"| `{task_id(fid)}` | {b.get('kind', 'feature')} | {m['base']['f2p_failing']}/{m['f2p']} | "
+                   f"{m['base']['p2p_passing']}/{m['p2p']} | {m['solution']['f2p_passing']}/{m['f2p']} | "
+                   f"{m['solution']['p2p_passing']}/{m['p2p']} | {m['superseded']} | "
+                   f"{'yes' if m['identical_runs'] else 'no'} | {b['status']} |")
+    return out + [""]
+
+
+def matrix_from_evidence(fid: str) -> dict | None:
+    """Rebuilds the matrix from a run's stored JUnit files (for runs validated before the matrix was recorded)."""
+    v = read_json(RUNS / fid / "validation.json")
+    vd = RUNS / fid / "validation"
+    if not v or not (vd / "run1-base.xml").exists() or not (vd / "run1-oracle.xml").exists():
+        return None
+    bef, aft = parse_junit(vd / "run1-base.xml"), parse_junit(vd / "run1-oracle.xml")
+    f2p, p2p = v["fail_to_pass"], v["pass_to_pass"]
+    return {"base": {"f2p_failing": sum(1 for k in f2p if bef.get(k) != "passed"),
+                     "p2p_passing": sum(1 for k in p2p if bef.get(k) == "passed")},
+            "solution": {"f2p_passing": sum(1 for k in f2p if aft.get(k) == "passed"),
+                         "p2p_passing": sum(1 for k in p2p if aft.get(k) == "passed")},
+            "f2p": len(f2p), "p2p": len(p2p), "superseded": len(v.get("superseded") or []),
+            "identical_runs": not any("differs" in r for r in v.get("reasons", []))}
+
+
+def variation(s: dict, all_b: dict) -> list[str]:
+    """How different the valid tasks are: kinds, areas, modules and interactions covered."""
+    valid = [feature_by_id(fid) for fid, b in all_b.items() if b.get("status") == "valid"]
+    if not valid:
+        return []
+    count = lambda key: sorted(Counter(key(f) for f in valid).items(), key=lambda kv: (-kv[1], kv[0]))
+    fmt = lambda pairs: ", ".join(f"{k} ({n})" for k, n in pairs)
+    return ["## Variation", "",
+            f"{len(valid)} valid tasks. Kinds: {fmt(count(kind_of))}. "
+            f"Behaviour areas: {len(count(lambda f: f['area']))} distinct. "
+            f"Modules: {fmt(count(lambda f: f['module']))}. "
+            f"Interactions: {fmt(count(lambda f: f['interaction']))}.", "",
+            "Candidates are picked greedily so each new task adds a new kind first, then a new area, module "
+            "and interaction.", ""]
 
 
 # ---------------------------------------------------------------- init (profile for any repository)
@@ -1147,7 +1310,9 @@ def main() -> None:
         sp.add_argument("--spare", type=int, default=2, help="extra candidates built in case some fail the gate")
         sp.add_argument("--runs", type=int, default=VALIDATION_RUNS)
         sp.add_argument("--max-mutants", type=int, default=15)
-        sp.add_argument("--requests", help="your own feature requests (one per paragraph) instead of the proposer's")
+        sp.add_argument("--requests", help="your own task requests (one per paragraph) instead of the proposer's")
+        sp.add_argument("--kinds", default="feature,change,bugfix",
+                        help="task kinds to propose: any of feature,change,bugfix (default: all three)")
     a = p.parse_args()
     if a.cmd == "init":
         cmd_init(a)

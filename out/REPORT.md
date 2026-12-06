@@ -2,19 +2,39 @@
 
 Repository **pallets/click** at release `8.5.1`, commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1` (base suite: 2356 passed, 0 failed, 103 skipped). Upstream main checked at `08b803cf32ceb2ae6a772c62d5da42757a897d44`.
 
-Generated 2026-12-06 16:46. Valid tasks: **7** of 7 built, from 12 proposed candidates.
+Generated 2026-12-06 21:13. Valid tasks: **7** of 7 built, from 12 proposed candidates.
 
-| Task | Feature | Area | Interaction | F2P | P2P | Gate | nop | oracle | Mutants killed | Review | Cost |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| `click-feature-option-conflicts-with` | Declare mutually exclusive options with `conflicts_with` | options & arguments | decorator kwarg | 31 | 2435 | valid | 0.0 | 1.0 | 12/13 | CHANGES_REQUESTED | $2.552 |
-| `click-feature-duration-param-type` | `click.Duration` parameter type that parses human durations into `timedelta` | parameter types & validation | new param type | 70 | 2434 | valid | 0.0 | 1.0 | 19/20 | APPROVED | $1.278 |
-| `click-feature-prompt-max-attempts` | Limit retries on invalid prompt input with `max_attempts` | prompts & confirmation | function kwarg | 51 | 2435 | valid | 0.0 | 1.0 | 13/18 | APPROVED | $2.629 |
-| `click-feature-clirunner-expect-exit-code` | `CliRunner.invoke(..., expected_exit_code=...)` asserts the exit status with a useful failure message | testing utilities (CliRunner) | testing API | 17 | 2435 | valid | 0.0 | 1.0 | 8/11 | CHANGES_REQUESTED | $2.105 |
-| `click-feature-exception-hint` | `ClickException(hint=...)` adds a 'Hint:' line to error output | exceptions & exit codes | exception kwarg | 53 | 2434 | valid | 0.0 | 1.0 | 2/3 | APPROVED | $2.046 |
-| `click-feature-choice-descriptions-completion` | Per-choice descriptions in `click.Choice` shown in shell completion and help | shell completion | param type kwarg | 25 | 2434 | valid | 0.0 | 1.0 | 19/20 | APPROVED | $1.582 |
-| `click-feature-context-call-on-success` | `Context.call_on_success` runs callbacks only when the command finished without error | context & invocation | new method | 39 | 2436 | valid | 0.0 | 1.0 | 16/20 | CHANGES_REQUESTED | $1.835 |
+| Task | Kind | Title | Area | Interaction | F2P | P2P | Gate | nop | oracle | Mutants killed | Review | Cost |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `click-feature-option-conflicts-with` | feature | Declare mutually exclusive options with `conflicts_with` | options & arguments | decorator kwarg | 31 | 2435 | valid | 0.0 | 1.0 | 12/13 | CHANGES_REQUESTED | $2.552 |
+| `click-feature-duration-param-type` | feature | `click.Duration` parameter type that parses human durations into `timedelta` | parameter types & validation | new param type | 70 | 2434 | valid | 0.0 | 1.0 | 19/20 | APPROVED | $1.278 |
+| `click-feature-prompt-max-attempts` | feature | Limit retries on invalid prompt input with `max_attempts` | prompts & confirmation | function kwarg | 51 | 2435 | valid | 0.0 | 1.0 | 13/18 | APPROVED | $2.629 |
+| `click-feature-clirunner-expect-exit-code` | feature | `CliRunner.invoke(..., expected_exit_code=...)` asserts the exit status with a useful failure message | testing utilities (CliRunner) | testing API | 17 | 2435 | valid | 0.0 | 1.0 | 8/11 | CHANGES_REQUESTED | $2.105 |
+| `click-feature-exception-hint` | feature | `ClickException(hint=...)` adds a 'Hint:' line to error output | exceptions & exit codes | exception kwarg | 53 | 2434 | valid | 0.0 | 1.0 | 2/3 | APPROVED | $2.046 |
+| `click-feature-choice-descriptions-completion` | feature | Per-choice descriptions in `click.Choice` shown in shell completion and help | shell completion | param type kwarg | 25 | 2434 | valid | 0.0 | 1.0 | 19/20 | APPROVED | $1.582 |
+| `click-feature-context-call-on-success` | feature | `Context.call_on_success` runs callbacks only when the command finished without error | context & invocation | new method | 39 | 2436 | valid | 0.0 | 1.0 | 16/20 | CHANGES_REQUESTED | $1.835 |
 
 Expected: nop = 0.0 (feature tests fail, regression tests pass), oracle = 1.0.
+
+## Validation matrix
+
+Run 1 of the offline gate shown (all runs must agree). Base = release commit + hidden tests; solution = base + reference patch. Superseded = existing tests a change task retires.
+
+| Task | Kind | base: F2P failing | base: P2P passing | solution: F2P passing | solution: P2P passing | superseded | runs identical | gate |
+|---|---|---|---|---|---|---|---|---|
+| `click-feature-choice-descriptions-completion` | feature | 25/25 | 2434/2434 | 25/25 | 2434/2434 | 0 | yes | valid |
+| `click-feature-clirunner-expect-exit-code` | feature | 17/17 | 2435/2435 | 17/17 | 2435/2435 | 0 | yes | valid |
+| `click-feature-context-call-on-success` | feature | 39/39 | 2436/2436 | 39/39 | 2436/2436 | 0 | yes | valid |
+| `click-feature-duration-param-type` | feature | 70/70 | 2434/2434 | 70/70 | 2434/2434 | 0 | yes | valid |
+| `click-feature-exception-hint` | feature | 53/53 | 2434/2434 | 53/53 | 2434/2434 | 0 | yes | valid |
+| `click-feature-option-conflicts-with` | feature | 31/31 | 2435/2435 | 31/31 | 2435/2435 | 0 | yes | valid |
+| `click-feature-prompt-max-attempts` | feature | 51/51 | 2435/2435 | 51/51 | 2435/2435 | 0 | yes | valid |
+
+## Variation
+
+7 valid tasks. Kinds: feature (7). Behaviour areas: 7 distinct. Modules: src/click/core.py (2), src/click/types.py (2), src/click/exceptions.py (1), src/click/termui.py (1), src/click/testing.py (1). Interactions: decorator kwarg (1), exception kwarg (1), function kwarg (1), new method (1), new param type (1), param type kwarg (1), testing API (1).
+
+Candidates are picked greedily so each new task adds a new kind first, then a new area, module and interaction.
 
 ## Rejected or failed
 

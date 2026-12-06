@@ -15,6 +15,35 @@ must score 0.0 when nothing is done (nop) and 1.0 with the reference solution (o
 - **Task types:** new features only. Every task starts from the unmodified release commit. No bug
   fixes, and no tasks made by deleting existing code.
 
+## Three kinds of task: feature, change, bug fix
+
+The brief says a task can be a new feature, a change to a feature, or a bug fix. `--kinds feature,change,bugfix`
+(the default) asks the proposer for all three, and each kind gets its own requirement document and its own
+gate rule:
+
+- **feature**: a requirement document for a new capability. The hidden tests fail on the release commit and
+  pass with the reference solution, and every existing test passes in both states.
+- **change**: the document states the current behaviour, the required behaviour and what stays the same. A
+  real change can contradict existing tests that assert the old behaviour. These may be retired, under four
+  checks: the developer declares each one (it may not edit them), the reviewer audits the list, the gate
+  checks that each passes before and fails after in every run, and there are at most 10. They are left out
+  of PASS_TO_PASS and listed in `tests/superseded.json`, so the grader ignores them. Any other failing test is
+  a regression and rejects the task.
+- **bugfix**: an issue-style report (steps to reproduce, actual and expected behaviour). The proposer must
+  find a defect that really exists at the release commit; the developer writes the failing tests first, then
+  the fix. The gate proves the bug is real: the hidden tests fail before and pass after.
+
+The validation matrix the brief describes is in every `REPORT.md`. For each task it shows the hidden tests
+failing on the base, the existing tests passing on the base, both passing with the solution, and whether the
+runs were identical. For the click tasks validated before the matrix existed, it is rebuilt from their
+stored JUnit files.
+
+Variation is measured, not claimed. The selection picks a new kind first, then a new area, module and
+interaction, and the report counts tasks per kind, area, module and interaction.
+
+Guardrails: no security exploits or vulnerabilities as tasks; a solution adding process, network,
+`eval`/`exec`, pickle loading or file deletion is rejected; agents have no web access and a budget per call.
+
 ## Reusable on any repository
 
 The pipeline is generic; one JSON **profile** per repository carries everything specific to it:
